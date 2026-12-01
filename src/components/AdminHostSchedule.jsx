@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { doc, onSnapshot, serverTimestamp, setDoc } from 'firebase/firestore';
 import { CalendarClock, Check, CheckCircle2, ChevronDown } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
 import { db } from '../firebase';
 import { ADMIN_UID, ADMIN_UIDS, FOUNDER_HOST_UID } from '../constants';
 import { Button } from './ui';
@@ -53,7 +54,12 @@ const isFounderEntry = (e) => {
 };
 
 export default function AdminHostSchedule() {
-  const [open, setOpen] = useState(false);
+  // «My hours» on Today opens /admin?tab=matching&hours=1 → open and in view.
+  const [params] = useSearchParams();
+  const fromToday = params.get('hours') === '1';
+  const [open, setOpen] = useState(fromToday);
+  const boxRef = useRef(null);
+  useEffect(() => { if (fromToday) boxRef.current?.scrollIntoView({ block: 'start' }); }, [fromToday]);
   const [rawHosts, setRawHosts] = useState([]);
   const [cells, setCells] = useState(() => new Set());
   const [maxPerDay, setMaxPerDay] = useState(2);
@@ -135,7 +141,7 @@ export default function AdminHostSchedule() {
   };
 
   return (
-    <section className={`aa-panel hs ${open ? 'is-open' : ''}`} aria-label="First-match host schedule">
+    <section ref={boxRef} className={`aa-panel hs ${open ? 'is-open' : ''}`} aria-label="First-match host schedule">
       <button type="button" className="hs-head" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         <span className="hs-head-main">
           <span className="aa-h">

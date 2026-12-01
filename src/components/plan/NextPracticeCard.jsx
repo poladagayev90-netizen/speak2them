@@ -62,7 +62,7 @@ function limitLines(lang, limit) {
 // popularSuggestion's "Tue 19:00", with the weekday in the learner's language.
 const tipLabel = (lang, tip) => `${practiceText(lang, `day.${tip.day}`)} ${String(Math.floor(tip.startMin / 60)).padStart(2, '0')}:${String(tip.startMin % 60).padStart(2, '0')}`;
 
-export default function NextPracticeCard({ uid, headline, now, limit, noPractices = false, onboarding = null, hasPartners = true, lang = 'en' }) {
+export default function NextPracticeCard({ uid, headline, now, limit, noPractices = false, onboarding = null, hasPartners = true, lang = 'en', isAdmin = false }) {
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   // Phase from the clock, fixed for this mount (see HeroFx).
@@ -133,7 +133,12 @@ export default function NextPracticeCard({ uid, headline, now, limit, noPractice
         <p className="pl-when">{t('team.title')}</p>
         <p className="pl-hint">{t('team.text')}</p>
         <div className="pl-actions">
-          <Button variant="secondary" icon={<CalendarClock size={18} aria-hidden="true" />} onClick={() => navigate('/onboarding', { state: { jumpTo: 'availability', returnTo: '/' } })}>
+          <Button variant="secondary" icon={<CalendarClock size={18} aria-hidden="true" />} onClick={() => (isAdmin
+            // The founder's host hours live in Admin → Matching (AdminHostSchedule):
+            // a teacher/admin account has no wizard — /onboarding sends it to
+            // /teacher (the Students tab). Bug Polad hit 2026-12-01.
+            ? navigate('/admin?tab=matching&hours=1')
+            : navigate('/onboarding', { state: { jumpTo: 'availability', returnTo: '/' } }))}>
             {t('team.hours')}
           </Button>
         </div>

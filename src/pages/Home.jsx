@@ -314,7 +314,7 @@ export default function Home({ user }) {
             {/* 1. The next practice, or what is happening instead. */}
             {/* A teacher (or the admin) is not a learner: no "set up your plan".
                 «N need your answer» is not repeated: the cards above ARE that. */}
-            {!plan.loading && headline.kind !== 'answer' && !(headline.kind === 'setup' && (user.role === 'teacher' || isAdminUser(user))) && <NextPracticeCard uid={user.uid} headline={headline} now={plan.now} limit={plan.planStatus?.limit} noPractices={noPractices} onboarding={plan.onboarding} hasPartners={(user.callCount || 0) > 0} lang={lang} />}
+            {!plan.loading && headline.kind !== 'answer' && !(headline.kind === 'setup' && (user.role === 'teacher' || isAdminUser(user))) && <NextPracticeCard uid={user.uid} headline={headline} now={plan.now} limit={plan.planStatus?.limit} noPractices={noPractices} onboarding={plan.onboarding} hasPartners={(user.callCount || 0) > 0} lang={lang} isAdmin={isAdminUser(user)} />}
 
             {/* «What happened?» after the learner's own miss or cancel, and —
                 once — the general week profile for those already practising. */}
