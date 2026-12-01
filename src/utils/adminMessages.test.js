@@ -17,54 +17,30 @@ test('formatSlotLocal converts Baku slot to Istanbul (-1h) and uses the learner 
   expect(formatSlotLocal('2026-11-24-20', 'Asia/Baku', 'ru')).toBe('вторник 20:00');
 });
 
-test('matchNotifyMessage uses polite Siz, reflects partnerAccepted & level truthfully, and omits alternative hours', () => {
-  const booked = matchNotifyMessage({
-    kind: 'booked', lang: 'tr', name: 'Samet Eroglu', partnerName: 'Polad',
-    partnerLevel: '', slotId: '2026-11-24-21', timeZone: 'Europe/Istanbul',
-    altSlots: ['2026-11-25-20', '2026-11-26-19'],
+test('matchNotifyMessage: Polad\'s wording, bəy/xanım from gender, date in words, one text for every state', () => {
+  const az = matchNotifyMessage({
+    lang: 'az', name: 'Emil Musayev', gender: 'male', partnerName: 'Aytac', partnerGender: 'female',
+    slotId: '2026-12-05-19', timeZone: 'Asia/Baku',
   });
-  expect(booked).toMatch(/^Merhaba Samet!/);
-  expect(booked).toContain('Salı 20:00');
-  expect(booked).toContain('Polad');
-  expect(booked).not.toContain('()');
-  expect(booked).toContain('Bu saat sizin için uygun mu?');
-  expect(booked).not.toContain('Çarşamba');
-  expect(booked).not.toContain('Perşembe');
-  expect(booked.toLowerCase()).not.toMatch(/pratiğin\b|onaylarsan|yerin\b/);
+  expect(az).toBe('Salam, Emil bəy! Sizin Aytac xanım ilə olan praktikanız 5 dekabr 19:00 tarixinə təyin edilmişdir. Əgər saat və gün uyğun deyilsə, dəyişə bilərsiniz.');
+  expect(az.toLowerCase()).not.toMatch(/hazır|qorx|yoxla|imtahan|join|təsdiq/);
 
-  const pendingConfirmedPeer = matchNotifyMessage({
-    kind: 'pending', lang: 'az', name: 'Ravin', partnerName: 'Xəlil',
-    partnerLevel: 'A1', partnerAccepted: true,
-    slotId: '2026-11-24-19', timeZone: 'Asia/Baku', accepted: false,
-  });
-  expect(pendingConfirmedPeer).toContain('Xəlil (A1)');
-  expect(pendingConfirmedPeer).toContain('sizinlə praktikanı artıq təsdiqləyib');
-  expect(pendingConfirmedPeer).toContain('Bu saat sizin üçün uyğundurmu?');
-  expect(pendingConfirmedPeer).not.toContain('20:00');
+  // Unknown gender → the name alone, never a wrong title.
+  const plain = matchNotifyMessage({ lang: 'az', name: 'Emil', gender: 'na', partnerName: 'Aytac', slotId: '2026-12-05-19' });
+  expect(plain).toBe('Salam, Emil! Sizin Aytac ilə olan praktikanız 5 dekabr 19:00 tarixinə təyin edilmişdir. Əgər saat və gün uyğun deyilsə, dəyişə bilərsiniz.');
 
-  const pendingUnconfirmedPeer = matchNotifyMessage({
-    kind: 'pending', lang: 'az', name: 'Zahra Ali', partnerName: 'Sabina',
-    partnerLevel: 'B1', partnerAccepted: false,
-    slotId: '2026-11-24-19', timeZone: 'Asia/Baku', accepted: false,
+  // Learner's own clock: 00:00 Baku on 6 Dec = 23:00 on 5 Dec in Istanbul.
+  const tr = matchNotifyMessage({
+    lang: 'tr', name: 'Samet Eroglu', gender: 'male', partnerName: 'Aytac', partnerGender: 'female',
+    slotId: '2026-12-06-00', timeZone: 'Europe/Istanbul',
   });
-  expect(pendingUnconfirmedPeer).toContain('Sabina (B1)');
-  expect(pendingUnconfirmedPeer).not.toContain('artıq təsdiqləyib');
-  expect(pendingUnconfirmedPeer.toLowerCase()).not.toMatch(/hazır|qorx|yoxla|imtahan/);
+  expect(tr).toBe('Merhaba Samet Bey! Aytac Hanım ile pratiğiniz 5 Aralık 23:00 tarihine planlanmıştır. Saat ve gün size uygun değilse, değiştirebilirsiniz.');
 
-  const pendingRu = matchNotifyMessage({
-    kind: 'pending', lang: 'ru', name: 'Ivan', partnerName: 'Polad',
-    slotId: '2026-11-24-19', timeZone: 'Asia/Baku', accepted: false,
-  });
-  expect(pendingRu).toContain('Здравствуйте, Ivan!');
-  expect(pendingRu).toContain('Это время вам подходит?');
-  expect(pendingRu.toLowerCase()).not.toMatch(/\bтебя\b|\bтвоя\b/);
+  const ru = matchNotifyMessage({ lang: 'ru', name: 'Ivan', gender: 'male', partnerName: 'Polad', slotId: '2026-12-05-19' });
+  expect(ru).toBe('Здравствуйте, Ivan! Ваша практика с Polad назначена на 5 декабря 19:00. Если время или день вам не подходят, вы можете их изменить.');
 
-  const pendingEn = matchNotifyMessage({
-    kind: 'pending', lang: 'en', name: 'Sam', partnerName: 'Polad', partnerAccepted: true,
-    slotId: '2026-11-24-19', timeZone: 'Asia/Baku', accepted: false,
-  });
-  expect(pendingEn).toContain('Polad already confirmed');
-  expect(pendingEn).toContain('Does this time work for you?');
+  const en = matchNotifyMessage({ lang: 'en', name: 'Sam', partnerName: 'Polad', slotId: '2026-12-05-19' });
+  expect(en).toBe('Hi Sam! Your practice with Polad is scheduled for 5 December 19:00. If the time or day doesn\'t suit you, you can change it.');
 });
 
 test('softPauseCheckMessage uses polite Siz across all 4 languages without fear/ready wording', () => {

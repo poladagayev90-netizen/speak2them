@@ -4,8 +4,8 @@
 // Rules:
 // - Formal «Siz / Вы» address across all languages.
 // - Never names a fear ("hazır?", "qorxma", "ready?") or exam word ("yoxla", "imtahan").
-// - Call notifications ask only whether the scheduled/proposed time works (no alt hours).
-// - Partner-confirmed wording ONLY appears when `partnerAccepted === true` from Firestore.
+// - The practice notification names the date and hour and says it can be
+//   changed (Polad 2026-12-01) — no alternative hours.
 
 import { offsetVsBaku } from './timezone';
 import { FIRST_RUN_LANGS } from './firstRunLang';
@@ -53,65 +53,60 @@ export function formatTwoSlots(slots, timeZone, lang = 'en') {
   return `${labels[0]} ${OR_WORD[l]} ${labels[1]}`;
 }
 
-// Template (a): Direct match/booking notification from a real Firestore pair.
-// Polite «Siz / Вы», shows partner's CEFR level when known (`partnerLevel` non-null),
-// explicitly notes confirmation ONLY when `partnerAccepted === true`, and never
-// suggests alternative hours.
+const MONTHS = {
+  az: ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avqust', 'sentyabr', 'oktyabr', 'noyabr', 'dekabr'],
+  tr: ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'],
+  ru: ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'],
+  en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+};
+
+// A Baku slotId as «5 dekabr 19:00» in the learner's own time zone and language.
+export function formatSlotDateLocal(slotId, timeZone, lang = 'en') {
+  const m = /^(\d{4}-\d{2}-\d{2})-(\d{2})$/.exec(String(slotId || ''));
+  if (!m) return '';
+  const l = pickLang(lang);
+  const diffMin = timeZone && timeZone !== 'Asia/Baku' ? offsetVsBaku(timeZone) : 0;
+  const utcMs = Date.parse(`${m[1]}T00:00:00Z`) + (Number(m[2]) - 4) * 3600000;
+  const d = new Date(utcMs + (4 * 60 + diffMin) * 60000);
+  const hh = String(d.getUTCHours()).padStart(2, '0');
+  const mm = String(d.getUTCMinutes()).padStart(2, '0');
+  return `${d.getUTCDate()} ${MONTHS[l][d.getUTCMonth()]} ${hh}:${mm}`;
+}
+
+// «Emil bəy» / «Aytac xanım» from onboarding.gender; unknown → the name alone
+// (never a wrong title). RU and EN use the name alone anyway.
+const TITLES = { az: { male: 'bəy', female: 'xanım' }, tr: { male: 'Bey', female: 'Hanım' } };
+const titled = (name, gender, l) => {
+  const t = TITLES[l]?.[gender];
+  return name && t ? `${name} ${t}` : name;
+};
+
+// Template (a): the practice notification from a real Firestore pair (Polad's
+// wording, 2026-12-01). ONE text for a booked practice and an open proposal —
+// no «confirm in the app» / Join line, no level, no alternative hours: the date
+// and hour, and that they can change it if it does not suit them.
 export function matchNotifyMessage({
-  kind = 'pending',
   lang = 'en',
   name = '',
+  gender = null,
   partnerName = '',
-  partnerLevel = '',
-  partnerAccepted = false,
+  partnerGender = null,
   slotId = '',
   timeZone = 'Asia/Baku',
-  accepted = false,
 }) {
   const l = pickLang(lang);
-  const me = firstName(name);
-  const peer = firstName(partnerName);
-  const lvl = partnerLevel ? ` (${partnerLevel})` : '';
-  const when = formatSlotLocal(slotId, timeZone, l);
-
-  if (kind === 'booked') {
-    const map = {
-      az: () => `Salam${me ? `, ${me}` : ''}! ${when} üçün ${peer || 'tərəf-müqabiliniz'}${lvl} ilə SpeakLab praktikanız planlaşdırılıb. Bu saat sizin üçün uyğundurmu? (5 dəqiqə qalmış tətbiqdə Join düyməsi açılacaq.)`,
-      tr: () => `Merhaba${me ? ` ${me}` : ''}! ${when} için ${peer || 'partneriniz'}${lvl} ile SpeakLab pratiğiniz planlandı. Bu saat sizin için uygun mu? (5 dakika kala uygulamada Join butonu açılacak.)`,
-      ru: () => `Здравствуйте${me ? `, ${me}` : ''}! Ваша практика в SpeakLab на ${when} с ${peer || 'партнёром'}${lvl} запланирована. Это время вам подходит? (За 5 минут до начала в приложении откроется кнопка Join.)`,
-      en: () => `Hi${me ? ` ${me}` : ''}! Your SpeakLab practice with ${peer || 'your partner'}${lvl} is scheduled for ${when}. Does this time work for you? (The Join button opens in the app 5 minutes before.)`,
-    };
-    return map[l]();
-  }
-
-  if (kind === 'pending' && !accepted) {
-    if (partnerAccepted && peer) {
-      const confirmedMap = {
-        az: () => `Salam${me ? `, ${me}` : ''}! ${peer}${lvl} ${when} üçün sizinlə praktikanı artıq təsdiqləyib — siz də tətbiqdə təsdiqləsəniz yeriniz bərkidiləcək. Bu saat sizin üçün uyğundurmu?`,
-        tr: () => `Merhaba${me ? ` ${me}` : ''}! ${peer}${lvl} ${when} için sizinle pratiği şimdiden onayladı — siz de uygulamada onaylarsanız yeriniz kesinleşecektir. Bu saat sizin için uygun mu?`,
-        ru: () => `Здравствуйте${me ? `, ${me}` : ''}! ${peer}${lvl} уже подтвердил(а) практику с вами на ${when} — подтвердите в приложении, чтобы закрепить время. Это время вам подходит?`,
-        en: () => `Hi${me ? ` ${me}` : ''}! ${peer}${lvl} already confirmed a SpeakLab practice with you for ${when} — confirm in the app to lock it in. Does this time work for you?`,
-      };
-      return confirmedMap[l]();
-    }
-
-    const map = {
-      az: () => `Salam${me ? `, ${me}` : ''}! SpeakLab-da ${when} üçün ${peer || 'uyğun tərəf-müqabil'}${lvl} ilə praktika təklifi göndərilib — tətbiqdə təsdiqləsəniz yeriniz bərkidiləcək. Bu saat sizin üçün uyğundurmu?`,
-      tr: () => `Merhaba${me ? ` ${me}` : ''}! SpeakLab'de ${when} için ${peer || 'uygun bir partner'}${lvl} ile pratik önerisi gönderildi — uygulamada onaylarsanız yeriniz kesinleşecektir. Bu saat sizin için uygun mu?`,
-      ru: () => `Здравствуйте${me ? `, ${me}` : ''}! В SpeakLab вам отправлено предложение на практику ${when} с ${peer || 'партнёром'}${lvl} — подтвердите в приложении, чтобы закрепить время. Это время вам подходит?`,
-      en: () => `Hi${me ? ` ${me}` : ''}! A SpeakLab practice proposal with ${peer || 'a partner'}${lvl} was sent for ${when} — please confirm in the app to lock it in. Does this time work for you?`,
-    };
-    return map[l]();
-  }
-
-  // Accepted pending (waiting on the other side) or expired/declined follow-up.
+  const me = titled(firstName(name), gender, l);
+  const peer = titled(firstName(partnerName), partnerGender, l);
+  const when = formatSlotDateLocal(slotId, timeZone, l);
   const map = {
-    az: () => `Salam${me ? `, ${me}` : ''}! ${when} üçün olan praktika ilə bağlı yazırıq — bu saat sizin üçün uyğundurmu?`,
-    tr: () => `Merhaba${me ? ` ${me}` : ''}! ${when} pratiği için yazıyoruz — bu saat sizin için uygun mu?`,
-    ru: () => `Здравствуйте${me ? `, ${me}` : ''}! Пишем по поводу практики на ${when} — это время вам подходит?`,
-    en: () => `Hi${me ? ` ${me}` : ''}! Following up on your ${when} practice — does this time work for you?`,
+    az: () => `Salam${me ? `, ${me}` : ''}! Sizin ${peer ? `${peer} ilə olan ` : ''}praktikanız ${when} tarixinə təyin edilmişdir. Əgər saat və gün uyğun deyilsə, dəyişə bilərsiniz.`,
+    tr: () => `Merhaba${me ? ` ${me}` : ''}! ${peer ? `${peer} ile ` : ''}pratiğiniz ${when} tarihine planlanmıştır. Saat ve gün size uygun değilse, değiştirebilirsiniz.`,
+    ru: () => `Здравствуйте${me ? `, ${me}` : ''}! Ваша практика${peer ? ` с ${peer}` : ''} назначена на ${when}. Если время или день вам не подходят, вы можете их изменить.`,
+    en: () => `Hi${me ? ` ${me}` : ''}! Your practice${peer ? ` with ${peer}` : ''} is scheduled for ${when}. If the time or day doesn't suit you, you can change it.`,
   };
-  return map[l]();
+  const text = map[l]();
+  // TR sentence starts with the partner's name or «pratiğiniz» — capitalise.
+  return l === 'tr' ? text.replace(/! (\p{Ll})/u, (s, c) => `! ${c.toLocaleUpperCase('tr')}`) : text;
 }
 
 // Template (b): Zero-pressure soft pause check for silent users. Polite «Siz / Вы»,

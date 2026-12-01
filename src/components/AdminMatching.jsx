@@ -128,18 +128,15 @@ function OutreachTray({ uid, person, activePair = null, personById }) {
     const isA = realPair.a === uid;
     const peerUid = isA ? realPair.b : realPair.a;
     const peer = personById?.get(peerUid);
-    const peerRawLevel = peer?.level || (isA ? realPair.levelB : realPair.levelA) || '';
     const peerName = peer?.name || (isA ? realPair.nameB : realPair.nameA) || '';
     text = matchNotifyMessage({
-      kind: realPair.kind,
       lang,
       name,
+      gender: person?.gender || null,
       partnerName: peerName,
-      partnerLevel: peerRawLevel ? levelShort(peerRawLevel) : '',
-      partnerAccepted: !!realPair.accepted?.[peerUid],
+      partnerGender: peer?.gender || null,
       slotId: realPair.slotId,
       timeZone: tz,
-      accepted: !!realPair.accepted?.[uid],
     });
   } else if (tpl === 'academy') {
     text = academyGuideMessage({ lang, name, chapterKey });
@@ -841,17 +838,14 @@ function PairRow({ pair, personById, busy, canEdit, onChange, onRemove, onResend
     const peer = personById.get(peerUid);
     const local = localAt(hour, p?.timeZone);
     const age = ageBandShort(p?.ageBand);
-    const peerRawLevel = peer?.level || peerFallbackLevel || '';
     const msg = matchNotifyMessage({
-      kind: pair.kind,
       lang: p?.lang || 'en',
       name: p?.name || name,
+      gender: p?.gender || null,
       partnerName: peer?.name || peerFallbackName,
-      partnerLevel: peerRawLevel ? levelShort(peerRawLevel) : '',
-      partnerAccepted: !!pair.accepted?.[peerUid],
+      partnerGender: peer?.gender || null,
       slotId: pair.slotId,
       timeZone: p?.timeZone || 'Asia/Baku',
-      accepted: !!pair.accepted[uid],
     });
     const waUrl = p?.whatsapp ? waHref(p.whatsapp, msg) : null;
     const isCopied = copiedUid === uid;
