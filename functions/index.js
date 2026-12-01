@@ -3767,7 +3767,10 @@ exports.onlineNow = onRequest({ secrets: [], invoker: "public" }, async (req, re
     const features = await db.collection("appConfig").doc("features").get().catch(() => null);
     if (features && features.exists && features.get("onlineNow") === false) return res.status(200).json({ on: false, people: [] });
     const roster = await onlineRoster(db);
-    const others = roster.people.filter((u) => u.id !== me);
+    // Team members meet newcomers through their own hours, not Online now.
+    const teamUids = new Set(await newcomerHostUids(db));
+    if (teamUids.has(me)) return res.status(200).json({ on: true, people: [] });
+    const others = roster.people.filter((u) => u.id !== me && !teamUids.has(u.id));
     if (!others.length) return res.status(200).json({ on: true, people: [] });
 
     // My own side comes from the same per-person cache as everyone else's.
@@ -5524,10 +5527,14 @@ async function loadPlannerInputs(db, monday, { nowMs = Date.now(), cfg = PLAN_CO
   // Packages: while the admin's switch is on, nobody is planned past what
   // their free weeks or package still allow (pending offers included).
   const billing = await billingConfigOf(db);
+  // SpeakLab team members (appConfig/planner.newcomerHosts) are never planned
+  // as ordinary learners (Polad 2026-12-01): their hours belong to newcomers
+  // only, so no weekly plan, refill, direct booking or check-in touches them.
+  const teamUids = new Set(newcomersLib.parseHosts(cfg.newcomerHosts).map((h) => h.uid));
   const learners = [];
   for (const [uid, ob] of obs) {
     const u = users.get(uid);
-    if (!u || uid === ADMIN_UID || u.role === "teacher") continue;
+    if (!u || uid === ADMIN_UID || u.role === "teacher" || teamUids.has(uid)) continue;
     if (u.suspended) {
       if (auto) verdicts.set(uid, { in: false, why: "excluded" });
       continue;
@@ -5601,6 +5608,8 @@ async function loadPlannerInputs(db, monday, { nowMs = Date.now(), cfg = PLAN_CO
       name: u.name || "",
       level: u.level || ob.level || null,
       minor: ob.ageBand === "under18",
+      // Only for a host whose hours are open to women only (newcomers.js).
+      gender: ob.gender || null,
       partnerLevel: u.partnerLevel || null,
       availability,
       maybeAvailability,
@@ -5717,7 +5726,7 @@ async function loadPlannerInputs(db, monday, { nowMs = Date.now(), cfg = PLAN_CO
       if (!availability.length) return;
       const mine = have.get(h.uid);
       hosts.push({
-        uid: h.uid, host: true, level: hu[i].get("level") || ob.level || null,
+        uid: h.uid, host: true, audience: h.audience, level: hu[i].get("level") || ob.level || null,
         minor: ob.ageBand === "under18", availability,
         busyAvailability: own && Array.isArray(ob.busyAvailability) ? ob.busyAvailability : [],
         timeZone: own ? (ob.timeZone || "Asia/Baku") : "Asia/Baku",
@@ -5925,11 +5934,17 @@ exports.matchNewcomerNow = onRequest({ secrets: [], invoker: "public" }, async (
     const ob = obSnap.exists ? (obSnap.data() || {}) : {};
     const { hosts, hostBookings } = await loadInstantHosts(db, nowMs);
     const hostByUid = new Map(hosts.map((h) => [h.uid, h]));
+    // A team member finishing the wizard is not a newcomer: their own hours
+    // are the newcomers' (Polad 2026-12-01). Nothing is booked for them.
+    if ((await newcomerHostUids(db)).includes(uid)) {
+      return res.status(200).json({ status: "team" });
+    }
 
     const plan = instantMatchLib.planInstantMatch({
       learner: {
         uid,
         minor: ob.ageBand === "under18",
+        gender: ob.gender || null,
         availability: ob.availability,
         maybeAvailability: ob.maybeAvailability,
         busyAvailability: ob.busyAvailability,
@@ -5950,7 +5965,8 @@ exports.matchNewcomerNow = onRequest({ secrets: [], invoker: "public" }, async (
       const hostUid = String(body.hostUid || "").trim();
       const slot = parseSlotId(slotId);
       const host = hostByUid.get(hostUid);
-      if (!slot || !host || slot.startMs <= nowMs + 30 * 60 * 1000) {
+      if (!slot || !host || slot.startMs <= nowMs + 30 * 60 * 1000
+        || !newcomersLib.hostAccepts(host, { gender: ob.gender || null })) {
         return res.status(400).json({ error: "invalid-slot" });
       }
       candidates = [{ slotId, startMs: slot.startMs, hostUid, ...instantMatchLib.hostPresentation({ ...host, adminUid: ADMIN_UID, adminUids: ADMIN_UIDS }) }];
@@ -6578,10 +6594,12 @@ async function sendWeekCheckins(db, nowMs, monday, round) {
     db.getAll(...set.map((d) => db.collection("access").doc(d.id))),
   ]);
   let sent = 0;
+  // Team members have no «week» to answer (they are never planned).
+  const teamUids = new Set(await newcomerHostUids(db));
   for (let i = 0; i < set.length; i += 1) {
     const uid = set[i].id;
     const u = uSnaps[i].exists ? (uSnaps[i].data() || {}) : null;
-    if (!u || uid === ADMIN_UID || u.role === "teacher") continue;
+    if (!u || uid === ADMIN_UID || u.role === "teacher" || teamUids.has(uid)) continue;
     if (nowMs - (u.lastSeen?.toMillis?.() || 0) > PLAN_ACTIVE_WINDOW_MS) continue;
     const paid = (aSnaps[i].exists && packagesLib.activePackage(aSnaps[i].data() || {}, nowMs))
       || packagesLib.isUnlimited(u, uid, ADMIN_UID, nowMs);
@@ -6604,9 +6622,10 @@ async function writePopularTimes(db, nowMs) {
   const uSnaps = await db.getAll(...docs.map((d) => db.collection("users").doc(d.id)));
   const counts = {};
   const mid = new Date(nowMs);
+  const teamUids = new Set(await newcomerHostUids(db));
   docs.forEach((d, i) => {
     const u = uSnaps[i].exists ? (uSnaps[i].data() || {}) : null;
-    if (!u || u.role === "teacher" || d.id === ADMIN_UID) return;
+    if (!u || u.role === "teacher" || d.id === ADMIN_UID || teamUids.has(d.id)) return;
     if (nowMs - (u.lastSeen?.toMillis?.() || 0) > PLAN_ACTIVE_WINDOW_MS) return;
     const ob = d.data() || {};
     const iv = availToBaku(ob.availability, ob.timeZone || "Asia/Baku", mid);

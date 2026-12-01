@@ -73,10 +73,24 @@ function parseHosts(raw) {
     const uid = typeof e === 'string' ? e : (e && typeof e.uid === 'string' ? e.uid : '');
     if (!uid || seen.has(uid)) continue;
     seen.add(uid);
-    out.push({ uid, hours: typeof e === 'object' ? parseHours(e.hours) : null });
+    out.push({ uid, hours: typeof e === 'object' ? parseHours(e.hours) : null, audience: audienceOf(e) });
     if (out.length >= MAX_HOSTS) break;
   }
   return out;
+}
+
+// Who a host's hours are open to (2026-12-01, Polad: Aytac's slots go only to
+// newly joined women). 'female' = only a learner whose own onboarding answer
+// is «female»; anything else (missing, «male», «prefer not to say») does not
+// match. Missing / unknown audience = everyone, as before.
+const AUDIENCES = ['all', 'female'];
+function audienceOf(e) {
+  const a = e && typeof e === 'object' ? e.audience : null;
+  return AUDIENCES.includes(a) ? a : 'all';
+}
+function hostAccepts(host, learner) {
+  if (!host || host.audience !== 'female') return true;
+  return !!learner && learner.gender === 'female';
 }
 
 // { "<weekday>": [Baku hour] } → availability ranges in Baku time.
@@ -121,7 +135,7 @@ function hostPairs({ newcomers, hosts, dates, earliestMs, latestMs, blocked = ne
       // Never the host's own student (Polad 2026-10-15: his Preply students
       // practise with others, not with him through the app).
       const host = hostState.find((hs) => hs.free.has(slotId) && !hs.busy.has(date)
-        && n.teacherId !== hs.h.uid && weeklyPlanner.pairAllowed(n, hs.h, blocked));
+        && n.teacherId !== hs.h.uid && hostAccepts(hs.h, n) && weeklyPlanner.pairAllowed(n, hs.h, blocked));
       if (host) { best = { slotId, host }; break; }
     }
     if (!best) continue;
@@ -136,5 +150,5 @@ function hostPairs({ newcomers, hosts, dates, earliestMs, latestMs, blocked = ne
 
 module.exports = {
   NEW_COMMIT_MS, FRESH_MS, RESPONSIVE_MS, HOST_WINDOW_MS, MAX_HOSTS,
-  committedFor, fresh, responsive, newcomerOk, parseHosts, hoursToRanges, hostPairs,
+  committedFor, fresh, responsive, newcomerOk, parseHosts, audienceOf, hostAccepts, hoursToRanges, hostPairs,
 };

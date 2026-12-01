@@ -733,7 +733,11 @@ service cloud.firestore {
       return d.keys().hasOnly(['uid', 'goal', 'level', 'ageBand', 'country', 'timeZone',
           'availability', 'weeklyTarget', 'topics', 'version', 'submittedAt', 'updatedAt', 'adminSeenAt',
           'charterVersion', 'charterAcceptedAt', 'planPaused', 'weeks',
-          'whatsapp', 'maybeAvailability', 'busyAvailability', 'weekProfileAt'])
+          'whatsapp', 'maybeAvailability', 'busyAvailability', 'weekProfileAt', 'gender'])
+        // Gender (2026-12-01): private, here and never on users/{uid}. It only
+        // opens a team member's women-only hours (functions/newcomers.js
+        // hostAccepts); 'na' = prefer not to say, treated as unknown.
+        && (!('gender' in d) || d.gender in ['female', 'male', 'na'])
         // The practice charter: accepted once, stamped with the server clock
         // (the planner can be limited to learners who accepted it), and left
         // alone after that. planPaused is the learner's own "leave me out".

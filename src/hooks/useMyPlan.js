@@ -85,6 +85,20 @@ export function useAutoMode(enabled = true) {
   return auto;
 }
 
+// Is this account a SpeakLab team member (appConfig/planner.newcomerHosts)?
+// They are never planned as learners; Today shows their team card instead.
+export function useTeamMember(uid) {
+  const [team, setTeam] = useState(false);
+  useEffect(() => {
+    if (!uid) { setTeam(false); return undefined; }
+    return onSnapshot(doc(db, 'appConfig', 'planner'), (s) => {
+      const list = s.exists() ? (s.get('newcomerHosts') || []) : [];
+      setTeam(Array.isArray(list) && list.some((e) => (typeof e === 'string' ? e : e && e.uid) === uid));
+    }, () => setTeam(false));
+  }, [uid]);
+  return team;
+}
+
 // Where people are free (appConfig/popularTimes, aggregate counts only).
 export function usePopularTimes() {
   const [cells, setCells] = useState(null);

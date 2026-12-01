@@ -125,3 +125,12 @@ test('in for this week on the autopilot: «looking», never «Sunday»; the goal
   const many = { ...ob, weeks: { '2026-10-12': { days: [1, 2, 3, 4, 5, 6] } } };
   expect(weekGoal({ onboarding: many, weekKey: '2026-10-12' })).toBe(4);
 });
+
+describe('planHeadline for a SpeakLab team member', () => {
+  it('shows the team card when nothing is booked, the booking when there is one', () => {
+    const now = Date.parse('2026-12-02T08:00:00Z');
+    expect(planHeadline({ uid: 'aytac', bookings: [], offers: [], now, teamMember: true }).kind).toBe('team');
+    const booking = { id: 'b1', status: 'confirmed', participants: ['aytac', 'new'], names: { new: 'Nigar' }, startMs: now + 3600e3, endMs: now + 7200e3 };
+    expect(planHeadline({ uid: 'aytac', bookings: [booking], offers: [], now, teamMember: true }).kind).toBe('next');
+  });
+});

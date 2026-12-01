@@ -72,11 +72,14 @@ export function weekGoal({ onboarding, weekKey, limitTarget = null }) {
 
 export function planHeadline({
   uid, bookings, offers, planStatus, onboarding, attended = 0, weekKey, now = Date.now(), autoMode = false,
+  teamMember = false,
 }) {
   // An upcoming confirmed booking ALWAYS takes the hero card — even for admins
   // or teachers who have no learner onboarding document.
   const next = upcomingBookings(bookings, now)[0] || null;
   if (next) return { kind: 'next', booking: next, ...peerOf(next, uid), joinable: canJoin(next, now) };
+  // A SpeakLab team member is never planned as a learner (2026-12-01).
+  if (teamMember) return { kind: 'team' };
 
   const ob = onboarding || null;
   const asked = Math.max(0, Number(ob?.weeklyTarget) || 0);

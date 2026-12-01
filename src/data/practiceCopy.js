@@ -69,6 +69,11 @@ const en = {
   'np.open': 'Open',
   'np.close': 'Close',
 
+  // SpeakLab team member with no call booked yet (2026-12-01)
+  'team.kicker': 'SpeakLab team',
+  'team.title': 'New learners book your free hours',
+  'team.text': 'When someone new picks one of your hours, the call appears here and you get a notification.',
+  'team.hours': 'My hours',
   // Next practice hero
   'next.kicker': 'Your next practice',
   'next.kickerLive': 'Practice time',
@@ -305,6 +310,10 @@ const az = {
   'np.open': 'Aç',
   'np.close': 'Bağla',
 
+  'team.kicker': 'SpeakLab team',
+  'team.title': 'Yeni gələnlər boş saatlarınıza yazılır',
+  'team.text': 'Yeni biri saatlarınızdan birini tutanda zəng burada görünəcək və bildiriş gələcək.',
+  'team.hours': 'Saatlarım',
   'next.kicker': 'Növbəti məşqiniz',
   'next.kickerLive': 'Məşq vaxtıdır',
   'next.with': 'partnyor:',
@@ -534,6 +543,10 @@ const tr = {
   'np.open': 'Aç',
   'np.close': 'Kapat',
 
+  'team.kicker': 'SpeakLab team',
+  'team.title': 'Yeni gelenler boş saatlerinize yazılır',
+  'team.text': 'Yeni biri saatlerinizden birini seçtiğinde görüşme burada görünür ve bildirim gelir.',
+  'team.hours': 'Saatlerim',
   'next.kicker': 'Sıradaki pratiğiniz',
   'next.kickerLive': 'Pratik zamanı',
   'next.with': 'partneriniz:',
@@ -763,6 +776,10 @@ const ru = {
   'np.open': 'Включить',
   'np.close': 'Закрыть',
 
+  'team.kicker': 'SpeakLab team',
+  'team.title': 'Новички записываются на ваши свободные часы',
+  'team.text': 'Когда новый человек выберет ваш час, звонок появится здесь и придёт уведомление.',
+  'team.hours': 'Мои часы',
   'next.kicker': 'Следующая практика',
   'next.kickerLive': 'Время практики',
   'next.with': 'партнёр:',

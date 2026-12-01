@@ -22,13 +22,13 @@ test('parseHostConfigs handles strings and rich host objects with bounds', () =>
   assert.equal(hosts[1].maxPerDay, 2);
 });
 
-test('hostPresentation labels Polad honestly as SpeakLab team and others as Verified Partner', () => {
+test('hostPresentation labels Polad and team members honestly as SpeakLab team', () => {
   const f = hostPresentation({ uid: ADMIN, name: 'Steel', adminUid: ADMIN });
   assert.equal(f.hostLabel, 'Polad · SpeakLab team');
   assert.equal(f.hostBadge, 'SpeakLab team');
   const p = hostPresentation({ uid: 'u2', name: 'Sabina Mammadova', adminUid: ADMIN });
-  assert.equal(p.hostLabel, 'Sabina · Verified Partner');
-  assert.equal(p.hostBadge, 'Verified Partner');
+  assert.equal(p.hostLabel, 'Sabina · SpeakLab team');
+  assert.equal(p.hostBadge, 'SpeakLab team');
 });
 
 test('Tier 1 books earliest Free overlap within 72h and respects host maxPerDay + 2h gap', () => {
@@ -84,4 +84,23 @@ test('under18 learner only matches official admin/team host, never external adul
   const res = planInstantMatch({ learner, hosts, nowMs: NOW, adminUid: ADMIN });
   assert.equal(res.tier, 1);
   assert.equal(res.candidates.every((c) => c.hostUid === ADMIN), true);
+});
+
+test('a women-only host is offered only to a learner who answered «female»', () => {
+  const hosts = [
+    { uid: ADMIN, name: 'Polad', hours: { 1: [20] }, maxPerDay: 2, minLeadHours: 2, isFounder: true },
+    { uid: 'aytac', name: 'Aytac', hours: { 1: [19] }, maxPerDay: 2, minLeadHours: 2, audience: 'female' },
+  ];
+  const learner = (gender) => ({
+    uid: `n_${gender}`, minor: false, gender, timeZone: 'Asia/Baku',
+    availability: [{ day: 1, startMin: 19 * 60, endMin: 21 * 60 }],
+  });
+  const woman = planInstantMatch({ learner: learner('female'), hosts, nowMs: NOW, adminUid: ADMIN });
+  assert.equal(woman.candidates[0].hostUid, 'aytac');
+  for (const g of ['male', 'na', null]) {
+    const r = planInstantMatch({ learner: learner(g), hosts, nowMs: NOW, adminUid: ADMIN });
+    assert.ok(r.candidates.length > 0);
+    assert.equal(r.candidates.every((c) => c.hostUid === ADMIN), true, String(g));
+    assert.equal(r.alternatives.every((c) => c.hostUid === ADMIN), true, String(g));
+  }
 });

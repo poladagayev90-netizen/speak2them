@@ -44,6 +44,8 @@ import './Onboarding.css';
 // about it. The step is passed over where nothing can be asked (already on,
 // blocked, or a browser without push).
 const STEPS = ['welcome', 'goal', 'level', 'age', 'place', 'charter', 'phone', 'notify', 'availability', 'target', 'summary'];
+// Asked on the age step (2026-12-01); the same values as firestore.rules.
+const GENDERS = ['female', 'male', 'na'];
 // Bump when the charter text changes in substance; accepting it again is then asked.
 const CHARTER_VERSION = 1;
 
@@ -106,6 +108,7 @@ export default function Onboarding({ user }) {
   const [goal, setGoal] = useState('');
   const [level, setLevel] = useState('');
   const [ageBand, setAgeBand] = useState('');
+  const [gender, setGender] = useState('');
   const [country, setCountry] = useState('');
   const [timeZone, setTimeZone] = useState(deviceTimeZone() || 'Asia/Baku');
   // The six busiest 2-hour blocks (appConfig/popularTimes), in this learner's
@@ -172,6 +175,7 @@ export default function Onboarding({ user }) {
       setGoal(src.goal || userDoc.goal || '');
       setLevel(location.state?.placementLevel || src.level || userDoc.level || '');
       setAgeBand(src.ageBand || '');
+      setGender(GENDERS.includes(src.gender) ? src.gender : '');
       setCountry(src.country || '');
       if (src.timeZone) setTimeZone(src.timeZone);
       setCells(draft ? new Set(draft.cells || []) : rangesToCells(prev?.availability));
@@ -221,11 +225,11 @@ export default function Onboarding({ user }) {
     if (loading || !uid) return;
     try {
       sessionStorage.setItem(draftKey(uid), JSON.stringify({
-        step, goal, level, ageBand, country, timeZone, cells: [...cells], weeklyTarget, topics,
+        step, goal, level, ageBand, gender, country, timeZone, cells: [...cells], weeklyTarget, topics,
         maybeCells: [...maybeCells], neverCells: [...neverCells], phoneCode, phoneRaw,
       }));
     } catch { /* private mode */ }
-  }, [loading, uid, step, goal, level, ageBand, country, timeZone, cells, weeklyTarget, topics, maybeCells, neverCells, phoneCode, phoneRaw]);
+  }, [loading, uid, step, goal, level, ageBand, gender, country, timeZone, cells, weeklyTarget, topics, maybeCells, neverCells, phoneCode, phoneRaw]);
 
   const ranges = useMemo(() => cellsToRanges(cells), [cells]);
   const maybeRanges = useMemo(() => cellsToRanges(maybeCells), [maybeCells]);
@@ -246,7 +250,7 @@ export default function Onboarding({ user }) {
     welcome: true,
     goal: !!goal,
     level: !!level,
-    age: !!ageBand,
+    age: !!ageBand && !!gender,
     place: !!country && !!timeZone,
     charter: true,
     phone: !!whatsapp,
@@ -347,6 +351,7 @@ export default function Onboarding({ user }) {
         goal,
         level,
         ageBand,
+        ...(gender ? { gender } : {}),
         country,
         timeZone,
         availability: ranges,
@@ -467,6 +472,14 @@ export default function Onboarding({ user }) {
             <div className="ob-grid2">
               {AGE_BANDS.map((a) => (
                 <Option key={a.value} active={ageBand === a.value} onClick={() => setAgeBand(a.value)} label={ageLabel(a.value)} center />
+              ))}
+            </div>
+            {/* Private, onboarding doc only (2026-12-01): it opens a team
+                member's women-only first-practice hours, nothing else. */}
+            <p className="ob-note" style={{ marginTop: 'var(--s-5)' }}>{t('ob.gender.title')}</p>
+            <div className="ob-grid2">
+              {GENDERS.map((g) => (
+                <Option key={g} active={gender === g} onClick={() => setGender(g)} label={t(`gender.${g}`)} center />
               ))}
             </div>
           </Question>

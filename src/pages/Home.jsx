@@ -35,7 +35,7 @@ import ReadyTopics from '../components/plan/ReadyTopics';
 import ThisWeekCard from '../components/plan/ThisWeekCard';
 import MissReasonCard from '../components/plan/MissReason';
 import WeekProfileCard from '../components/plan/WeekProfileCard';
-import useMyPlan, { useAutoMode } from '../hooks/useMyPlan';
+import useMyPlan, { useAutoMode, useTeamMember } from '../hooks/useMyPlan';
 import { useBillingConfig } from '../hooks/usePackages';
 import { outOfPractices, packageView } from '../utils/packages';
 import useMyLessons, { useTeachingLessons } from '../hooks/useMyLessons';
@@ -215,7 +215,8 @@ export default function Home({ user }) {
   };
 
   const autoMode = useAutoMode(!isGuest);
-  const headline = isGuest ? { kind: 'guest' } : planHeadline({ uid, ...plan, autoMode });
+  const teamMember = useTeamMember(isGuest ? null : uid);
+  const headline = isGuest ? { kind: 'guest' } : planHeadline({ uid, ...plan, autoMode, teamMember });
   const booked = isGuest ? [] : upcomingBookings(plan.bookings, plan.now);
   // This week's goal: the days picked for it, else the usual number.
   const target = isGuest ? 0 : weekGoal({
@@ -318,7 +319,7 @@ export default function Home({ user }) {
             {/* «What happened?» after the learner's own miss or cancel, and —
                 once — the general week profile for those already practising. */}
             <MissReasonCard uid={user.uid} onboarding={plan.onboarding} now={plan.now} lang={lang} />
-            {!plan.loading && <WeekProfileCard user={user} onboarding={plan.onboarding} lang={lang} />}
+            {!plan.loading && !teamMember && <WeekProfileCard user={user} onboarding={plan.onboarding} lang={lang} />}
           </>
         )}
 

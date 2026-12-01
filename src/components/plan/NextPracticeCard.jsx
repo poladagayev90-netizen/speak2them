@@ -119,6 +119,28 @@ export default function NextPracticeCard({ uid, headline, now, limit, noPractice
     );
   }
 
+  // A SpeakLab team member with nothing booked: newcomers book their hours,
+  // there is no week to plan (Polad 2026-12-01). The booking itself shows as
+  // the «next» card above, like everyone else's.
+  if (h.kind === 'team') {
+    return (
+      <section id="tour-next" className="pl-card pl-card--hero" style={clock} aria-label="SpeakLab team">
+        <HeroParade />
+        <p className="pl-kicker" lang={lang}>
+          <UsersRound size={16} aria-hidden="true" />
+          {t('team.kicker')}
+        </p>
+        <p className="pl-when">{t('team.title')}</p>
+        <p className="pl-hint">{t('team.text')}</p>
+        <div className="pl-actions">
+          <Button variant="secondary" icon={<CalendarClock size={18} aria-hidden="true" />} onClick={() => navigate('/onboarding', { state: { jumpTo: 'availability', returnTo: '/' } })}>
+            {t('team.hours')}
+          </Button>
+        </div>
+      </section>
+    );
+  }
+
   if (h.kind === 'checkin') return <CheckinCard uid={uid} h={h} onboarding={onboarding} clock={clock} navigate={navigate} limitLine={limitLine} lang={lang} />;
   if (h.kind === 'no_match' && (h.reason === 'no_overlap' || h.reason === 'no_partner_left') && onboarding) {
     return <NoMatchCard uid={uid} h={h} onboarding={onboarding} clock={clock} navigate={navigate} limitLine={limitLine} lang={lang} />;

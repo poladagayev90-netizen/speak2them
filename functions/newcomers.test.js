@@ -88,3 +88,19 @@ test('hostPairs: never the host\'s own student', () => {
   assert.equal(N.hostPairs({ ...base, newcomers: [L('n', { teacherId: 'h' })], hosts: [L('h')] }).length, 0);
   assert.equal(N.hostPairs({ ...base, newcomers: [L('n', { teacherId: 'other' })], hosts: [L('h')] }).length, 1);
 });
+
+test('hostPairs: a women-only host takes only a learner who answered «female»', () => {
+  const base = { dates, earliestMs: NOW, latestMs: NOW + N.HOST_WINDOW_MS };
+  const aytac = L('h', { audience: 'female' });
+  assert.equal(N.hostPairs({ ...base, newcomers: [L('n', { gender: 'female' })], hosts: [aytac] }).length, 1);
+  for (const gender of ['male', 'na', null, undefined]) {
+    assert.equal(N.hostPairs({ ...base, newcomers: [L('n', { gender })], hosts: [aytac] }).length, 0, String(gender));
+  }
+  // An ordinary host still takes everyone.
+  assert.equal(N.hostPairs({ ...base, newcomers: [L('n', { gender: 'male' })], hosts: [L('h')] }).length, 1);
+});
+
+test('parseHosts keeps the audience; anything unknown means everyone', () => {
+  const hs = N.parseHosts([{ uid: 'a', audience: 'female' }, { uid: 'b', audience: 'robots' }, 'c']);
+  assert.deepEqual(hs.map((h) => h.audience), ['female', 'all', 'all']);
+});

@@ -130,6 +130,10 @@ const en = {
   'ob.age.sub': 'We use this to match you with suitable partners. Only the SpeakLab team sees it.',
   'age.under18': 'Under 18',
   'age.35+': '35 or older',
+  'ob.gender.title': 'You are',
+  'gender.female': 'Female',
+  'gender.male': 'Male',
+  'gender.na': 'Prefer not to say',
 
   'ob.place.title': 'Where are you?',
   'ob.place.sub': 'Your partners may be in another country, so we plan every practice in your own time.',
@@ -462,6 +466,10 @@ const az = {
   'ob.age.sub': 'Bu, sənə uyğun partnyor seçmək üçündür. Yalnız SpeakLab komandası görür.',
   'age.under18': '18-dən kiçik',
   'age.35+': '35 və yuxarı',
+  'ob.gender.title': 'Siz',
+  'gender.female': 'Qadın',
+  'gender.male': 'Kişi',
+  'gender.na': 'Deməmək istəyirəm',
 
   'ob.place.title': 'Haradasan?',
   'ob.place.sub': 'Partnyorların başqa ölkədə ola bilər, ona görə hər məşqi sənin öz saatınla planlayırıq.',
@@ -790,6 +798,10 @@ const tr = {
   'ob.age.sub': 'Bunu sana uygun partner seçmek için kullanıyoruz. Yalnızca SpeakLab ekibi görür.',
   'age.under18': '18 yaş altı',
   'age.35+': '35 ve üzeri',
+  'ob.gender.title': 'Siz',
+  'gender.female': 'Kadın',
+  'gender.male': 'Erkek',
+  'gender.na': 'Belirtmek istemiyorum',
 
   'ob.place.title': 'Neredesin?',
   'ob.place.sub': 'Partnerlerin başka bir ülkede olabilir, bu yüzden her pratiği senin saatine göre planlıyoruz.',
@@ -1118,6 +1130,10 @@ const ru = {
   'ob.age.sub': 'Это нужно, чтобы подобрать подходящих партнёров. Видит только команда SpeakLab.',
   'age.under18': 'Младше 18',
   'age.35+': '35 и старше',
+  'ob.gender.title': 'Вы',
+  'gender.female': 'Женщина',
+  'gender.male': 'Мужчина',
+  'gender.na': 'Не хочу указывать',
 
   'ob.place.title': 'Где ты находишься?',
   'ob.place.sub': 'Партнёры могут быть в другой стране, поэтому каждую практику мы планируем по твоему времени.',

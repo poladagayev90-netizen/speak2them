@@ -9,7 +9,7 @@
 //   Tier 3: Zero overlap → top 3 nearest open Host slots across 7 days (pick mode)
 
 const weeklyPlanner = require('./weeklyPlanner');
-const { hoursToRanges } = require('./newcomers');
+const { hoursToRanges, audienceOf, hostAccepts } = require('./newcomers');
 const { parseHours } = require('./autoRoster');
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -52,6 +52,7 @@ function parseHostConfigs(raw, adminUid = null, adminUids = null) {
       maxPerDay: clampInt(obj.maxPerDay, 1, 6, DEFAULT_MAX_PER_DAY),
       minLeadHours: clampInt(obj.minLeadHours, 1, 12, DEFAULT_MIN_LEAD_HOURS),
       isFounder,
+      audience: audienceOf(obj),
       label: typeof obj.label === 'string' && obj.label.trim() ? obj.label.trim() : null,
     });
     if (out.length >= MAX_HOSTS) break;
@@ -60,7 +61,8 @@ function parseHostConfigs(raw, adminUid = null, adminUids = null) {
 }
 
 // Honest host presentation: Polad is always "Polad · SpeakLab team", never a
-// fake student profile; other hosts are "<First name> · Verified Partner".
+// fake student profile; other hosts are team members (Polad 2026-12-01):
+// "<First name> · SpeakLab team".
 function hostPresentation({ uid, name = '', isFounder = false, adminUid = null, adminUids = null, label = null }) {
   const founder = isFounder || isAdminUid(uid, adminUid, adminUids);
   if (founder) {
@@ -71,11 +73,11 @@ function hostPresentation({ uid, name = '', isFounder = false, adminUid = null, 
       isFounder: true,
     };
   }
-  const first = String(name || '').trim().split(/\s+/)[0] || 'SpeakLab Partner';
+  const first = String(name || '').trim().split(/\s+/)[0] || 'SpeakLab';
   return {
     hostName: first,
-    hostBadge: 'Verified Partner',
-    hostLabel: `${first} · Verified Partner`,
+    hostBadge: 'SpeakLab team',
+    hostLabel: `${first} · SpeakLab team`,
     isFounder: false,
   };
 }
@@ -131,7 +133,7 @@ function openHostSlots(host, dates, bookings, nowMs) {
 }
 
 // Compute ordered booking candidates + fallback pick options for a newcomer.
-//   learner: { uid, minor, availability, maybeAvailability, busyAvailability, timeZone, teacherId }
+//   learner: { uid, minor, gender, availability, maybeAvailability, busyAvailability, timeZone, teacherId }
 //   hosts:   [{ uid, name, hours?, availability?, busyAvailability?, timeZone?, maxPerDay, minLeadHours, isFounder, adminUid, minor? }]
 //   hostBookings: Map<hostUid, [{ date, startMs }]>
 // Returns:
@@ -150,6 +152,7 @@ function planInstantMatch({ learner, hosts = [], hostBookings = new Map(), nowMs
   const eligibleHosts = hosts.filter((h) => {
     if (!h || !h.uid || h.uid === learner.uid) return false;
     if (learner.teacherId && learner.teacherId === h.uid) return false;
+    if (!hostAccepts(h, learner)) return false;
     if (learner.minor) {
       const supervised = h.isFounder || isAdminUid(h.uid, adminUid, adminUids);
       if (!supervised && !h.minor) return false;

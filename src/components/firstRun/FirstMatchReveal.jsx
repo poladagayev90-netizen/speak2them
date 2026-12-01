@@ -69,6 +69,8 @@ export default function FirstMatchReveal({ user }) {
       if (runIdRef.current !== id) return;
       clearTimeout(t1);
       clearTimeout(t2);
+      // A SpeakLab team member is not a newcomer: nothing is booked for them.
+      if (res.ok && res.status === 'team') { navigate('/', { replace: true }); return; }
       if (res.ok && res.status === 'booked' && res.booking) {
         setBooking(res.booking);
         setAlternatives(Array.isArray(res.alternatives) ? res.alternatives : []);
@@ -113,7 +115,8 @@ export default function FirstMatchReveal({ user }) {
     }
   };
 
-  const badgeLabel = (b) => (b?.isFounder ? t('fm.badgeTeam') : t('fm.badgePartner'));
+  // Every host is SpeakLab team now (2026-12-01): Polad and the team members.
+  const badgeLabel = () => t('fm.badgeTeam');
 
   return (
     <div className="fm-page">
