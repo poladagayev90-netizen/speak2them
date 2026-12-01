@@ -1,4 +1,5 @@
 import { isAdminUser } from '../constants';
+import { waHref } from './waLink';
 
 // Shared vocabulary of the onboarding wizard. Lives outside the page so the
 // admin "Applicants" view and the App.js gate can read it without pulling the
@@ -119,10 +120,9 @@ export function normalizeWhatsApp(raw, code = '994') {
 }
 
 // The team's link to a learner's WhatsApp, with a greeting typed in.
+// WhatsApp Business on an Android browser, wa.me elsewhere (waLink.js).
 export function whatsAppLink(number, name = '') {
-  const d = String(number || '').replace(/\D/g, '');
-  if (!d) return null;
   const first = String(name || '').trim().split(/\s+/)[0];
   const text = `Salam${first ? ` ${first}` : ''}, SpeakLab-dan yazıram.`;
-  return `https://wa.me/${d}?text=${encodeURIComponent(text)}`;
+  return waHref(number, text);
 }

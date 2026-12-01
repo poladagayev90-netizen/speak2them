@@ -29,12 +29,15 @@ function isTeam(otherUid, { adminUid, hostUids = [], teacherId = null } = {}) {
   return hostUids.includes(otherUid);
 }
 
-// { held, testClash } for a pair. `a`, `b` = users docs (or {}),
-// `holdA`, `holdB` = newcomerPath.hold of each side.
-function peerGuard({ uidA, uidB, a = {}, b = {}, holdA = false, holdB = false, adminUid, hostUids = [] }) {
+// { held, testClash } for a pair. `a`, `b` = users docs (or {}).
+// HOLD was removed on 2026-12-01 (Polad: «teacher first ləğv olunsun» — there
+// is no teacher-first path any more), so `held` is always false and a stale
+// newcomerPath.hold can never block pairing. holdA / holdB are accepted and
+// ignored so old callers keep working.
+function peerGuard({ uidA, uidB, a = {}, b = {}, adminUid, hostUids = [] }) {
   const teamForA = isTeam(uidB, { adminUid, hostUids, teacherId: a.teacherId || null });
   const teamForB = isTeam(uidA, { adminUid, hostUids, teacherId: b.teacherId || null });
-  const held = (holdA === true && !teamForA) || (holdB === true && !teamForB);
+  const held = false;
   const testA = a.testAccount === true;
   const testB = b.testAccount === true;
   const testClash = testA !== testB && !(testA ? teamForA : teamForB);

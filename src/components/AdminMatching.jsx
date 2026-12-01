@@ -13,7 +13,7 @@ import { proposeMatch, cancelOffer, subscribeToWeekPlan, weekPlanAction } from '
 import { cancelSlotMatch } from '../utils/teacher';
 import {
   PROPOSE_HORIZON_DAYS, closedOffers, weekStarts, startFitMin, busyAround, weekPairs, plannedCount, candidatesFor, levelGap, addDays, START_FIT_MIN,
-  freeGrid, attentionOf, ATTENTION, ageBandShort, isMinorBand, ageCompatible, suggestPartnersFor,
+  freeGrid, ageBandShort, isMinorBand, ageCompatible, suggestPartnersFor,
 } from '../utils/matching';
 import { newcomerLang } from '../utils/newcomers';
 import { ACADEMY_CHAPTERS } from '../utils/academyLink';
@@ -23,7 +23,7 @@ import {
 import { buildAnonMatchingSnapshot } from '../utils/snapshotExport';
 import { isUnlimited } from '../utils/packages';
 import { ApplicantDetail } from './AdminApplicants';
-import { WarmupTag, WarmupFunnel } from './WarmupInsight';
+import { WarmupTag } from './WarmupInsight';
 import { useAccountHealth } from './AdminWeekRoster';
 import { usePackageSummaries } from './AdminPackages';
 import { stableOrder } from '../utils/stableOrder';
@@ -42,8 +42,8 @@ import './AdminMatching.css';
 // they asked for, and their free time as an hourly grid (7 days × 07–23 Baku
 // starts, the week the planner really sees). Since 2026-10-18 it is the
 // people console: the week's verdict, health, reliability, WhatsApp, the
-// Applicants answers on a tap, a «Needs attention» box whose counts filter
-// the list, and «Plan selected» — the planner run for the ticked people only,
+// Applicants answers on a tap (the «Needs attention» filter was removed 2026-12-01)
+// and «Plan selected» — the planner run for the ticked people only,
 // previewed, then booked. Right: the week's pairs as they really stand — open proposals and
 // booked practices, whoever made them (the Sunday plan, a refill, the admin).
 //
@@ -614,50 +614,29 @@ function PeoplePanel({ week, people, personById, pairs, selected, onToggle, onAd
   const [search, setSearch] = useState('');
   const [level, setLevel] = useState('All');
   const [only, setOnly] = useState('list'); // list | short | all
-  const [flag, setFlag] = useState(null); // a «Needs attention» key
+  // The «Needs attention» chips and the warm-up numbers moved off this panel
+  // (Polad 2026-12-01: Matching is for pairing by hand — the people list, tick
+  // two, a shared time, send). The warm-up numbers are on the Agent tab.
   const [open, setOpen] = useState(null);
   const rankRef = useRef({ key: '', rank: new Map() });
 
-  const all = people.map((p) => {
-    const planned = plannedCount(pairs, p.id);
-    return { ...p, planned, attention: attentionOf({ ...p, planned, health: p.health?.cls }, now) };
-  });
-  const counts = Object.fromEntries(ATTENTION.map(([k]) => [k, all.filter((p) => p.attention[k]).length]));
+  const all = people.map((p) => ({ ...p, planned: plannedCount(pairs, p.id) }));
   const shown = all
     .filter((p) => level === 'All' || levelShort(p.level) === level)
-    // A «Needs attention» count shows everyone with that flag, in the week or not.
-    .filter((p) => (flag ? p.attention[flag]
-      : only === 'all' || (only === 'list' ? p.inWeek : p.inWeek && p.planned < p.wants)) || selected.includes(p.id))
+    .filter((p) => only === 'all' || (only === 'list' ? p.inWeek : p.inWeek && p.planned < p.wants) || selected.includes(p.id))
     .filter((p) => !search.trim() || `${p.name} ${p.email}`.toLowerCase().includes(search.trim().toLowerCase()));
   // Most recently seen first in every filter and search, so dead accounts sink
   // (Polad, 2026-11-15; was: new people, then the biggest shortfall). Each row
   // then keeps its place until a filter changes (stableOrder). Ranked only once
   // lastSeen has loaded, or everyone would sort as never seen.
-  const key = `${week}|${level}|${only}|${flag}|${search}|${all.some((p) => p.seen > 0)}`;
+  const key = `${week}|${level}|${only}|${search}|${all.some((p) => p.seen > 0)}`;
   if (rankRef.current.key !== key) rankRef.current = { key, rank: new Map() };
   const ordered = stableOrder(shown, byLastSeen, rankRef.current.rank);
 
   return (
     <section className="aa-panel mt-people" aria-label="People">
       <h3 className="aa-h">People</h3>
-      <WarmupFunnel people={people} />
-      {ATTENTION.some(([k]) => counts[k] > 0) && (
-        <div className="mt-attn" role="group" aria-label="Needs attention">
-          <span className="aa-sub">Needs attention</span>
-          <div className="mt-attn-list">
-            {ATTENTION.filter(([k]) => counts[k] > 0).map(([k, label]) => (
-              <button key={k} type="button" className={`mt-attn-item ${flag === k ? 'is-on' : ''}`} aria-pressed={flag === k}
-                onClick={() => setFlag((f) => (f === k ? null : k))}>
-                <b>{counts[k]}</b> {label}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-      <p className="aa-meta">
-        Tick two to propose one time, or more to let the planner pair them. Each grid is the week in Baku
-        hours 07–23, Monday at the top: dark = picked for this week, light = usual time, outline = maybe, solid = a practice.
-      </p>
+      <p className="aa-meta">Tick two people to see their shared times and send a proposal.</p>
       <div className="aa-filters">
         <label className="aa-search">
           <Search size={16} aria-hidden="true" />
@@ -666,8 +645,8 @@ function PeoplePanel({ week, people, personById, pairs, selected, onToggle, onAd
       </div>
       <div className="aa-filters">
         {[['list', autoMode ? 'In this week' : 'In the list'], ['short', 'Need more'], ['all', 'Everyone']].map(([id, label]) => (
-          <button key={id} type="button" className={`aa-chip ${!flag && only === id ? 'is-on' : ''}`}
-            onClick={() => { setOnly(id); setFlag(null); }}>{label}</button>
+          <button key={id} type="button" className={`aa-chip ${only === id ? 'is-on' : ''}`}
+            onClick={() => setOnly(id)}>{label}</button>
         ))}
         {['All', ...LEVELS.slice(0, 5).map((l) => l.short)].map((l) => (
           <button key={l} type="button" className={`aa-chip ${level === l ? 'is-on' : ''}`} onClick={() => setLevel(l)}>{l}</button>

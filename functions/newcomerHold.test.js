@@ -6,21 +6,11 @@ const wp = require('./weeklyPlanner');
 const ADMIN = 'admin';
 const base = { adminUid: ADMIN, hostUids: ['host'] };
 
-test('a held learner meets nobody but the team', () => {
-  assert.equal(H.peerGuard({ ...base, uidA: 'n', uidB: 'peer', holdA: true }).held, true);
-  assert.equal(H.peerGuard({ ...base, uidA: 'peer', uidB: 'n', holdB: true }).held, true);
-  assert.equal(H.peerGuard({ ...base, uidA: 'n', uidB: 'host', holdA: true }).held, false);
-  assert.equal(H.peerGuard({ ...base, uidA: 'n', uidB: ADMIN, holdA: true }).held, false);
-  // their own linked teacher
-  assert.equal(H.peerGuard({ ...base, uidA: 'n', uidB: 't', a: { teacherId: 't' }, holdA: true }).held, false);
-  // someone else's teacher is not the team
-  assert.equal(H.peerGuard({ ...base, uidA: 'n', uidB: 't', a: { teacherId: 'x' }, holdA: true }).held, true);
-  // no hold, no refusal
+test('«teacher first» is gone: a stale hold never blocks pairing (2026-12-01)', () => {
+  assert.equal(H.peerGuard({ ...base, uidA: 'n', uidB: 'peer', holdA: true }).held, false);
+  assert.equal(H.peerGuard({ ...base, uidA: 'peer', uidB: 'n', holdB: true }).held, false);
+  assert.equal(H.peerGuard({ ...base, uidA: 'n1', uidB: 'n2', holdA: true, holdB: true }).held, false);
   assert.equal(H.peerGuard({ ...base, uidA: 'n', uidB: 'peer' }).held, false);
-});
-
-test('both held: still refused (two newcomers waiting for a teacher)', () => {
-  assert.equal(H.peerGuard({ ...base, uidA: 'n1', uidB: 'n2', holdA: true, holdB: true }).held, true);
 });
 
 test('a test account meets only test accounts or the team', () => {
@@ -33,20 +23,17 @@ test('a test account meets only test accounts or the team', () => {
   assert.equal(H.peerGuard({ ...base, uidA: 'x', uidB: 'y' }).testClash, false);
 });
 
-test('only a practice with the team lifts the hold', () => {
-  assert.equal(H.liftsHold({ ...base, uid: 'n', peerUid: 'host' }), true);
-  assert.equal(H.liftsHold({ ...base, uid: 'n', peerUid: ADMIN }), true);
-  assert.equal(H.liftsHold({ ...base, uid: 'n', peerUid: 't', user: { teacherId: 't' } }), true);
-  assert.equal(H.liftsHold({ ...base, uid: 'n', peerUid: 'peer' }), false);
+test('isTeam: the admin, a host, or the learner\'s own teacher', () => {
+  assert.equal(H.isTeam('host', base), true);
+  assert.equal(H.isTeam(ADMIN, base), true);
+  assert.equal(H.isTeam('t', { ...base, teacherId: 't' }), true);
+  assert.equal(H.isTeam('peer', base), false);
 });
 
-test('planner: held and test learners are never paired with peers', () => {
+test('planner: a hold no longer matters; test learners still meet only test accounts or a host', () => {
   const L = (uid, extra = {}) => ({ uid, ...extra });
   const none = new Set();
-  assert.equal(wp.pairAllowed(L('n', { hold: true }), L('p'), none), false);
-  assert.equal(wp.pairAllowed(L('p'), L('n', { hold: true }), none), false);
-  assert.equal(wp.pairAllowed(L('n', { hold: true }), L('h', { host: true }), none), true);
-  assert.equal(wp.pairAllowed(L('h', { host: true }), L('n', { hold: true }), none), true);
+  assert.equal(wp.pairAllowed(L('n', { hold: true }), L('p'), none), true);
   assert.equal(wp.pairAllowed(L('t', { test: true }), L('p'), none), false);
   assert.equal(wp.pairAllowed(L('t', { test: true }), L('t2', { test: true }), none), true);
   assert.equal(wp.pairAllowed(L('t', { test: true }), L('h', { host: true }), none), true);

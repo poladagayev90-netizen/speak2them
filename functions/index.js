@@ -438,26 +438,15 @@ exports.adminAccess = onRequest({ secrets: [], invoker: "public" }, async (req, 
         : { cancelledBookings: 0, cancelledOffers: 0 };
       return res.status(200).json({ ok: true, suspended: on, cancelledBookings, cancelledOffers });
     }
-    // Teacher support first (newcomerHold.js, plan 2026-11-21): `hold` keeps
-    // the learner out of peer pairing until a ≥ 2-min call with a host, the
-    // admin or their own teacher lifts it (reconcileCallStats). Putting it on
-    // cancels the peer practices and proposals they already have — that was
-    // the Khadija case — but never one with the team.
+    // «Teacher first» was removed on 2026-12-01 (Polad). setHold can only
+    // RELEASE a hold now (old admin builds may still send it); turning one on
+    // is refused, and the hold is no longer read anywhere.
     if (action === "setHold") {
-      const on = body.on === true;
-      const ref = db.collection("newcomerPath").doc(uid);
-      await ref.set(on
-        ? { hold: true, path: "teacher", state: "waiting_time", setBy: decoded.uid, chosenAt: admin.firestore.FieldValue.serverTimestamp() }
-        : { hold: false, state: "released", releasedBy: "admin", doneAt: admin.firestore.FieldValue.serverTimestamp() },
-      { merge: true });
-      let cancelled = { cancelledBookings: 0, cancelledOffers: 0 };
-      if (on) {
-        const user = userSnap.data() || {};
-        const hostUids = await newcomerHostUids(db);
-        const team = (peer) => newcomerHold.isTeam(peer, { adminUid: ADMIN_UID, hostUids, teacherId: user.teacherId || null });
-        cancelled = await cancelUpcomingFor(db, uid, decoded.uid, { keep: team });
-      }
-      return res.status(200).json({ ok: true, hold: on, ...cancelled });
+      if (body.on === true) return res.status(410).json({ error: "teacher-first-removed" });
+      await db.collection("newcomerPath").doc(uid).set(
+        { hold: false, state: "released", releasedBy: "admin", doneAt: admin.firestore.FieldValue.serverTimestamp() },
+        { merge: true });
+      return res.status(200).json({ ok: true, hold: false, cancelledBookings: 0, cancelledOffers: 0 });
     }
     // Test account: meets only test accounts or the team. Its practices and
     // proposals with real learners are cancelled when the flag goes on.
@@ -3780,12 +3769,11 @@ exports.onlineNow = onRequest({ secrets: [], invoker: "public" }, async (req, re
     const meRow = roster.people.find((u) => u.id === me);
     const meTest = meRow ? meRow.testAccount === true
       : (await db.collection("users").doc(me).get().catch(() => null))?.get?.("testAccount") === true;
-    // Someone on hold sees nobody — and nobody sees them.
-    if (mine.hold) return res.status(200).json({ on: true, people: [] });
+    // («Teacher first» hold removed 2026-12-01 — it no longer hides anyone.)
     const people = others
       .filter((u) => !mine.blocks.has(u.id) && !mine.avoids.has(u.id)
         && !u.blocks.has(me) && !u.avoids.has(me) && u.minor === mine.minor
-        && !u.hold && (u.testAccount === true) === meTest)
+        && (u.testAccount === true) === meTest)
       // Free before busy, then whoever was seen most recently.
       .sort((a, b) => (a.status === "busy") - (b.status === "busy")
         || (b.lastSeen?.toMillis?.() || 0) - (a.lastSeen?.toMillis?.() || 0))
@@ -5094,17 +5082,23 @@ exports.adminProposeMatch = onRequest({ secrets: [], invoker: "public" }, async 
         bookingsLib.overlappingBookingsTx(tx, db, uidA, slot),
         bookingsLib.overlappingBookingsTx(tx, db, uidB, slot),
       ]);
+      // Admin-only endpoint: a refusal names the person it is about (`who`),
+      // so the admin reads «Tural is a test account», not «Something went
+      // wrong» (Polad 2026-12-01).
+      const nameA = a.name || "the first learner";
+      const nameB = b.name || "the second learner";
+      const refuse = (code, who = null) => Object.assign(slotFail(409, code), { who });
       const takenInBlock = (mem, peer) => mem.exists && mem.get("status") === "matched" && mem.get("pairedWith") !== peer;
-      if (takenInBlock(memA, uidB) || nearA.length) throw slotFail(409, "user-a-busy");
-      if (takenInBlock(memB, uidA) || nearB.length) throw slotFail(409, "user-b-busy");
+      if (takenInBlock(memA, uidB) || nearA.length) throw refuse("user-a-busy", nameA);
+      if (takenInBlock(memB, uidA) || nearB.length) throw refuse("user-b-busy", nameB);
 
       // Only the admin sees this reason — learners are never told.
       const v = await pairVerdict(db, (r) => tx.get(r), uidA, uidB, { known: { [uidA]: a, [uidB]: b }, checkLevel: false });
-      if (v.blocked) throw slotFail(409, "pair-blocked");
-      if (v.avoided) throw slotFail(409, "pair-avoided");
-      if (v.ageClash) throw slotFail(409, "pair-age");
-      if (v.held) throw slotFail(409, "pair-held");
-      if (v.testClash) throw slotFail(409, "pair-test");
+      if (v.blocked) throw refuse("pair-blocked");
+      if (v.avoided) throw refuse("pair-avoided");
+      if (v.ageClash) throw refuse("pair-age");
+      if (v.testClash) throw refuse("pair-test", a.testAccount === true ? nameA : nameB);
+      if (!v.ok) throw refuse("pair-not-allowed");
 
       // One open proposal per person per BLOCK: two open promises for the
       // same hour is the problem this avoids. (It was per day, which stopped
@@ -5114,8 +5108,8 @@ exports.adminProposeMatch = onRequest({ secrets: [], invoker: "public" }, async 
       // Any start hour whose two-hour window overlaps this one counts.
       const sameBlock = (p) => p.live.some((d) => d.get("slotId") === slot.slotId
         || bookingsLib.windowsOverlap(d.get("startMs"), slot.startMs));
-      if (sameBlock(pa)) throw slotFail(409, "user-a-has-offer");
-      if (sameBlock(pb)) throw slotFail(409, "user-b-has-offer");
+      if (sameBlock(pa)) throw refuse("user-a-has-offer", nameA);
+      if (sameBlock(pb)) throw refuse("user-b-has-offer", nameB);
 
       const ts = admin.firestore.FieldValue.serverTimestamp();
       const staleIds = new Set();
@@ -5149,7 +5143,7 @@ exports.adminProposeMatch = onRequest({ secrets: [], invoker: "public" }, async 
   } catch (e) {
     const status = e.httpStatus || 500;
     if (status === 500) console.error("[adminProposeMatch]", e.message);
-    return res.status(status).json({ error: e.message });
+    return res.status(status).json({ error: e.message, ...(e.who ? { who: e.who } : {}) });
   }
 });
 
@@ -5653,10 +5647,8 @@ async function loadPlannerInputs(db, monday, { nowMs = Date.now(), cfg = PLAN_CO
     }, { merge: true }).catch(() => null);
   }));
 
-  // Waiting for their teacher session (newcomerPath.hold): never a peer, only
-  // a host (pairAllowed) — the refill's host step below books them.
-  const pathSnaps = learners.length ? await db.getAll(...learners.map((l) => db.collection("newcomerPath").doc(l.uid))) : [];
-  pathSnaps.forEach((s, i) => { learners[i].hold = s.exists && s.get("hold") === true; });
+  // The «teacher first» hold (newcomerPath.hold) was removed on 2026-12-01:
+  // it is no longer read, so nobody is kept out of peer pairing by it.
 
   // Blocks and "don't pair me again", either way — the same lists pairVerdict reads.
   const blocked = new Set();

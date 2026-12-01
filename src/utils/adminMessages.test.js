@@ -112,3 +112,19 @@ test('inviteRegularMessage and formatTwoSlots work across all 4 languages with p
   expect(waHref('+994 50 111 22 33', 'Hi')).toBe('https://wa.me/994501112233?text=Hi');
   expect(waHref('', 'Hi')).toBeNull();
 });
+
+test('waHref: local AZ numbers get 994; an Android browser opens WhatsApp Business', () => {
+  expect(waHref('050 111 22 33', 'Hi')).toBe('https://wa.me/994501112233?text=Hi');
+  expect(waHref('50 111 22 33', 'Hi')).toBe('https://wa.me/994501112233?text=Hi');
+  expect(waHref('00994501112233', 'Hi')).toBe('https://wa.me/994501112233?text=Hi');
+  expect(waHref('+90 532 123 45 67', 'Hi')).toBe('https://wa.me/905321234567?text=Hi');
+  const android = { navigator: { userAgent: 'Mozilla/5.0 (Linux; Android 14) Chrome/130' } };
+  const href = waHref('0501112233', 'Salam Ə', android);
+  expect(href.startsWith('intent://send/?phone=994501112233&text=Salam%20%C6%8F#Intent;scheme=whatsapp;')).toBe(true);
+  expect(href).toContain('package=com.whatsapp.w4b;');
+  expect(href.endsWith(`S.browser_fallback_url=${encodeURIComponent('https://wa.me/994501112233?text=Salam%20%C6%8F')};end`)).toBe(true);
+  const iphone = { navigator: { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)' } };
+  expect(waHref('0501112233', 'Hi', iphone)).toBe('https://wa.me/994501112233?text=Hi');
+  const app = { ...android, Capacitor: { isNativePlatform: () => true } };
+  expect(waHref('0501112233', 'Hi', app)).toBe('https://wa.me/994501112233?text=Hi');
+});

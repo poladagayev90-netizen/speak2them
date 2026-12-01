@@ -3,10 +3,11 @@ import { collection, doc, limit, onSnapshot, orderBy, query, setDoc } from 'fire
 import { Bot, Play } from 'lucide-react';
 import { db } from '../firebase';
 import { authedFetch } from '../api';
-import { FUNCTIONS_BASE } from '../constants';
+import { ADMIN_UID, FUNCTIONS_BASE } from '../constants';
 import { Button } from './ui';
 import { FlagButton, useAccountHealth } from './AdminWeekRoster';
 import AdminAnalysisShadow from './AdminAnalysisShadow';
+import { WarmupFunnel } from './WarmupInsight';
 import './AdminApplicants.css';
 
 // Admin → Agent: the AI planning analyst (functions/agent, Mərhələ 2).
@@ -31,13 +32,29 @@ const pairLabel = (label) => String(label || '').replace(/(\d{4}-\d{2}-\d{2})-(\
 });
 const dayMonth = (date) => new Date(`${date}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 
+const toMs = (t) => (t && typeof t.toMillis === 'function' ? t.toMillis() : Number(t) || 0);
+
+// The warm-up numbers (moved here from Matching on 2026-12-01 — Matching is
+// for pairing by hand). Learners only: no admin, no teachers.
+function WarmupPanel({ users }) {
+  const [warmups, setWarmups] = useState(null);
+  useEffect(() => onSnapshot(collection(db, 'warmupInsights'),
+    (snap) => setWarmups(new Map(snap.docs.map((d) => [d.id, d.data()]))), () => setWarmups(new Map())), []);
+  if (!warmups) return null;
+  const people = users
+    .map((u) => ({ id: u.uid || u.id, role: u.role, joinedMs: toMs(u.createdAt), calls: Number(u.callCount) || 0 }))
+    .filter((p) => p.id && p.id !== ADMIN_UID && p.role !== 'teacher')
+    .map((p) => ({ ...p, warmup: warmups.get(p.id) || null }));
+  return <section className="aa-panel"><WarmupFunnel people={people} /></section>;
+}
+
 function useDoc(path) {
   const [data, setData] = useState(undefined);
   useEffect(() => onSnapshot(doc(db, ...path.split('/')), (s) => setData(s.exists() ? s.data() : null), () => setData(null)), [path]);
   return data;
 }
 
-export default function AdminAgent() {
+export default function AdminAgent({ users = [] }) {
   const now = Date.now();
   const cfg = useDoc('appConfig/agent');
   const usage = useDoc(`agentUsage/${bakuMonth(now)}`);
@@ -159,6 +176,7 @@ export default function AdminAgent() {
         ))}
       </section>
 
+      <WarmupPanel users={users} />
       <AdminAnalysisShadow />
     </>
   );

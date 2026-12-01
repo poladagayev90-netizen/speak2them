@@ -189,8 +189,5 @@ export function newcomerGridMessage({ lang = 'en', name = '', slots = [], timeZo
   return first[l]();
 }
 
-export function waHref(number, text) {
-  const digits = String(number || '').replace(/\D/g, '');
-  if (!digits) return null;
-  return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
-}
+// WhatsApp Business on Android, wa.me elsewhere — see waLink.js.
+export { waHref, waNumber } from './waLink';

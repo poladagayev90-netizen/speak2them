@@ -37,8 +37,24 @@ const ERROR_TEXT = {
   'pair-blocked': 'One of them has blocked the other.',
   'pair-avoided': 'One of them asked not to be paired with the other again.',
   'pair-age': 'A learner under 18 cannot be paired with an adult.',
+  // {who} = the person the refusal is about (adminProposeMatch sends `who`).
+  'pair-test': '{who} is a test account. A test account is paired only with another test account or the team. Admin → Students → remove «Test» first.',
+  'pair-held': 'This pair is not allowed by the pairing rules.',
+  'pair-not-allowed': 'This pair is not allowed by the pairing rules.',
+  'user-a-busy': '{who} already has a practice within two hours of this time.',
+  'user-b-busy': '{who} already has a practice within two hours of this time.',
+  'user-a-has-offer': '{who} already has an open proposal within two hours of this time.',
+  'user-b-has-offer': '{who} already has an open proposal within two hours of this time.',
   unauthorized: 'Your session has expired. Please sign in again.',
 };
+
+// The error text with the person's name filled in («Tural is a test
+// account»). Without a name, «One of them».
+export function errorTextFor(code, who) {
+  const text = ERROR_TEXT[code];
+  if (!text) return null;
+  return text.replace('{who}', who ? String(who).trim().split(/\s+/)[0] : 'One of them');
+}
 
 async function call(path, body) {
   try {
@@ -50,7 +66,7 @@ async function call(path, body) {
         error: data.error,
         errorText: res.status === 429
           ? 'Too many attempts. Please try again later.'
-          : (ERROR_TEXT[data.error] || 'Something went wrong. Please try again.'),
+          : (errorTextFor(data.error, data.who) || 'Something went wrong. Please try again.'),
       };
     }
     return { ok: true, data };
