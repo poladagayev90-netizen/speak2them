@@ -174,6 +174,9 @@ const en = {
 
   'ob.avail.title': 'When are you usually free?',
   'ob.avail.sub': 'Tap the hours you are free. Times: {city}.',
+  // SpeakLab team member editing the hours newcomers can book (2026-12-01).
+  'ob.host.title': 'When can you talk with newcomers?',
+  'ob.host.sub': 'Tap the hours new learners can book with you. Times: {city}.',
   'ob.avail.clear': 'Clear',
   'ob.avail.popular': 'Popular — more people are free then',
   'ob.avail.editing': 'Changes count from your next weekly plan (Sunday). Practices you have already confirmed stay as they are.',
@@ -512,6 +515,8 @@ const az = {
 
   'ob.avail.title': 'Adətən nə vaxt boşsan?',
   'ob.avail.sub': 'Boş olduğun saatlara toxun. Vaxt: {city}.',
+  'ob.host.title': 'Hansı saatlarda yeni gələnlərlə danışa bilərsiniz?',
+  'ob.host.sub': 'Yeni öyrənənlərin sizinlə bron edə biləcəyi saatlara toxunun. Vaxt: {city}.',
   'ob.avail.clear': 'Təmizlə',
   'ob.avail.popular': 'Populyar — bu saatlarda daha çox adam boşdur',
   'ob.avail.editing': 'Dəyişikliklər növbəti həftəlik plandan (bazar) qüvvəyə minir. Artıq təsdiqlədiyin məşqlər olduğu kimi qalır.',
@@ -846,6 +851,8 @@ const tr = {
 
   'ob.avail.title': 'Genelde ne zaman boşsun?',
   'ob.avail.sub': 'Boş olduğun saatlere dokun. Saat: {city}.',
+  'ob.host.title': 'Yeni gelenlerle hangi saatlerde konuşabilirsiniz?',
+  'ob.host.sub': 'Yeni öğrencilerin sizinle ayırabileceği saatlere dokunun. Saat: {city}.',
   'ob.avail.clear': 'Temizle',
   'ob.avail.popular': 'Popüler — bu saatlerde daha çok kişi boş',
   'ob.avail.editing': 'Değişiklikler bir sonraki haftalık plandan (pazar) itibaren geçerli. Onayladığın pratikler olduğu gibi kalır.',
@@ -1180,6 +1187,8 @@ const ru = {
 
   'ob.avail.title': 'Когда ты обычно свободен(на)?',
   'ob.avail.sub': 'Отметь свободные часы. Время: {city}.',
+  'ob.host.title': 'В какие часы вы можете говорить с новичками?',
+  'ob.host.sub': 'Отметьте часы, которые новые ученики могут забронировать у вас. Время: {city}.',
   'ob.avail.clear': 'Очистить',
   'ob.avail.popular': 'Популярное — в это время свободно больше людей',
   'ob.avail.editing': 'Изменения действуют со следующего недельного плана (воскресенье). Уже подтверждённые практики остаются как есть.',

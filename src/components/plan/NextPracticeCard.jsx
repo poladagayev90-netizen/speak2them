@@ -138,7 +138,7 @@ export default function NextPracticeCard({ uid, headline, now, limit, noPractice
             // a teacher/admin account has no wizard — /onboarding sends it to
             // /teacher (the Students tab). Bug Polad hit 2026-12-01.
             ? navigate('/admin?tab=matching&hours=1')
-            : navigate('/onboarding', { state: { jumpTo: 'availability', returnTo: '/' } }))}>
+            : navigate('/onboarding', { state: { jumpTo: 'availability', returnTo: '/', mode: 'hostHours' } }))}>
             {t('team.hours')}
           </Button>
         </div>

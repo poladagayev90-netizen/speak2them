@@ -239,7 +239,9 @@ export default function Home({ user }) {
 
   return (
     <div className="home-page">
-      {!isGuest && (
+      {/* The learner tour («we plan practices for you») is wrong for a team
+          member, so they never get it (2026-12-01). */}
+      {!isGuest && teamMember === false && (
         <GuidedTour
           user={user}
           steps={tourSteps}
@@ -415,7 +417,8 @@ export default function Home({ user }) {
         <GetReadyCard user={user} lang={lang} />
 
         {/* 4. The week in one line. */}
-        {!isGuest && target > 0 && (
+        {/* A SpeakLab team member has no weekly goal — newcomers book them. */}
+        {!isGuest && !teamMember && target > 0 && (
           <ThisWeekCard
             uid={user.uid}
             target={target}

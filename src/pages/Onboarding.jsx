@@ -92,6 +92,10 @@ export default function Onboarding({ user }) {
   // also when Plan opens one step of it to edit, so the two never disagree.
   // The VALUES saved stay English ('Speaking', 'Movies', 'B1 – Intermediate').
   const { lang, t } = useFirstRunCopy(user?.guideLanguage);
+  // A SpeakLab team member opens only the hours grid from Today («My hours»,
+  // NextPracticeCard): their hours are what newcomers book, so no learner
+  // wording, no step counter, no Maybe / Never, just the grid and Save.
+  const hostHours = location.state?.mode === 'hostHours' && location.state?.jumpTo === 'availability';
   const levelShort = (v) => LEVELS.find((l) => l.value === v)?.short;
   const levelName = (v) => (levelShort(v) ? `${levelShort(v)} – ${t(`level.${levelShort(v)}`)}` : v || '—');
   const goalLabel = (v) => (v ? t(`goal.${v}`) : '—');
@@ -417,10 +421,14 @@ export default function Onboarding({ user }) {
         >
           <ArrowLeft size={20} />
         </button>
-        <div className="ob-progress" role="progressbar" aria-valuemin={1} aria-valuemax={STEPS.length} aria-valuenow={step + 1}>
-          <span style={{ transform: `scaleX(${Math.max(progress, 0.04)})` }} />
-        </div>
-        <span className="ob-count">{step + 1}/{STEPS.length}</span>
+        {!hostHours && (
+          <>
+            <div className="ob-progress" role="progressbar" aria-valuemin={1} aria-valuemax={STEPS.length} aria-valuenow={step + 1}>
+              <span style={{ transform: `scaleX(${Math.max(progress, 0.04)})` }} />
+            </div>
+            <span className="ob-count">{step + 1}/{STEPS.length}</span>
+          </>
+        )}
       </header>
 
       <main key={id} className={`ob-slide ${dir > 0 ? 'ob-slide--fwd' : 'ob-slide--back'}`}>
@@ -573,15 +581,15 @@ export default function Onboarding({ user }) {
         {id === 'availability' && (
           <Question
             icon={<CalendarDays size={20} />}
-            title={t('ob.avail.title')}
-            sub={t('ob.avail.sub', { city: cityOf(timeZone) })}
+            title={t(hostHours ? 'ob.host.title' : 'ob.avail.title')}
+            sub={t(hostHours ? 'ob.host.sub' : 'ob.avail.sub', { city: cityOf(timeZone) })}
           >
             {/* Learners read Maybe / Never as two more things they had to fill
                 in. The switch itself says it: Free «is enough», the other two
                 «optional». What Maybe / Never mean shows only while one of them
                 is picked — a longer explanation up front went unread. */}
-            <PaintModes modes={modes} value={mode} onChange={setMode} />
-            {mode !== 'free' && (
+            {!hostHours && <PaintModes modes={modes} value={mode} onChange={setMode} />}
+            {mode !== 'free' && !hostHours && (
               <p className="ob-marking" aria-live="polite">
                 <span>{t(mode === 'maybe' ? 'ob.avail.howMaybe' : 'ob.avail.howNever')}</span>
                 <button type="button" className="ob-link ob-link--inline" onClick={() => setMode('free')}>
@@ -698,7 +706,7 @@ export default function Onboarding({ user }) {
         {editing && (id === 'availability' || id === 'target' || id === 'phone') ? (
           // Fewer free days than the old target resets the target (the rule
           // above), so that one case goes through the target step first.
-          id === 'availability' && weeklyTarget === 0 ? (
+          id === 'availability' && weeklyTarget === 0 && !hostHours ? (
             <Button size="lg" full onClick={() => go(1)} disabled={!canNext} iconRight={<ArrowRight size={20} />}>
               {t('ob.continueTarget')}
             </Button>
@@ -707,9 +715,11 @@ export default function Onboarding({ user }) {
               <Button size="lg" full onClick={submit} disabled={saving || !canNext} icon={<Check size={20} />}>
                 {saving ? t('ob.saving') : t('ob.save')}
               </Button>
-              <button type="button" className="ob-link ob-link--sm" onClick={() => { setEditing(false); jumpTo('summary'); }}>
-                {t('ob.reviewAll')}
-              </button>
+              {!hostHours && (
+                <button type="button" className="ob-link ob-link--sm" onClick={() => { setEditing(false); jumpTo('summary'); }}>
+                  {t('ob.reviewAll')}
+                </button>
+              )}
             </>
           )
         ) : fromReview && id !== 'summary' ? (

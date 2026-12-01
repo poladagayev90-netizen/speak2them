@@ -87,8 +87,10 @@ export function useAutoMode(enabled = true) {
 
 // Is this account a SpeakLab team member (appConfig/planner.newcomerHosts)?
 // They are never planned as learners; Today shows their team card instead.
+// null until appConfig/planner has loaded, so Home can hold the learner tour
+// back instead of flashing it at a team member.
 export function useTeamMember(uid) {
-  const [team, setTeam] = useState(false);
+  const [team, setTeam] = useState(null);
   useEffect(() => {
     if (!uid) { setTeam(false); return undefined; }
     return onSnapshot(doc(db, 'appConfig', 'planner'), (s) => {
