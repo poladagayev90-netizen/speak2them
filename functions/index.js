@@ -6538,8 +6538,22 @@ async function refillThisWeek(db, nowMs) {
   // the last two days — a host must not wait for an account that is gone.
   // Someone on hold (waiting for their teacher session, newcomerHold.js) is
   // a host's newcomer too, whatever their call count — no peer will take them.
-  const hostWaiting = learners.filter((l) => ((l.newcomer && l.committed) || l.hold) && !l.test && l.has === 0
+  const hostCandidates = learners.filter((l) => ((l.newcomer && l.committed) || l.hold) && !l.test && l.has === 0
     && !bookedNow.has(l.uid) && !offered.has(l.uid) && newcomersLib.fresh(l.lastSeenMs, nowMs));
+  // «Not now» on the first-match screen (Polad 2026-12-01: book at once, the
+  // learner may change or cancel): whoever cancelled a team booking of their
+  // own in the last 7 days is not booked with the team again by the refill.
+  // They can still pick a time themselves. Few newcomers, so one small
+  // array-contains query each (no composite index).
+  const saidNotNow = await Promise.all(hostCandidates.map((l) => db.collection("bookings")
+    .where("participants", "array-contains", l.uid).get()
+    .then((s) => s.docs.some((d) => {
+      const b = d.data() || {};
+      const at = b.updatedAt?.toMillis?.() || 0;
+      return b.source === "team_intro" && b.status === "cancelled" && b.cancelledBy === l.uid && nowMs - at < 7 * DAY_MS;
+    }))
+    .catch(() => false)));
+  const hostWaiting = hostCandidates.filter((l, i) => !saidNotNow[i]);
   let hosted = 0;
   if (hosts.length && hostWaiting.length) {
     const hp = newcomersLib.hostPairs({

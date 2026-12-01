@@ -11,6 +11,7 @@ import AddToCalendar from '../plan/AddToCalendar';
 import Logo from '../Logo';
 import useFirstRunCopy from '../../hooks/useFirstRunCopy';
 import { requestInstantMatch } from '../../utils/instantMatch';
+import { leavePracticeSlot } from '../../utils/practiceSlots';
 import { formatSlotLocal } from '../../utils/adminMessages';
 import { deviceTimeZone } from '../../utils/appLanguage';
 import './FirstMatchReveal.css';
@@ -115,6 +116,17 @@ export default function FirstMatchReveal({ user }) {
     }
   };
 
+  const [notNowBusy, setNotNowBusy] = useState(false);
+  const notNow = async () => {
+    if (!booking || notNowBusy) return;
+    setNotNowBusy(true);
+    setPickError('');
+    const res = await leavePracticeSlot(booking.slotId);
+    setNotNowBusy(false);
+    if (res.ok) navigate('/plan', { replace: true });
+    else setPickError(res.errorText || t('ob.errSave'));
+  };
+
   // Every host is SpeakLab team now (2026-12-01): Polad and the team members.
   const badgeLabel = () => t('fm.badgeTeam');
 
@@ -196,6 +208,12 @@ export default function FirstMatchReveal({ user }) {
                 onClick={() => navigate('/warmup', { replace: true })}
               >
                 {t('fm.warmup')}
+              </Button>
+              {/* Booked at once, the learner decides (Polad 2026-12-01): «Not
+                  now» cancels this call; the refill then leaves them to pick
+                  a time themselves (functions refillThisWeek). */}
+              <Button full variant="ghost" disabled={notNowBusy || !!pickingSlot} onClick={notNow}>
+                {notNowBusy ? t('fm.notNowBusy') : t('fm.notNow')}
               </Button>
             </div>
 
