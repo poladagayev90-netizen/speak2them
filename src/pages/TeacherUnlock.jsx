@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { GraduationCap, MessageCircle, BarChart3, BellRing, Check, Pencil, Users } from 'lucide-react';
+import { GraduationCap, MessageCircle, BarChart3, BellRing, Check, Pencil, Users, MonitorPlay } from 'lucide-react';
 import { doc, getDoc, collection, getDocs, query, limit, where, onSnapshot } from 'firebase/firestore';
 import { db } from '../firebase';
 // ui.css BEFORE any component that pulls in cohort.css (TeacherWeek,
@@ -26,6 +26,7 @@ import { bakuDateStr } from '../utils/sessionSchedule';
 import { latestPracticeMs, timestampMs, weeklyPracticeMinutes, practiceWeekKey } from '../utils/practiceStats';
 import { getPresence, lastSeenLabel } from '../utils/presence';
 import { suggestTeacherCode } from '../utils/teacherCode';
+import { openAcademy } from '../utils/academyLink';
 
 // The dashboard used to be one long page of ten blocks (Polad 2026-10-23, item
 // 7: "qarışıqlıq itsin"). Two tabs, each with one job: Today — a compact class
@@ -1133,6 +1134,31 @@ export default function TeacherUnlock({ user }) {
               {inviteMsg.text}
             </p>
           )}
+        </div>
+        {/* SpeakLab Academy shortcut for teachers to preview/share student video guides */}
+        <div style={{
+          background: 'var(--bg-secondary)', border: '1px solid var(--border)',
+          borderRadius: '16px', padding: '14px', marginBottom: '16px',
+        }}>
+          <button
+            type="button"
+            onClick={() => openAcademy(navigate, user?.uid)}
+            style={{
+              width: '100%', display: 'flex', alignItems: 'center', gap: '10px',
+              background: 'none', border: 'none', padding: 0, cursor: 'pointer', textAlign: 'left',
+              fontFamily: 'inherit',
+            }}
+          >
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontSize: '15px', fontWeight: 800, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <MonitorPlay size={16} strokeWidth={1.75} aria-hidden="true" /> SpeakLab Academy
+              </div>
+              <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-secondary)', marginTop: '2px' }}>
+                Preview and share student video guides
+              </div>
+            </div>
+            <span style={{ color: 'var(--text-secondary)', fontSize: '18px', flexShrink: 0 }}>›</span>
+          </button>
         </div>
         </>)}
       </div>

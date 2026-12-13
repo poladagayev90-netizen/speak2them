@@ -24,6 +24,7 @@ import {
 } from '../utils/academyProgress';
 import { getFeedbackLanguage } from '../utils/feedbackLanguage';
 import { isGuestUser } from '../utils/guest';
+import { isAdminUser } from '../constants';
 import useBackButton from '../hooks/useBackButton';
 import './Academy.css';
 
@@ -63,6 +64,8 @@ const COPY = {
     offlineTitle: 'Videoları yükləmək olmadı',
     offlineSub: 'İnterneti yoxlayıb yenidən cəhd edin.',
     retry: 'Yenidən cəhd et',
+    teacherNoteTitle: 'Müəllim görünüşü',
+    teacherNoteSub: 'Hazırda burada tələbələrinizin gördüyü bələdçi videoları yer alır — istənilən fəsli dərsdən əvvəl paylaşa bilərsiniz.',
   },
   tr: {
     backApp: 'Geri',
@@ -99,6 +102,8 @@ const COPY = {
     offlineTitle: 'Videolar yüklenemedi',
     offlineSub: 'İnternetinizi kontrol edip tekrar deneyin.',
     retry: 'Tekrar dene',
+    teacherNoteTitle: 'Öğretmen görünümü',
+    teacherNoteSub: 'Şu an burada öğrencilerinizin gördüğü rehber videolar yer alıyor — dilediğiniz bölümü dersten önce paylaşabilirsiniz.',
   },
 };
 
@@ -166,6 +171,7 @@ export default function Academy({ user }) {
 
   const isGuest = isGuestUser(user);
   const uid = isGuest ? null : user?.uid || null;
+  const isTeacher = !isGuest && (user?.role === 'teacher' || isAdminUser(user));
 
   const urlParams = useMemo(() => new URLSearchParams(location.search), [location.search]);
   const [lang, setLangState] = useState(() => resolveAcademyLang({
@@ -258,9 +264,25 @@ export default function Academy({ user }) {
     return () => { alive = false; };
   }, [uid]);
 
+  const visibleSeries = useMemo(() => {
+    const list = catalogue?.series || [];
+    const filtered = list.filter((s) => {
+      if (!s.audience || s.audience === 'all') return true;
+      if (s.audience === 'teacher') return isTeacher;
+      return true;
+    });
+    return isTeacher
+      ? [...filtered].sort((a, b) => Number(b.audience === 'teacher') - Number(a.audience === 'teacher'))
+      : filtered;
+  }, [catalogue, isTeacher]);
+  const hasTeacherSeries = useMemo(
+    () => visibleSeries.some((s) => s.audience === 'teacher'),
+    [visibleSeries],
+  );
+
   const activeSeries = useMemo(
-    () => (catalogue?.series || []).find((s) => s.id === paramSeries) || null,
-    [catalogue, paramSeries],
+    () => visibleSeries.find((s) => s.id === paramSeries) || null,
+    [visibleSeries, paramSeries],
   );
   const activeCourse = activeSeries ? courseOf(activeSeries, lang) : null;
   const activeChapters = useMemo(() => activeCourse?.chapters || [], [activeCourse]);
@@ -684,8 +706,14 @@ export default function Academy({ user }) {
               <h1>{fmt(lang, 'title')}</h1>
               <p className="ac-desc">{fmt(lang, 'lede')}</p>
             </div>
+            {isTeacher && !hasTeacherSeries && (
+              <div className="ac-teacher-note" role="note">
+                <strong>{fmt(lang, 'teacherNoteTitle')}</strong>
+                <span>{fmt(lang, 'teacherNoteSub')}</span>
+              </div>
+            )}
             <div className="ac-grid">
-              {(catalogue?.series || []).map((s) => renderCourseCard(s, true))}
+              {visibleSeries.map((s) => renderCourseCard(s, true))}
             </div>
           </>
         )}

@@ -2,8 +2,8 @@ import React, { useContext, useState } from 'react';
 import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { doc, setDoc, getDoc, serverTimestamp } from 'firebase/firestore';
 import { auth, db, signInWithGoogle } from '../firebase';
-import { Link, useNavigate } from 'react-router-dom';
-import { GraduationCap, Presentation, Sparkles } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Sparkles } from 'lucide-react';
 import Logo from '../components/Logo';
 import { getPendingJoinCode } from '../utils/teacher';
 import useFirstRunCopy from '../hooks/useFirstRunCopy';
@@ -18,16 +18,20 @@ export default function Register() {
   // adam "I am a Teacher" seçəndə App.js gözləyən kodu SİLİRDİ (müəllim heç
   // vaxt şagird kimi qoşulmur qaydası), yəni müəllimin linki səssizcə ölürdü.
   // Müəllimin şikayəti ("link atıram, adam kabinetimə düşmür") məhz bu idi.
+  const location = useLocation();
   const invitedByTeacher = !!getPendingJoinCode();
   const [name, setName]         = useState('');
   const [email, setEmail]       = useState('');
   const [password, setPassword] = useState('');
   const [error, setError]       = useState('');
   const [loading, setLoading]   = useState(false);
-  // B2B2C onboarding: rol qeydiyyatdan ƏVVƏL açıq seçilir. null = hələ
-  // seçilməyib; seçilməyincə qeydiyyat düymələri bağlıdır. Rules bu sahənin
-  // yalnız BİR DƏFƏ (yaradılışda/ilk yazıda) qoyulmasına icazə verir.
-  const [role, setRole]         = useState(invitedByTeacher ? 'student' : null);
+  // Register no longer shows a Student/Teacher picker (Polad 2026-12-13):
+  // every regular sign-up is a learner (`student`) so Google/Email work in one
+  // tap and nobody lands on /teacher by mistake. Real teachers either get
+  // enabled from Admin or sign up via the unlisted `/register?role=teacher` link.
+  const teacherInviteLink = !invitedByTeacher
+    && new URLSearchParams(location.search).get('role') === 'teacher';
+  const role = teacherInviteLink ? 'teacher' : 'student';
   const navigate = useNavigate();
   // The first run speaks the learner's language (utils/firstRunLang.js); the
   // pick is written on the users doc so the wizard keeps it on another device.
@@ -190,30 +194,18 @@ export default function Register() {
           </div>
         )}
 
-        {/* Rol seçimi — qeydiyyatın şərti. Sonradan dəyişilə bilmir
-            (rules yalnız ilk yazılışa icazə verir), ona görə açıq seçimdir. */}
-        {!invitedByTeacher && (
-          <>
-            <div className="auth-role-row">
-              {[
-                { key: 'student', Icon: GraduationCap, label: t('reg.student'), sub: t('reg.studentSub') },
-                { key: 'teacher', Icon: Presentation, label: t('reg.teacher'), sub: t('reg.teacherSub') },
-              ].map(({ key, Icon, label, sub }) => (
-                <button
-                  key={key}
-                  type="button"
-                  className="auth-role"
-                  aria-pressed={role === key}
-                  onClick={() => setRole(key)}
-                >
-                  <Icon size={22} strokeWidth={1.75} aria-hidden="true" />
-                  <span className="auth-role-label">{label}</span>
-                  <span className="auth-role-sub">{sub}</span>
-                </button>
-              ))}
-            </div>
-            {!role && <p className="auth-hint">{t('reg.chooseRole')}</p>}
-          </>
+        {/* Unlisted teacher sign-up link (/register?role=teacher). */}
+        {teacherInviteLink && (
+          <div style={{
+            display: 'flex', alignItems: 'center', gap: 'var(--s-3)',
+            background: 'var(--accent-soft)',
+            border: '1px solid var(--border)', borderRadius: 'var(--r-lg)',
+            padding: 'var(--s-3)', marginBottom: 'var(--s-4)',
+            fontSize: 'var(--fs-sm)', color: 'var(--text-primary)', lineHeight: 'var(--lh-body)',
+          }}>
+            <Sparkles size={18} strokeWidth={1.75} style={{ color: 'var(--accent)', flexShrink: 0 }} aria-hidden="true" />
+            <span><strong>{t('reg.teacher')}</strong> — {t('reg.teacherSub')}</span>
+          </div>
         )}
 
         {/* Instagram / Facebook / TikTok browser: Google refuses to sign in
@@ -224,7 +216,7 @@ export default function Register() {
           type="button"
           className="auth-google"
           onClick={handleGoogleRegister}
-          disabled={loading || !role}
+          disabled={loading}
         >
           {/* Google's own mark, in Google's own four colours — the one
               place in the app that is deliberately outside the palette.
@@ -272,7 +264,7 @@ export default function Register() {
             required
           />
 
-          <button type="submit" className="btn-primary" disabled={loading || !role}>
+          <button type="submit" className="btn-primary" disabled={loading}>
             {loading ? t('reg.creating') : t('reg.submit')}
           </button>
         </form>
