@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { MessageSquareQuote } from 'lucide-react';
 import { describeFrames } from '../data/describeFrames';
+import TranslateToggle from './TranslateToggle';
+import useCallTranslation from '../utils/callTranslate';
 
 // Şəkil təsviri üçün danışıq qəlibləri paneli. İki yerdə işlənir:
 //   - PictureDescribing (tam ekran, məşq rejimi) → compact=false, açıq gəlir
@@ -9,10 +11,17 @@ import { describeFrames } from '../data/describeFrames';
 // NİYƏ QRUP SEÇİCİSİ VAR: 20 qəlibi birdən göstərmək ekranı doldurur və şagird
 // nəyi seçəcəyini bilmir. Dörd qrup danışığın təbii ardıcıllığıdır (gör → yerləş
 // → təxmin et → fikir bildir), ona görə eyni anda yalnız bir addım göstərilir.
-export default function DescribeFrames({ compact = false, prompts = [] }) {
+export default function DescribeFrames({
+  compact = false, prompts = [], lang: guideLang,
+  showTranslation: extShowTr, tr: extTr,
+}) {
   const [openGroup, setOpenGroup] = useState(describeFrames[0].id);
   // Zəng içində yer azdır — istifadəçi özü açana qədər yalnız başlıq görünür.
   const [expanded, setExpanded] = useState(!compact);
+  const controlled = typeof extTr === 'function';
+  const local = useCallTranslation(guideLang, `${openGroup}-${prompts.join('|')}`);
+  const showTr = controlled ? !!extShowTr : local.open;
+  const tr = controlled ? extTr : local.tr;
 
   const active = describeFrames.find((g) => g.id === openGroup) || describeFrames[0];
 
@@ -57,12 +66,13 @@ export default function DescribeFrames({ compact = false, prompts = [] }) {
         <>
           {/* Qrup seçicisi — eyni anda yalnız bir addımın qəlibləri açıqdır. */}
           <div style={{
-            display: 'flex', gap: 6, overflowX: 'auto',
+            display: 'flex', alignItems: 'center', gap: 6, overflowX: 'auto',
             marginTop: 10, paddingBottom: 6,
             scrollbarWidth: 'none',
           }}>
             {describeFrames.map((g) => {
               const on = g.id === active.id;
+              const gTr = tr(g.label);
               return (
                 <button
                   key={g.id}
@@ -77,27 +87,46 @@ export default function DescribeFrames({ compact = false, prompts = [] }) {
                     whiteSpace: 'nowrap',
                   }}
                 >
-                  {g.label}
+                  {showTr && gTr ? gTr : g.label}
                 </button>
               );
             })}
+            {!controlled && (
+              <TranslateToggle
+                open={local.open}
+                loading={local.loading}
+                label={local.langLabel}
+                onToggle={local.toggle}
+                surface="card"
+                style={{ marginLeft: 'auto', flexShrink: 0 }}
+              />
+            )}
           </div>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-            {active.frames.map((f) => (
-              <span
-                key={f}
-                style={{
-                  background: 'var(--bg-secondary)',
-                  color: 'var(--text-primary)',
-                  border: '1px solid var(--border)',
-                  borderRadius: 8, padding: '5px 10px',
-                  fontSize: compact ? 12 : 13, fontWeight: 500,
-                }}
-              >
-                {f}
-              </span>
-            ))}
+            {active.frames.map((f) => {
+              const fTr = tr(f);
+              return (
+                <span
+                  key={f}
+                  style={{
+                    display: 'inline-flex', flexDirection: 'column', gap: 1,
+                    background: 'var(--bg-secondary)',
+                    color: 'var(--text-primary)',
+                    border: '1px solid var(--border)',
+                    borderRadius: 8, padding: '5px 10px',
+                    fontSize: compact ? 12 : 13, fontWeight: 500,
+                  }}
+                >
+                  <span>{f}</span>
+                  {showTr && fTr && (
+                    <span style={{ fontSize: 11, color: 'var(--text-secondary)', fontWeight: 600 }}>
+                      {fTr}
+                    </span>
+                  )}
+                </span>
+              );
+            })}
           </div>
 
           {/* Şəklə ÖZƏL suallar — qəliblərdən fərqli olaraq bunlar hər kadrda
@@ -110,15 +139,28 @@ export default function DescribeFrames({ compact = false, prompts = [] }) {
               }}>
                 For this picture
               </p>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                {prompts.map((p, i) => (
-                  <p key={i} style={{
-                    margin: 0, fontSize: compact ? 12 : 13,
-                    color: 'var(--text-primary)', lineHeight: 1.45,
-                  }}>
-                    • {p}
-                  </p>
-                ))}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                {prompts.map((p, i) => {
+                  const pTr = tr(p);
+                  return (
+                    <div key={i}>
+                      <p style={{
+                        margin: 0, fontSize: compact ? 12 : 13,
+                        color: 'var(--text-primary)', lineHeight: 1.45,
+                      }}>
+                        • {p}
+                      </p>
+                      {showTr && pTr && (
+                        <p style={{
+                          margin: '2px 0 0 10px', fontSize: 12,
+                          color: 'var(--text-secondary)', fontWeight: 600, lineHeight: 1.4,
+                        }}>
+                          {pTr}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </div>
           )}

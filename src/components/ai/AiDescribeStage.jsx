@@ -260,7 +260,7 @@ export default function AiDescribeStage({
         </div>
       )}
 
-      {isVideo && <HowToDescribe key={image.id} howTo={image.howTo} compact style={{ padding: 0 }} />}
+      {isVideo && <HowToDescribe key={image.id} howTo={image.howTo} compact lang={lang} style={{ padding: 0 }} />}
     </>
   );
 }

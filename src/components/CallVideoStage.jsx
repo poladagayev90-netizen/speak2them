@@ -4,6 +4,8 @@ import { callVideosForTopic } from '../utils/fetchTopicVideos';
 import { X, VideoOff, RotateCcw, Play, Pause } from 'lucide-react';
 import DescribeFrames from './DescribeFrames';
 import HowToDescribe from './HowToDescribe';
+import TranslateToggle from './TranslateToggle';
+import useCallTranslation from '../utils/callTranslate';
 
 // In-call synchronized CLIP stage — the moving-picture twin of CallImageStage.
 //
@@ -18,7 +20,7 @@ import HowToDescribe from './HowToDescribe';
 // and the echo filter would cut the partner. Muted also happens to be what every mobile browser requires before it
 // will autoplay without a tap — so the clip starts by itself, which is what a
 // pair mid-call needs.
-export default function CallVideoStage({ content, deck, videoIndex, onNext, onClose }) {
+export default function CallVideoStage({ content, deck, videoIndex, lang: guideLang, onNext, onClose }) {
   const videos = callVideosForTopic(content.day, deck);
   const videoRef = useRef(null);
   const [dead, setDead] = useState({});
@@ -28,6 +30,8 @@ export default function CallVideoStage({ content, deck, videoIndex, onNext, onCl
 
   const safeIndex = videos.length ? videoIndex % videos.length : 0;
   const clip = videos[safeIndex];
+  const { langLabel, open: showTr, loading: loadingTr, toggle: toggleTr, tr } =
+    useCallTranslation(guideLang, clip?.id || videoIndex);
 
   // A new clip always starts from the beginning and playing: React reuses the
   // same <video> node across index changes, so without this the element kept
@@ -103,16 +107,25 @@ export default function CallVideoStage({ content, deck, videoIndex, onNext, onCl
           <p style={{ color: 'var(--text-primary)', fontSize: 14, fontWeight: 700, margin: 0 }}>
             Describe the video together
           </p>
-          <button
-            onClick={onClose}
-            aria-label="Close"
-            style={{
-              background: 'transparent', border: 'none', color: 'var(--text-secondary)',
-              fontSize: 18, cursor: 'pointer', padding: '2px 6px',
-            }}
-          >
-            <X size={20} strokeWidth={1.75} />
-          </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <TranslateToggle
+              open={showTr}
+              loading={loadingTr}
+              label={langLabel}
+              onToggle={toggleTr}
+              surface="card"
+            />
+            <button
+              onClick={onClose}
+              aria-label="Close"
+              style={{
+                background: 'transparent', border: 'none', color: 'var(--text-secondary)',
+                fontSize: 18, cursor: 'pointer', padding: '2px 6px',
+              }}
+            >
+              <X size={20} strokeWidth={1.75} />
+            </button>
+          </div>
         </div>
 
         {/* Portrait clips contained whole, not cropped: `cover` on a 9:16 frame
@@ -204,8 +217,21 @@ export default function CallVideoStage({ content, deck, videoIndex, onNext, onCl
             label={`Keywords · ${safeIndex + 1}/${videos.length}`}
             style={{ padding: '12px 16px 4px' }}
           />
-          <HowToDescribe key={clip.id} howTo={clip.howTo} compact />
-          <DescribeFrames compact prompts={clip.prompts || []} />
+          <HowToDescribe
+            key={clip.id}
+            howTo={clip.howTo}
+            compact
+            lang={guideLang}
+            showTranslation={showTr}
+            tr={tr}
+          />
+          <DescribeFrames
+            compact
+            prompts={clip.prompts || []}
+            lang={guideLang}
+            showTranslation={showTr}
+            tr={tr}
+          />
         </div>
 
         <div style={{ display: 'flex', gap: 10, padding: '14px 16px 16px', flexShrink: 0 }}>

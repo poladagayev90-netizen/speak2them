@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { BookOpen, ChevronRight } from 'lucide-react';
+import TranslateToggle from './TranslateToggle';
+import useCallTranslation from '../utils/callTranslate';
 
 // Sizes are tokens only (src/index.css). Everything a learner READS here —
 // the button, the model sentences, the useful phrases — is body size, also in
@@ -45,8 +47,15 @@ function renderMarkedStep(text) {
   });
 }
 
-export default function HowToDescribe({ howTo, compact = false, style }) {
+export default function HowToDescribe({
+  howTo, compact = false, style, lang: guideLang,
+  showTranslation: extShowTr, tr: extTr,
+}) {
   const [open, setOpen] = useState(false);
+  const controlled = typeof extTr === 'function';
+  const local = useCallTranslation(guideLang, (howTo?.steps || []).join('|'));
+  const showTr = controlled ? !!extShowTr : local.open;
+  const tr = controlled ? extTr : local.tr;
 
   if (!howTo || !Array.isArray(howTo.steps) || howTo.steps.length === 0) {
     return null;
@@ -108,6 +117,17 @@ export default function HowToDescribe({ howTo, compact = false, style }) {
             gap: 'var(--s-3)',
           }}
         >
+          {!controlled && (
+            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+              <TranslateToggle
+                open={local.open}
+                loading={local.loading}
+                label={local.langLabel}
+                onToggle={local.toggle}
+                surface="card"
+              />
+            </div>
+          )}
           <ol
             style={{
               margin: 0,
@@ -118,32 +138,42 @@ export default function HowToDescribe({ howTo, compact = false, style }) {
               gap: 'var(--s-3)',
             }}
           >
-            {howTo.steps.map((step, i) => (
-              <li
-                key={i}
-                style={{
-                  display: 'flex',
-                  alignItems: 'baseline',
-                  gap: 'var(--s-2)',
-                  fontSize: 'var(--fs-body)',
-                  lineHeight: 'var(--lh-body)',
-                  color: 'var(--text-primary)',
-                }}
-              >
-                <span
-                  aria-hidden="true"
+            {howTo.steps.map((step, i) => {
+              const stepTr = tr(step);
+              return (
+                <li
+                  key={i}
                   style={{
-                    flexShrink: 0,
-                    fontWeight: 800,
-                    color: 'var(--accent)',
-                    fontVariantNumeric: 'tabular-nums',
+                    display: 'flex',
+                    alignItems: 'baseline',
+                    gap: 'var(--s-2)',
+                    fontSize: 'var(--fs-body)',
+                    lineHeight: 'var(--lh-body)',
+                    color: 'var(--text-primary)',
                   }}
                 >
-                  {i + 1}.
-                </span>
-                <span>{renderMarkedStep(step)}</span>
-              </li>
-            ))}
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      flexShrink: 0,
+                      fontWeight: 800,
+                      color: 'var(--accent)',
+                      fontVariantNumeric: 'tabular-nums',
+                    }}
+                  >
+                    {i + 1}.
+                  </span>
+                  <span style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+                    <span>{renderMarkedStep(step)}</span>
+                    {showTr && stepTr && (
+                      <span style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-secondary)', fontWeight: 500 }}>
+                        {renderMarkedStep(stepTr)}
+                      </span>
+                    )}
+                  </span>
+                </li>
+              );
+            })}
           </ol>
 
           {useful.length > 0 && (
@@ -161,22 +191,33 @@ export default function HowToDescribe({ howTo, compact = false, style }) {
                 Useful phrases
               </p>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--s-2)' }}>
-                {useful.map((phrase) => (
-                  <span
-                    key={phrase}
-                    style={{
-                      background: 'var(--bg-card)',
-                      color: 'var(--text-primary)',
-                      border: '1px solid var(--border)',
-                      borderRadius: 'var(--r-sm)',
-                      padding: 'var(--s-1) var(--s-3)',
-                      fontSize: 'var(--fs-body)',
-                      fontWeight: 600,
-                    }}
-                  >
-                    {phrase}
-                  </span>
-                ))}
+                {useful.map((phrase) => {
+                  const phraseTr = tr(phrase);
+                  return (
+                    <span
+                      key={phrase}
+                      style={{
+                        display: 'inline-flex',
+                        flexDirection: 'column',
+                        gap: 1,
+                        background: 'var(--bg-card)',
+                        color: 'var(--text-primary)',
+                        border: '1px solid var(--border)',
+                        borderRadius: 'var(--r-sm)',
+                        padding: 'var(--s-1) var(--s-3)',
+                        fontSize: 'var(--fs-body)',
+                        fontWeight: 600,
+                      }}
+                    >
+                      <span>{phrase}</span>
+                      {showTr && phraseTr && (
+                        <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-secondary)', fontWeight: 600 }}>
+                          {phraseTr}
+                        </span>
+                      )}
+                    </span>
+                  );
+                })}
               </div>
             </div>
           )}

@@ -1,5 +1,7 @@
 import React from 'react';
 import StageCard from './StageCard';
+import TranslateToggle from './TranslateToggle';
+import useCallTranslation from '../utils/callTranslate';
 import { X } from 'lucide-react';
 import { debateTopics } from '../data/debateTopics';
 
@@ -69,11 +71,16 @@ const LEVEL_META = {
   normal: { text: 'ORTA', fill: 'var(--accent)', ink: 'var(--text-on-accent)' },
 };
 
-export default function CallDebateStage({ topicIndex, side, onNextTopic, onClose }) {
+export default function CallDebateStage({ topicIndex, side, lang: guideLang, onNextTopic, onClose }) {
   const topic = debateTopics[topicIndex % debateTopics.length];
   const mine = side === 'B' ? topic.sideB : topic.sideA;
   const theirLabel = side === 'B' ? topic.sideA.label : topic.sideB.label;
   const level = LEVEL_META[topic.level];
+  const { langLabel, open: showTr, loading: loadingTr, toggle: toggleTr, tr } =
+    useCallTranslation(guideLang, topicIndex);
+  const topicTr = tr(topic.topic);
+  const mineLabelTr = tr(mine.label);
+  const theirLabelTr = tr(theirLabel);
 
   return (
     <div style={{
@@ -95,16 +102,25 @@ export default function CallDebateStage({ topicIndex, side, onNextTopic, onClose
           <p style={{ color: 'var(--text-primary)', fontSize: 15, fontWeight: 700, margin: 0 }}>
             Debate
           </p>
-          <button
-            onClick={onClose}
-            aria-label="Close"
-            style={{
-              background: 'transparent', border: 'none', color: 'var(--text-secondary)',
-              fontSize: 20, cursor: 'pointer', padding: '2px 6px',
-            }}
-          >
-            <X size={20} strokeWidth={1.75} aria-hidden="true" />
-          </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <TranslateToggle
+              open={showTr}
+              loading={loadingTr}
+              label={langLabel}
+              onToggle={toggleTr}
+              surface="card"
+            />
+            <button
+              onClick={onClose}
+              aria-label="Close"
+              style={{
+                background: 'transparent', border: 'none', color: 'var(--text-secondary)',
+                fontSize: 20, cursor: 'pointer', padding: '2px 6px',
+              }}
+            >
+              <X size={20} strokeWidth={1.75} aria-hidden="true" />
+            </button>
+          </div>
         </div>
 
         <div style={{ padding: '0 16px 6px', flexShrink: 0 }}>
@@ -133,6 +149,14 @@ export default function CallDebateStage({ topicIndex, side, onNextTopic, onClose
           }}>
             {topic.topic}
           </p>
+          {showTr && topicTr && (
+            <p style={{
+              color: 'var(--text-secondary)', fontSize: 13, fontWeight: 600, lineHeight: 1.4,
+              margin: '4px 0 0', textAlign: 'center',
+            }}>
+              {topicTr}
+            </p>
+          )}
         </div>
 
         {/* Yalnız arqument kartı sürüşür — mövzu başlıqda, düymələr altda sabit
@@ -150,19 +174,37 @@ export default function CallDebateStage({ topicIndex, side, onNextTopic, onClose
             }}>
               {mine.label}
             </h3>
+            {showTr && mineLabelTr && (
+              <p style={{
+                color: 'var(--stage-ink-soft)', fontSize: 13, fontWeight: 600,
+                margin: '-2px 0 4px', textAlign: 'center',
+              }}>
+                {mineLabelTr}
+              </p>
+            )}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              {mine.points.map((p) => (
-                <div key={p} style={{
-                  display: 'flex', alignItems: 'flex-start', gap: 8,
-                  background: 'var(--stage-chip)',
-                  border: '1px solid var(--stage-chip-border)',
-                  borderRadius: 10, padding: '8px 12px',
-                  color: 'var(--stage-ink)', fontSize: 14, fontWeight: 600, lineHeight: 1.4,
-                }}>
-                  <span aria-hidden="true" style={{ color: 'var(--stage-ink-soft)', fontWeight: 800 }}>•</span>
-                  {p}
-                </div>
-              ))}
+              {mine.points.map((p) => {
+                const pTr = tr(p);
+                return (
+                  <div key={p} style={{
+                    display: 'flex', alignItems: 'flex-start', gap: 8,
+                    background: 'var(--stage-chip)',
+                    border: '1px solid var(--stage-chip-border)',
+                    borderRadius: 10, padding: '8px 12px',
+                    color: 'var(--stage-ink)', fontSize: 14, fontWeight: 600, lineHeight: 1.4,
+                  }}>
+                    <span aria-hidden="true" style={{ color: 'var(--stage-ink-soft)', fontWeight: 800 }}>•</span>
+                    <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                      <span>{p}</span>
+                      {showTr && pTr && (
+                        <span style={{ color: 'var(--stage-ink-soft)', fontSize: 12, fontWeight: 500 }}>
+                          {pTr}
+                        </span>
+                      )}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
           </StageCard>
         </div>
@@ -171,7 +213,7 @@ export default function CallDebateStage({ topicIndex, side, onNextTopic, onClose
           color: 'var(--text-muted)', fontSize: 12, fontWeight: 600, textAlign: 'center',
           margin: '10px 16px 0', flexShrink: 0,
         }}>
-          Other side: <strong>{theirLabel}</strong> — you cannot see their arguments, so listen closely
+          Other side: <strong>{theirLabel}{showTr && theirLabelTr ? ` (${theirLabelTr})` : ''}</strong> — you cannot see their arguments, so listen closely
         </p>
 
         <div style={{ display: 'flex', gap: 10, padding: '14px 16px 16px', flexShrink: 0 }}>

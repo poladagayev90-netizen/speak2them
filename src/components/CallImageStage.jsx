@@ -3,12 +3,14 @@ import React, { useEffect, useState } from 'react';
 import { fetchTopicImages } from '../utils/fetchTopicImages';
 import { X, ImageOff } from 'lucide-react';
 import DescribeFrames from './DescribeFrames';
+import TranslateToggle from './TranslateToggle';
+import useCallTranslation from '../utils/callTranslate';
 
 // In-call synchronized picture stage. Both parties see the exact same image —
 // the list is a pure function of the topic (deterministic picsum seed URLs,
 // no per-peer fallback), and the index is synced through the call doc's
 // imageStage field — so neither the picture nor its order can drift apart.
-export default function CallImageStage({ content, imageIndex, onNext, onClose }) {
+export default function CallImageStage({ content, imageIndex, lang: guideLang, onNext, onClose }) {
   const [images, setImages] = useState([]);
   // Per-image load bookkeeping, keyed by image id:
   // failed  — primary URL errored, render the deterministic fallback instead
@@ -17,6 +19,8 @@ export default function CallImageStage({ content, imageIndex, onNext, onClose })
   const [failed, setFailed] = useState({});
   const [dead, setDead] = useState({});
   const [loadedUrl, setLoadedUrl] = useState('');
+  const { langLabel, open: showTr, loading: loadingTr, toggle: toggleTr, tr } =
+    useCallTranslation(guideLang, `${content?.day || 0}-${imageIndex}`);
 
   useEffect(() => {
     fetchTopicImages(content.day, content.imageKeywords, content.manualImageUrls).then(setImages);
@@ -67,16 +71,25 @@ export default function CallImageStage({ content, imageIndex, onNext, onClose })
           <p style={{ color: 'var(--text-primary)', fontSize: 14, fontWeight: 700, margin: 0 }}>
             Describe the picture together
           </p>
-          <button
-            onClick={onClose}
-            aria-label="Close"
-            style={{
-              background: 'transparent', border: 'none', color: 'var(--text-secondary)',
-              fontSize: 18, cursor: 'pointer', padding: '2px 6px',
-            }}
-          >
-            <X size={20} strokeWidth={1.75} />
-          </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <TranslateToggle
+              open={showTr}
+              loading={loadingTr}
+              label={langLabel}
+              onToggle={toggleTr}
+              surface="card"
+            />
+            <button
+              onClick={onClose}
+              aria-label="Close"
+              style={{
+                background: 'transparent', border: 'none', color: 'var(--text-secondary)',
+                fontSize: 18, cursor: 'pointer', padding: '2px 6px',
+              }}
+            >
+              <X size={20} strokeWidth={1.75} />
+            </button>
+          </div>
         </div>
 
         {/* `contain` şəklin ətrafında boş zolaq qoyur; zolaq sabit #000 idi və
@@ -132,7 +145,13 @@ export default function CallImageStage({ content, imageIndex, onNext, onClose })
         {/* Zəngdə yer azdır — qəliblər yığılı gəlir, şagird lazım olanda açır.
             Kart uzanmasın deyə bu blok öz içində sürüşür. */}
         <div style={{ maxHeight: '30vh', overflowY: 'auto' }}>
-          <DescribeFrames compact prompts={image.prompts || []} />
+          <DescribeFrames
+            compact
+            prompts={image.prompts || []}
+            lang={guideLang}
+            showTranslation={showTr}
+            tr={tr}
+          />
         </div>
 
         <div style={{ display: 'flex', gap: 10, padding: '14px 16px 16px' }}>

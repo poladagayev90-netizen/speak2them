@@ -1,11 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { X, Target, Timer, Trophy, Languages, Volume2, VolumeX } from 'lucide-react';
+import { X, Target, Timer, Trophy, Volume2, VolumeX } from 'lucide-react';
 import { guessQuestions } from '../data/guessQuestions';
 import {
   parseGuess, formatNumber, describeNumber, accuracyLabel, pickWinners,
   countedGuess, GUESS_ROUND_SECONDS, GUESS_SETTLE_MS,
 } from '../utils/guessGame';
-import { getFeedbackLanguage, FEEDBACK_LANGUAGES } from '../utils/feedbackLanguage';
+import TranslateToggle from './TranslateToggle';
+import useCallTranslation from '../utils/callTranslate';
 import {
   sfxEnabled, setSfxEnabled, sfxGameOpen, sfxLockIn, sfxPeerLock, sfxTick,
   sfxReveal, sfxWin, sfxLose, sfxNextCard,
@@ -93,7 +94,7 @@ const TONE_COLOR = {
 };
 
 export default function CallGuessStage({
-  cardIndex, deadlineMs, myUid, peerUid, peerName,
+  cardIndex, deadlineMs, myUid, peerUid, peerName, lang: guideLang,
   answers = {}, scores = {}, startedAtMs = null, answeredAtMs = {},
   onSubmit, onWin, onNext, onClose,
 }) {
@@ -116,7 +117,6 @@ export default function CallGuessStage({
   // True a few seconds after the deadline: any guess made in time has reached
   // us by then, so the result can no longer change.
   const [settled, setSettled] = useState(false);
-  const [showTranslation, setShowTranslation] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(GUESS_ROUND_SECONDS);
   // Kept separate from secondsLeft: the bar should drain smoothly, but the
   // number must stay a whole second or it reads as a stopwatch, not a clock.
@@ -134,17 +134,18 @@ export default function CallGuessStage({
   const reducedMotion = typeof window !== 'undefined'
     && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-  const lang = getFeedbackLanguage();
-  const langLabel = FEEDBACK_LANGUAGES.find((l) => l.code === lang)?.label || 'Translate';
-  const translation = card[lang];
+  const { lang, langLabel, open: showTranslation, loading: loadingTr, toggle: toggleTr, tr } =
+    useCallTranslation(guideLang, cardIndex);
+  const translation = card[lang] || tr(card.q);
+  const talkPrompt = TALK_PROMPTS[cardIndex % TALK_PROMPTS.length];
+  const talkPromptTr = tr(talkPrompt);
 
-  // Every card is a fresh round: clear the box, the timer and the translation
-  // toggle. Without this reset the next question opens already "finished".
+  // Every card is a fresh round: clear the box and the timer. Without this
+  // reset the next question opens already "finished".
   useEffect(() => {
     setDraft('');
     setTimeUp(false);
     setSettled(false);
-    setShowTranslation(false);
     setRolled(null);
   }, [cardIndex]);
 
@@ -343,23 +344,14 @@ export default function CallGuessStage({
             }}>
               {card.cat}
             </span>
-            {translation && (
-              <button
-                onClick={() => setShowTranslation((v) => !v)}
-                className="guess-translate"
-                style={{
-                  display: 'flex', alignItems: 'center', gap: 5,
-                  background: showTranslation ? 'var(--ai-fill)' : 'transparent',
-                  color: showTranslation ? 'var(--text-on-ai)' : 'var(--ai)',
-                  border: `1px solid ${showTranslation ? 'transparent' : 'var(--border)'}`,
-                  borderRadius: 20, padding: '3px 10px',
-                  fontSize: 11, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit',
-                }}
-              >
-                <Languages size={13} strokeWidth={2} aria-hidden="true" />
-                {langLabel}
-              </button>
-            )}
+            <TranslateToggle
+              open={showTranslation}
+              loading={loadingTr}
+              label={langLabel}
+              onToggle={toggleTr}
+              surface="card"
+              className="guess-translate"
+            />
           </div>
 
           <p className="guess-question" style={{
@@ -586,8 +578,13 @@ export default function CallGuessStage({
                   Now talk about it
                 </p>
                 <p style={{ color: 'var(--text-primary)', fontSize: 14, fontWeight: 600, margin: 0, lineHeight: 1.4 }}>
-                  {TALK_PROMPTS[cardIndex % TALK_PROMPTS.length]}
+                  {talkPrompt}
                 </p>
+                {showTranslation && talkPromptTr && (
+                  <p style={{ color: 'var(--text-secondary)', fontSize: 12, fontWeight: 600, margin: '4px 0 0', lineHeight: 1.4 }}>
+                    {talkPromptTr}
+                  </p>
+                )}
               </div>
             </div>
           )}

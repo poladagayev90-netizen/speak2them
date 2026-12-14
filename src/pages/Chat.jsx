@@ -1791,6 +1791,7 @@ export default function Chat({ user }) {
             ? getContentByIndex(imageStage.contentIndex)
             : content}
           imageIndex={imageStage.imageIndex || 0}
+          lang={user?.guideLanguage}
           onNext={() => {
             // Explicit value, not increment(): when both peers tap "next" at
             // the same moment they write the same number and the deck advances
@@ -1814,6 +1815,7 @@ export default function Chat({ user }) {
             : content}
           deck={videoStage.deck}
           videoIndex={videoStage.videoIndex || 0}
+          lang={user?.guideLanguage}
           onNext={() => {
             // Explicit value, not increment(): two peers tapping "Next" in the
             // same moment write the same number and the deck moves one clip,
@@ -1837,6 +1839,7 @@ export default function Chat({ user }) {
             : content}
           difficulty={questionStage.difficulty || null}
           cardIndex={questionStage.cardIndex || 0}
+          lang={user?.guideLanguage}
           onPickDifficulty={(d) => {
             // Səviyyə seçilən kimi birinci kart açılır — aralıq dəstə yoxdur.
             updateDoc(doc(db, 'calls', callDocId), {
@@ -1868,6 +1871,7 @@ export default function Chat({ user }) {
           cardIndex={tabooStage.cardIndex || 0}
           score={tabooStage.score || 0}
           isExplainer={tabooStage.explainerUid === user.uid}
+          lang={user?.guideLanguage}
           // Only the explainer renders these two buttons, so a single client
           // ever writes the round result — no lost updates.
           onCorrect={() => {
@@ -1894,6 +1898,7 @@ export default function Chat({ user }) {
         <CallDebateStage
           topicIndex={debateStage.topicIndex || 0}
           side={debateStage.sideAUid === user.uid ? 'A' : 'B'}
+          lang={user?.guideLanguage}
           onNextTopic={() => {
             // Növbəti mövzu ardıcıl gedir, random DEYİL: random seçim eyni
             // mövzunu təkrar verə bilirdi və düymə «işləmir» kimi görünürdü.
@@ -1923,6 +1928,7 @@ export default function Chat({ user }) {
           myUid={user.uid}
           peerUid={peerId}
           peerName={peer?.name}
+          lang={user?.guideLanguage}
           answers={guessStage.answers || {}}
           scores={guessStage.scores || {}}
           // Pending serverTimestamps read as null until the server confirms

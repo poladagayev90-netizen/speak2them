@@ -1,5 +1,7 @@
 import React from 'react';
 import StageCard from './StageCard';
+import TranslateToggle from './TranslateToggle';
+import useCallTranslation from '../utils/callTranslate';
 
 // In-call synchronized speaking cards. Same channel as the picture and Taboo
 // stages: everything lives in the call doc's questionStage field, so both peers
@@ -105,10 +107,15 @@ const SOLID_BTN = {
 const LEVEL_CHIP = { easy: 'EASY', hard: 'HARD' };
 
 export default function CallQuestionStage({
-  content, difficulty, cardIndex = 0,
+  content, difficulty, cardIndex = 0, lang: guideLang,
   onPickDifficulty, onGo, onBackToDifficulty, onClose,
 }) {
   const questions = (difficulty && content?.questions?.[difficulty]) || [];
+  const safeIndex = Math.min(Math.max(cardIndex, 0), Math.max(questions.length - 1, 0));
+  const currentQuestion = questions[safeIndex] || '';
+  const { langLabel, open: showTr, loading: loadingTr, toggle: toggleTr, tr } =
+    useCallTranslation(guideLang, `${difficulty || ''}-${safeIndex}-${currentQuestion}`);
+  const translated = tr(currentQuestion);
 
   const header = (title) => (
     <div style={{
@@ -176,7 +183,6 @@ export default function CallQuestionStage({
     );
   }
 
-  const safeIndex = Math.min(Math.max(cardIndex, 0), Math.max(questions.length - 1, 0));
   const isFirst = safeIndex === 0;
   const isLast = safeIndex >= questions.length - 1;
 
@@ -188,29 +194,51 @@ export default function CallQuestionStage({
           borderRadius: 20, padding: '26px 20px', minHeight: 210,
           display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 16,
         }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
             <span style={{
               color: 'var(--stage-ink-soft)', fontSize: 12, fontWeight: 800,
               letterSpacing: '1.5px',
             }}>
               {safeIndex + 1} / {questions.length}
             </span>
-            <span style={{
-              // Seçim ekranındakı ilə eyni brend rəngi — nişan orada seçilən
-              // səviyyəni təkrarlayır, ona görə rəng də təkrarlanmalıdır.
-              background: LEVEL_FILL[difficulty],
-              color: LEVEL_INK[difficulty], borderRadius: 20, padding: '4px 12px',
-              fontSize: 12, fontWeight: 800, letterSpacing: '1px',
-            }}>
-              {LEVEL_CHIP[difficulty]}
-            </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <TranslateToggle
+                open={showTr}
+                loading={loadingTr}
+                label={langLabel}
+                onToggle={toggleTr}
+                surface="stage"
+              />
+              <span style={{
+                // Seçim ekranındakı ilə eyni brend rəngi — nişan orada seçilən
+                // səviyyəni təkrarlayır, ona görə rəng də təkrarlanmalıdır.
+                background: LEVEL_FILL[difficulty],
+                color: LEVEL_INK[difficulty], borderRadius: 20, padding: '4px 12px',
+                fontSize: 12, fontWeight: 800, letterSpacing: '1px',
+              }}>
+                {LEVEL_CHIP[difficulty]}
+              </span>
+            </div>
           </div>
           <p style={{
             color: 'var(--stage-ink)', fontSize: 21, fontWeight: 700, lineHeight: 1.4,
             margin: 0,
           }}>
-            {questions[safeIndex]}
+            {currentQuestion}
           </p>
+          {showTr && translated && (
+            <p style={{
+              color: 'var(--stage-ink-soft)',
+              fontSize: 15,
+              fontWeight: 600,
+              lineHeight: 1.45,
+              margin: 0,
+              paddingTop: 10,
+              borderTop: '1px solid var(--stage-chip-border)',
+            }}>
+              {translated}
+            </p>
+          )}
         </StageCard>
       </div>
 

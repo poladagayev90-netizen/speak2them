@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import StageCard from './StageCard';
+import TranslateToggle from './TranslateToggle';
+import useCallTranslation from '../utils/callTranslate';
 import { X, Check, SkipForward } from 'lucide-react';
 import { tabooWords } from '../data/tabooWords';
 
@@ -40,9 +42,12 @@ const CARD_BASE = {
 // In-call synchronized Taboo game. Both peers read the same tabooStage doc field,
 // but the explainer and the guesser render completely different screens: the word
 // is never mounted for the guesser.
-export default function CallTabooStage({ cardIndex, score, isExplainer, onCorrect, onPass, onClose }) {
+export default function CallTabooStage({ cardIndex, score, isExplainer, lang: guideLang, onCorrect, onPass, onClose }) {
   const reduceMotion = prefersReducedMotion();
   const card = tabooWords[cardIndex % tabooWords.length];
+  const { langLabel, open: showTr, loading: loadingTr, toggle: toggleTr, tr } =
+    useCallTranslation(guideLang, `${cardIndex}-${isExplainer ? '1' : '0'}`);
+  const wordTr = isExplainer ? tr(card.word) : '';
 
   const [burstKey, setBurstKey] = useState(0);
   const [toast, setToast] = useState('');
@@ -158,18 +163,38 @@ export default function CallTabooStage({ cardIndex, score, isExplainer, onCorrec
         <div style={{ padding: '0 16px' }}>
           {isExplainer ? (
             <StageCard key={cardIndex} className="taboo-card" style={CARD_BASE}>
-              <p style={{
-                color: 'var(--stage-ink-soft)', fontSize: 10, fontWeight: 700, margin: '0 0 10px',
-                textTransform: 'uppercase', letterSpacing: '1.5px', textAlign: 'center',
+              <div style={{
+                display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                gap: 8, margin: '0 0 10px',
               }}>
-                Explain this word
-              </p>
+                <p style={{
+                  color: 'var(--stage-ink-soft)', fontSize: 10, fontWeight: 700, margin: 0,
+                  textTransform: 'uppercase', letterSpacing: '1.5px',
+                }}>
+                  Explain this word
+                </p>
+                <TranslateToggle
+                  open={showTr}
+                  loading={loadingTr}
+                  label={langLabel}
+                  onToggle={toggleTr}
+                  surface="stage"
+                />
+              </div>
               <h2 style={{
                 color: 'var(--stage-ink)', fontSize: 34, fontWeight: 800, letterSpacing: '2px',
-                textAlign: 'center', margin: '0 0 16px',
+                textAlign: 'center', margin: showTr && wordTr ? '0 0 4px' : '0 0 16px',
               }}>
                 {card.word}
               </h2>
+              {showTr && wordTr && (
+                <p style={{
+                  color: 'var(--stage-ink-soft)', fontSize: 15, fontWeight: 700,
+                  textAlign: 'center', margin: '0 0 14px',
+                }}>
+                  {wordTr}
+                </p>
+              )}
 
               <div style={{
                 height: 1, margin: '0 0 14px',
@@ -187,18 +212,26 @@ export default function CallTabooStage({ cardIndex, score, isExplainer, onCorrec
                 Forbidden words
               </p>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                {card.forbidden.map((w) => (
-                  <div key={w} style={{
-                    display: 'flex', alignItems: 'center', gap: 8,
-                    background: 'var(--stage-no-chip)',
-                    border: '1px solid var(--stage-no-border)',
-                    borderRadius: 10, padding: '7px 12px',
-                    color: 'var(--stage-no)', fontSize: 14, fontWeight: 700,
-                  }}>
-                    <X size={16} strokeWidth={2.5} aria-hidden="true" style={{ color: 'var(--stage-no)' }} />
-                    {w}
-                  </div>
-                ))}
+                {card.forbidden.map((w) => {
+                  const wTr = tr(w);
+                  return (
+                    <div key={w} style={{
+                      display: 'flex', alignItems: 'center', gap: 8,
+                      background: 'var(--stage-no-chip)',
+                      border: '1px solid var(--stage-no-border)',
+                      borderRadius: 10, padding: '7px 12px',
+                      color: 'var(--stage-no)', fontSize: 14, fontWeight: 700,
+                    }}>
+                      <X size={16} strokeWidth={2.5} aria-hidden="true" style={{ color: 'var(--stage-no)', flexShrink: 0 }} />
+                      <span>{w}</span>
+                      {showTr && wTr && (
+                        <span style={{ marginLeft: 'auto', opacity: 0.85, fontSize: 12, fontWeight: 600 }}>
+                          {wTr}
+                        </span>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </StageCard>
           ) : (

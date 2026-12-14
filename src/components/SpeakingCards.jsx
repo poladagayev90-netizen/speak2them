@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { ChevronLeft, ChevronRight, Shuffle, Check } from 'lucide-react';
+import TranslateToggle from './TranslateToggle';
+import useCallTranslation from '../utils/callTranslate';
 
 // The topic's speaking questions as a STAGE: one question at a time, as the
 // biggest thing on the screen, with arrows, a «Random» pick and a strip of
@@ -13,9 +15,13 @@ import { ChevronLeft, ChevronRight, Shuffle, Check } from 'lucide-react';
 //
 // The first question is open from the start: a face-down board made the
 // teacher tap before anything was readable.
-export default function SpeakingCards({ questions = [] }) {
+export default function SpeakingCards({ questions = [], lang: guideLang }) {
   const [i, setI] = useState(0);
   const [seen, setSeen] = useState({ 0: true });
+  const currentQ = questions[i] || '';
+  const { langLabel, open: showTr, loading: loadingTr, toggle: toggleTr, tr } =
+    useCallTranslation(guideLang, `${i}-${currentQ}`);
+  const translated = tr(currentQ);
 
   // Easy/hard (or a new topic) brings a new array — start it from the top,
   // or question 3 of the old list would point at a different question.
@@ -62,8 +68,25 @@ export default function SpeakingCards({ questions = [] }) {
       {/* key={i}: a new question re-runs the entrance, so the change is seen
           on the other side of a screen share too. */}
       <div className="sq-stage" key={i} aria-live="polite">
-        <span className="sq-count">Question {i + 1} of {n}</span>
-        <p className="sq-question">{questions[i]}</p>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, width: '100%' }}>
+          <span className="sq-count">Question {i + 1} of {n}</span>
+          <TranslateToggle
+            open={showTr}
+            loading={loadingTr}
+            label={langLabel}
+            onToggle={toggleTr}
+            surface="card"
+          />
+        </div>
+        <p className="sq-question">{currentQ}</p>
+        {showTr && translated && (
+          <p className="sq-translation" style={{
+            margin: '8px 0 0', fontSize: 15, fontWeight: 600, lineHeight: 1.45,
+            color: 'var(--text-secondary)',
+          }}>
+            {translated}
+          </p>
+        )}
       </div>
 
       <div className="sq-nav">
