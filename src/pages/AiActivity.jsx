@@ -398,11 +398,11 @@ export default function AiActivity({ user }) {
     primeLine(opener)
       .then(() => {
         if (cancelled || isFree) return null;
-        return primeLine(questionFor(picIndex + 1));
+        return primeLine(questionFor(picIndex + 1, isVideo));
       })
       ;
     return () => { cancelled = true; };
-  }, [opener, picIndex, isFree, user?.uid]);
+  }, [opener, picIndex, isFree, isVideo, user?.uid]);
 
   // She speaks BEFORE the microphone opens, never over it. Run together, the
   // recorder hears her through the speaker and Whisper hands back AInur's own
@@ -450,8 +450,8 @@ export default function AiActivity({ user }) {
     if (isFree || !active || !image) return;
     if (askedForRef.current === picIndex) return;
     askedForRef.current = picIndex;
-    ask(questionFor(picIndex), resume);
-  }, [picIndex, active, image, isFree, ask, resume]);
+    ask(questionFor(picIndex, isVideo), resume);
+  }, [picIndex, active, image, isFree, isVideo, ask, resume]);
 
   // The microphone button NEVER ends the session. It used to: any tap that was
   // not an interrupt fell through to stop(), which discards the segment being

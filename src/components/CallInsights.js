@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Star, GraduationCap, AlertTriangle, Flag } from 'lucide-react';
+import { Star, GraduationCap, AlertTriangle, Flag, MicOff } from 'lucide-react';
 import { db } from '../firebase';
 import { doc, onSnapshot } from 'firebase/firestore';
-import { toAnalysisView, analysisErrorMessage } from '../utils/analysisView';
+import { toAnalysisView, analysisErrorMessage, speechGateCopy } from '../utils/analysisView';
+import { resolveFirstRunLang } from '../utils/firstRunLang';
 
 const shellStyle = {
   position: 'fixed', inset: 0,
@@ -174,9 +175,9 @@ export default function CallInsights({
     const unsub = onSnapshot(doc(db, 'callAnalysis', docId), (snap) => {
       if (!snap.exists()) return;
       const data = snap.data();
-      if (data.status === 'failed') {
+      if (data.status === 'failed' || data.status === 'no_speech' || data.status === 'too_little_speech') {
         setAnalysis(data);
-        setStatus('failed');
+        setStatus(data.status);
       } else if (data.status && data.status !== 'done') {
         setStatus(data.status); // queued | processing
       } else {
@@ -221,6 +222,28 @@ const scoreColor = (s) => (s >= 80 ? 'var(--accent)' : s >= 60 ? 'var(--ai)' : '
       </p>
       <p style={{ color: 'var(--text-secondary)', fontSize: 14, marginTop: 8, textAlign: 'center' }}>
         Check your connection. This call will not be analysed.
+      </p>
+    </InsightsShell>
+  );
+
+  const gateCopy = speechGateCopy(status, resolveFirstRunLang());
+  if (gateCopy) return (
+    <InsightsShell centered onClose={onClose} extras={extras}>
+      <div style={{
+        width: 56, height: 56, borderRadius: 16, margin: '0 auto 14px',
+        background: 'var(--accent-soft)', color: 'var(--accent)',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+      }}>
+        <MicOff size={26} strokeWidth={1.75} />
+      </div>
+      <p style={{ color: 'var(--text-primary)', fontSize: 17, fontWeight: 700, textAlign: 'center' }}>
+        {gateCopy.title}
+      </p>
+      <p style={{ color: 'var(--text-secondary)', fontSize: 14, marginTop: 8, textAlign: 'center' }}>
+        {gateCopy.body}
+      </p>
+      <p style={{ color: 'var(--accent)', fontSize: 13, fontWeight: 600, marginTop: 10, textAlign: 'center' }}>
+        {gateCopy.tip}
       </p>
     </InsightsShell>
   );

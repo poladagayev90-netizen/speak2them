@@ -1,6 +1,9 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
+  MATCH_LOCK_TTL_MS, PRESENT_WINDOW_MS, MAX_P1_CANDIDATES,
+  cefrCompatible, isLockActive, evaluateLockClaim, founderOnlyHosts,
+  sanitizeClientRequestId, immediateBakuSlotId, filterPresentCandidates,
   parseHostConfigs, hostPresentation, hostSlotAvailable, planInstantMatch,
 } = require('./instantMatch');
 
@@ -103,4 +106,85 @@ test('a women-only host is offered only to a learner who answered «female»', (
     assert.equal(r.candidates.every((c) => c.hostUid === ADMIN), true, String(g));
     assert.equal(r.alternatives.every((c) => c.hostUid === ADMIN), true, String(g));
   }
+});
+
+test('Wave 1 (#4): founderOnlyHosts removes Aytac / non-founder hosts and keeps Polad only', () => {
+  const hosts = parseHostConfigs([
+    { uid: ADMIN, isFounder: true, hours: { 1: [20] } },
+    { uid: 'aytac_uid', audience: 'female', hours: { 1: [19] } },
+  ], ADMIN);
+  const only = founderOnlyHosts(hosts, ADMIN);
+  assert.equal(only.length, 1);
+  assert.equal(only[0].uid, ADMIN);
+});
+
+test('Wave 1 (#4): filterPresentCandidates enforces 2m presence, CEFR +-1, minor isolation, reliability, locks, and max 2 cap', () => {
+  const learner = { uid: 'new1', level: 'B1 – Intermediate', minor: false };
+  const fresh = NOW - 30 * 1000;
+  const candidates = [
+    { uid: 'ok_same', level: 'B1 – Intermediate', minor: false, online: true, lastSeenMs: fresh - 5000, onboardingVersion: 3 },
+    { uid: 'ok_adj1', level: 'B2 – Upper-Intermediate', minor: false, online: true, lastSeenMs: fresh, onboardingVersion: 3 },
+    { uid: 'ok_adj2', level: 'A2 – Elementary', minor: false, online: true, lastSeenMs: fresh - 1000, onboardingVersion: 3 },
+    { uid: 'too_far_cefr', level: 'C2 – Proficient', minor: false, online: true, lastSeenMs: fresh, onboardingVersion: 3 },
+    { uid: 'stale_seen', level: 'B1', minor: false, online: true, lastSeenMs: NOW - PRESENT_WINDOW_MS - 1000, onboardingVersion: 3 },
+    { uid: 'minor_user', level: 'B1', minor: true, online: true, lastSeenMs: fresh, onboardingVersion: 3 },
+    { uid: 'limited_rel', level: 'B1', minor: false, online: true, lastSeenMs: fresh, onboardingVersion: 3, reliabilityLevel: 'limited' },
+    { uid: 'locked_active', level: 'B1', minor: false, online: true, lastSeenMs: fresh, onboardingVersion: 3, matchLock: { by: 'other', offerId: 'o1', expiresAt: NOW + 10000 } },
+    { uid: 'locked_expired', level: 'B1', minor: false, online: true, lastSeenMs: fresh - 2000, onboardingVersion: 3, matchLock: { by: 'other', offerId: 'o0', expiresAt: NOW - 1 } },
+    { uid: 'busy_in_call', level: 'B1', minor: false, online: true, status: 'busy', lastSeenMs: fresh, onboardingVersion: 3 },
+    { uid: 'teacher_acc', level: 'B1', minor: false, online: true, role: 'teacher', lastSeenMs: fresh, onboardingVersion: 3 },
+  ];
+
+  const picked = filterPresentCandidates({ learner, candidates, nowMs: NOW });
+  assert.equal(picked.length, MAX_P1_CANDIDATES);
+  // Same CEFR (B1) wins over +-1, and expired lock is treated as released!
+  assert.deepEqual(picked.map((p) => p.uid), ['locked_expired', 'ok_same']);
+  assert.equal(cefrCompatible('B1', 'A2'), true);
+  assert.equal(cefrCompatible('B1', 'C1'), false);
+});
+
+test('Wave 1 (#4): atomic transaction double-claim rejects second concurrent caller and releases expired lock', async () => {
+  // Minimal transactional in-memory store with optimistic concurrency check.
+  const store = {
+    cand1: { version: 1, matchLock: null },
+  };
+  let commitQueue = Promise.resolve();
+  const tryAtomicClaim = (learnerUid, offerId, nowMs) => new Promise((resolve) => {
+    commitQueue = commitQueue.then(() => {
+      const doc = store.cand1;
+      const decision = evaluateLockClaim({ currentLock: doc.matchLock, learnerUid, offerId, nowMs });
+      if (!decision.ok) return resolve({ claimed: false, reason: decision.reason });
+      doc.matchLock = decision.lock;
+      doc.version += 1;
+      return resolve({ claimed: true, lock: decision.lock });
+    });
+  });
+
+  // Two simultaneous requests race for cand1: exactly one wins, second is rejected.
+  const [r1, r2] = await Promise.all([
+    tryAtomicClaim('learnerA', 'offerA', NOW),
+    tryAtomicClaim('learnerB', 'offerB', NOW),
+  ]);
+  assert.equal([r1.claimed, r2.claimed].filter(Boolean).length, 1);
+  assert.equal([r1.reason, r2.reason].includes('locked'), true);
+  assert.equal(isLockActive(store.cand1.matchLock, NOW, 'learnerB'), true);
+
+  // After 45s TTL expires, lock releases automatically and learnerB can claim.
+  const afterExpiry = NOW + MATCH_LOCK_TTL_MS + 1;
+  assert.equal(isLockActive(store.cand1.matchLock, afterExpiry, 'learnerB'), false);
+  const r3 = await tryAtomicClaim('learnerB', 'offerB2', afterExpiry);
+  assert.equal(r3.claimed, true);
+  assert.equal(r3.lock.by, 'learnerB');
+});
+
+test('Wave 1 (#4): immediateBakuSlotId & sanitizeClientRequestId', () => {
+  // NOW = 2026-11-22 10:00 UTC = 14:00 Baku
+  assert.equal(immediateBakuSlotId(NOW), '2026-11-22-14');
+  // 03:00 Baku (23:00 UTC prev day) -> outside 07..23 blocks -> null
+  assert.equal(immediateBakuSlotId(Date.parse('2026-11-21T23:00:00Z')), null);
+  // 06:45 Baku (02:45 UTC) -> upcoming 07:00 block
+  assert.equal(immediateBakuSlotId(Date.parse('2026-11-22T02:45:00Z')), '2026-11-22-07');
+  assert.equal(sanitizeClientRequestId('req_1234-abcd'), 'req_1234-abcd');
+  assert.equal(sanitizeClientRequestId('bad/id'), null);
+  assert.equal(sanitizeClientRequestId('ab'), null);
 });

@@ -29,6 +29,7 @@ const MAX_INLINE_AUDIO_BYTES = 14 * 1024 * 1024;
 const AUDIO_HEADER = `AUDIO:
 The attached recording is ONE learner's own microphone during a live English practice call with a partner. The partner cannot be heard. While recording, every silence longer than about 1.5 seconds was cut out, so the file is shorter than the call.
 - You HEAR the learner. Transcribe what they say yourself and base every quote on what you hear.
+- SILENCE GUARD: If the recording contains only silence, background noise, breathing, or no clear spoken English, set noSpeech to true and transcript to "". NEVER invent words like "yeah", "okay", or "thank you", and NEVER fabricate scores or feedback.
 - NEVER mention pause lengths in seconds, timestamps, long silences, or the partner — none of these can be known from this file.
 - Accent is not a mistake. Report a pronunciation problem only when a word clearly sounded wrong enough to confuse a listener.`;
 
@@ -56,6 +57,7 @@ function buildShadowPrompt(textPrompt, languageName) {
 }
 
 const EXTRA_PROPERTIES = {
+  noSpeech: { type: 'boolean' },
   transcript: { type: 'string' },
   delivery: {
     type: 'object',
@@ -114,8 +116,8 @@ function shadowSchema(analysisSchema) {
   const base = analysisSchema || { type: 'object', properties: {}, required: [] };
   const out = toGeminiSchema({
     ...base,
-    required: ['transcript', ...(base.required || []), 'delivery', 'pronunciation', 'best_moment'],
-    properties: { transcript: EXTRA_PROPERTIES.transcript, ...base.properties, ...EXTRA_PROPERTIES },
+    required: ['noSpeech', 'transcript', ...(base.required || []), 'delivery', 'pronunciation', 'best_moment'],
+    properties: { noSpeech: EXTRA_PROPERTIES.noSpeech, transcript: EXTRA_PROPERTIES.transcript, ...base.properties, ...EXTRA_PROPERTIES },
   });
   // Gemini answers 400 INVALID_ARGUMENT to the 30-id concept enum four levels
   // deep (error_themes → items → concept; checked 2026-10-14 — the same enum in

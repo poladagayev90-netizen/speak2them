@@ -25,6 +25,7 @@ import useBackButton from '../hooks/useBackButton';
 import { pushPermission, askPush } from '../utils/pushOptIn';
 import TimeGrid, { PaintModes } from '../components/plan/TimeGrid';
 import useFirstRunCopy from '../hooks/useFirstRunCopy';
+import { recordFunnelMilestone } from '../utils/funnelEvents';
 import './Onboarding.css';
 
 // One question per screen. The order is deliberate: the easy, identity
@@ -44,7 +45,10 @@ import './Onboarding.css';
 // about it. The step is passed over where nothing can be asked (already on,
 // blocked, or a browser without push).
 const STEPS = ['welcome', 'goal', 'level', 'age', 'place', 'charter', 'phone', 'notify', 'availability', 'target', 'summary'];
-// Asked on the age step (2026-12-01); the same values as firestore.rules.
+// Gender collection is paused for now (Polad 2026-12-14: «cins sormuruq hele ki»).
+// Flip SHOW_GENDER_STEP to true later to re-enable it; existing stored values
+// and firestore.rules stay intact without a migration.
+const SHOW_GENDER_STEP = false;
 const GENDERS = ['female', 'male', 'na'];
 // Bump when the charter text changes in substance; accepting it again is then asked.
 const CHARTER_VERSION = 1;
@@ -216,6 +220,9 @@ export default function Onboarding({ user }) {
       setCharterAccepted(accepted);
       setEditing(edit);
       setLoading(false);
+      if (!edit && !hostHours) {
+        recordFunnelMilestone(uid, 'onboarding_started', { lang });
+      }
     })();
     return () => { alive = false; };
     // Load once per mount. placementLevel is read here on purpose and not as a
@@ -254,7 +261,7 @@ export default function Onboarding({ user }) {
     welcome: true,
     goal: !!goal,
     level: !!level,
-    age: !!ageBand && !!gender,
+    age: !!ageBand && (!SHOW_GENDER_STEP || !!gender),
     place: !!country && !!timeZone,
     charter: true,
     phone: !!whatsapp,
@@ -387,6 +394,7 @@ export default function Onboarding({ user }) {
         onboardedAt: serverTimestamp(),
       }, { merge: true });
       try { sessionStorage.removeItem(draftKey(uid)); } catch { /* ignore */ }
+      recordFunnelMilestone(uid, 'onboarding_completed', { level, goal, lang });
       // Newcomers go straight to the instant first-match reveal (2026-11-22),
       // replacing the old forced /intro WhatsApp screen. WhatsApp stays
       // mandatory above; learners already practising or editing return home.
@@ -482,14 +490,17 @@ export default function Onboarding({ user }) {
                 <Option key={a.value} active={ageBand === a.value} onClick={() => setAgeBand(a.value)} label={ageLabel(a.value)} center />
               ))}
             </div>
-            {/* Private, onboarding doc only (2026-12-01): it opens a team
-                member's women-only first-practice hours, nothing else. */}
-            <p className="ob-note" style={{ marginTop: 'var(--s-5)' }}>{t('ob.gender.title')}</p>
-            <div className="ob-grid2">
-              {GENDERS.map((g) => (
-                <Option key={g} active={gender === g} onClick={() => setGender(g)} label={t(`gender.${g}`)} center />
-              ))}
-            </div>
+            {/* Private, onboarding doc only: dormant while SHOW_GENDER_STEP is false. */}
+            {SHOW_GENDER_STEP && (
+              <>
+                <p className="ob-note" style={{ marginTop: 'var(--s-5)' }}>{t('ob.gender.title')}</p>
+                <div className="ob-grid2">
+                  {GENDERS.map((g) => (
+                    <Option key={g} active={gender === g} onClick={() => setGender(g)} label={t(`gender.${g}`)} center />
+                  ))}
+                </div>
+              </>
+            )}
           </Question>
         )}
 

@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Clock, ChevronLeft, FileText, Eye, EyeOff } from 'lucide-react';
+import { Clock, ChevronLeft, FileText, Eye, EyeOff, MicOff } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import GuidedTour from '../components/GuidedTour';
 import AnalysisHomework from '../components/AnalysisHomework';
 import SayButton from '../components/ui/SayButton';
-import { getFeedbackLanguage } from '../utils/feedbackLanguage';
-import { toAnalysisView, analysisErrorMessage } from '../utils/analysisView';
+import { resolveFirstRunLang } from '../utils/firstRunLang';
+import { toAnalysisView, analysisErrorMessage, speechGateCopy } from '../utils/analysisView';
 import { fetchAnalyses } from '../utils/insights';
 import { TEACHER_PRIVACY_LINE } from '../utils/teacherPrivacy';
 import { setExampleHidden } from '../utils/teacher';
@@ -61,8 +61,10 @@ export default function History({ user }) {
   // so the score badge uses the paired bg/fg tokens instead of tinting one colour.
   const scoreTone = (s) => (s >= 80 ? 'success' : s >= 60 ? 'warning' : 'danger');
 
+  const uiLang = resolveFirstRunLang(user?.guideLanguage);
+
   if (selectedAnalysis) {
-    return <AnalysisDetail analysis={selectedAnalysis} onClose={() => setSelectedAnalysis(null)} lang={getFeedbackLanguage()} privacyNote={!!user?.teacherId} />;
+    return <AnalysisDetail analysis={selectedAnalysis} onClose={() => setSelectedAnalysis(null)} lang={uiLang} privacyNote={!!user?.teacherId} />;
   }
 
   // maxWidth below: the report this list opens is already capped at 780px, but
@@ -117,7 +119,19 @@ export default function History({ user }) {
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '8px' }}>
-                {call.overallScore ? (
+                {speechGateCopy(call.status, uiLang) ? (
+                  <div style={{
+                    background: 'var(--accent-soft)',
+                    color: 'var(--accent)',
+                    padding: '6px 10px',
+                    borderRadius: '10px',
+                    fontWeight: 700,
+                    fontSize: '12px',
+                    whiteSpace: 'nowrap',
+                  }}>
+                    {speechGateCopy(call.status, uiLang).badge}
+                  </div>
+                ) : call.overallScore ? (
                   <div style={{
                     background: `var(--${scoreTone(call.overallScore)}-bg)`,
                     color: `var(--${scoreTone(call.overallScore)}-fg)`,
@@ -221,6 +235,34 @@ export function AnalysisDetail({ analysis, onClose, lang, embedded = false, priv
     if (item) item.hiddenFromTeacher = next;
   };
 
+  const gateCopy = speechGateCopy(analysis?.status, lang || resolveFirstRunLang());
+  if (gateCopy) return (
+    <div className={`analysis-doc ${embedded ? 'analysis-doc--embedded' : ''}`}>
+      {!embedded && (
+        <div className="analysis-doc-header">
+          <button className="analysis-doc-back" onClick={onClose} aria-label="Back">
+            <ChevronLeft size={22} />
+          </button>
+          <div className="analysis-doc-title">Analysis</div>
+        </div>
+      )}
+      <div className="analysis-doc-card" style={{ textAlign: 'center' }}>
+        <div style={{
+          width: 56, height: 56, borderRadius: 16, margin: '0 auto 14px',
+          background: 'var(--accent-soft)', color: 'var(--accent)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+        }}>
+          <MicOff size={26} strokeWidth={1.75} />
+        </div>
+        <p style={{ fontSize: 17, fontWeight: 700, marginBottom: 8 }}>{gateCopy.title}</p>
+        <p className="doc-note">{gateCopy.body}</p>
+        <p className="doc-note" style={{ marginTop: 10, color: 'var(--accent)', fontWeight: 600 }}>
+          {gateCopy.tip}
+        </p>
+      </div>
+    </div>
+  );
+
   if (analysis.error) return (
     <div className={`analysis-doc ${embedded ? 'analysis-doc--embedded' : ''}`}>
       {!embedded && (
@@ -234,7 +276,7 @@ export function AnalysisDetail({ analysis, onClose, lang, embedded = false, priv
       <div className="analysis-doc-card" style={{ textAlign: 'center' }}>
         <div style={{ marginBottom: 10, color: 'var(--danger)' }}><FileText size={38} strokeWidth={1.5} /></div>
         <p style={{ fontSize: 17, fontWeight: 700, marginBottom: 8 }}>Analysis failed</p>
-        <p className="doc-note">{analysisErrorMessage(analysis.error)}</p>
+        <p className="doc-note">{analysisErrorMessage(analysis.error, lang || resolveFirstRunLang())}</p>
       </div>
     </div>
   );

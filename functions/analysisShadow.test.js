@@ -30,7 +30,8 @@ test('toGeminiSchema upper-cases types and drops additionalProperties at every d
 
 test('shadowSchema keeps the base fields and requires the new ones', () => {
   const g = S.shadowSchema({ type: 'object', required: ['recap'], properties: { recap: { type: 'string' } } });
-  assert.deepStrictEqual(g.required, ['transcript', 'recap', 'delivery', 'pronunciation', 'best_moment']);
+  assert.deepStrictEqual(g.required, ['noSpeech', 'transcript', 'recap', 'delivery', 'pronunciation', 'best_moment']);
+  assert.strictEqual(g.properties.noSpeech.type, 'BOOLEAN');
   assert.strictEqual(g.properties.recap.type, 'STRING');
   assert.strictEqual(g.properties.delivery.type, 'OBJECT');
 });

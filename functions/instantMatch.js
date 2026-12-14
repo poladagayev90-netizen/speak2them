@@ -21,6 +21,123 @@ const DEFAULT_MAX_PER_DAY = 2;
 const DEFAULT_MIN_LEAD_HOURS = 2;
 const MAX_HOSTS = 20;
 
+// Wave 1 (#4): P1 present-now real partner pool constants.
+const MATCH_LOCK_TTL_MS = 45 * 1000;
+const PRESENT_WINDOW_MS = 2 * 60 * 1000;
+const MAX_P1_CANDIDATES = 2;
+const P1_QUERY_LIMIT = 10;
+const CEFR_ORDER = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+
+const cefrRank = (level) => {
+  if (typeof level !== 'string') return -1;
+  const m = /\b(A1|A2|B1|B2|C1|C2)\b/i.exec(level);
+  return m ? CEFR_ORDER.indexOf(m[1].toUpperCase()) : -1;
+};
+
+const cefrCompatible = (a, b) => {
+  const ra = cefrRank(a);
+  const rb = cefrRank(b);
+  return ra >= 0 && rb >= 0 && Math.abs(ra - rb) <= 1;
+};
+
+const isLockActive = (lock, nowMs = Date.now(), requesterUid = null) => {
+  if (!lock || typeof lock !== 'object') return false;
+  const exp = Number(lock.expiresAt) || 0;
+  if (exp <= nowMs) return false;
+  if (requesterUid && lock.by === requesterUid) return false;
+  return true;
+};
+
+const buildMatchLock = (by, offerId, nowMs = Date.now()) => ({
+  by: String(by || ''),
+  offerId: String(offerId || ''),
+  expiresAt: nowMs + MATCH_LOCK_TTL_MS,
+});
+
+// Pure lock transition used inside Firestore transactions (and tested directly
+// for double-claim contention + expired lock release).
+function evaluateLockClaim({ currentLock, learnerUid, offerId, nowMs = Date.now() }) {
+  if (isLockActive(currentLock, nowMs, learnerUid)) {
+    return { ok: false, reason: 'locked' };
+  }
+  return { ok: true, lock: buildMatchLock(learnerUid, offerId, nowMs) };
+}
+
+// Wave 1 (#4): pause external/team hosts (e.g. Aytac); Polad (founder/admin)
+// is the sole P2 fallback when no P1 present-now real partner is available.
+function founderOnlyHosts(hosts = [], adminUid = null, adminUids = null) {
+  return (Array.isArray(hosts) ? hosts : []).filter(
+    (h) => h && (h.isFounder === true || isAdminUid(h.uid, adminUid, adminUids)),
+  );
+}
+
+function sanitizeClientRequestId(raw) {
+  const s = typeof raw === 'string' ? raw.trim() : '';
+  return /^[a-zA-Z0-9_-]{4,64}$/.test(s) ? s : null;
+}
+
+// Current/immediate valid Baku 2-hour block (SLOT_BLOCK_HOURS = 07..23) for a
+// P1 present-now real partner match. Guarantees ≥20 min remaining in block and
+// start ≤30 min ahead so bookPairTx prepares the call doc right away.
+function immediateBakuSlotId(nowMs = Date.now()) {
+  const baku = new Date(nowMs + 4 * HOUR_MS);
+  const y = baku.getUTCFullYear();
+  const m = baku.getUTCMonth();
+  const d = baku.getUTCDate();
+  const h = baku.getUTCHours();
+  const min = baku.getUTCMinutes();
+  const fmt = (dt, hr) => `${dt.toISOString().slice(0, 10)}-${String(hr).padStart(2, '0')}`;
+  if (h >= 7 && h <= 23) return fmt(new Date(Date.UTC(y, m, d)), h);
+  if (h === 6 && min >= 30) return fmt(new Date(Date.UTC(y, m, d)), 7);
+  if (h === 0 && min <= 40) return fmt(new Date(Date.UTC(y, m, d - 1)), 23);
+  return null;
+}
+
+// Filter & rank P1 present-now real partner candidates from the indexed query
+// (`online == true`, `lastSeen >= now - 2m`, `limit(10)`).
+//   learner:    { uid, level, minor, teacherId?, testAccount? }
+//   candidates: [{ uid, name, level, minor, online, lastSeenMs, status, role,
+//                  suspended, testAccount, onboardingVersion, callCount,
+//                  matchLock, reliabilityLevel }]
+function filterPresentCandidates({
+  learner,
+  candidates = [],
+  excludeUids = new Set(),
+  blockedUids = new Set(),
+  nowMs = Date.now(),
+  max = MAX_P1_CANDIDATES,
+}) {
+  if (!learner || !learner.uid) return [];
+  const learnerRank = cefrRank(learner.level);
+  const learnerIsTest = learner.testAccount === true;
+  const eligible = [];
+  for (const c of candidates) {
+    if (!c || !c.uid || c.uid === learner.uid) continue;
+    if (excludeUids.has(c.uid) || blockedUids.has(c.uid)) continue;
+    if (learner.teacherId && learner.teacherId === c.uid) continue;
+    if (c.suspended === true || c.role === 'teacher') continue;
+    if (Boolean(c.testAccount) !== learnerIsTest) continue;
+    if (c.online !== true) continue;
+    if (c.status === 'busy' || c.status === 'offline') continue;
+    const seenMs = Number(c.lastSeenMs) || 0;
+    if (seenMs <= 0 || nowMs - seenMs > PRESENT_WINDOW_MS) continue;
+    // Verified / real partner: completed onboarding or at least one call.
+    if (!(Number(c.onboardingVersion) >= 1 || Number(c.callCount) > 0)) continue;
+    // Strict minor <-> adult isolation.
+    if (Boolean(learner.minor) !== Boolean(c.minor)) continue;
+    // CEFR +-1 compatibility.
+    if (!cefrCompatible(learner.level, c.level)) continue;
+    // Decaying reliability guard (reliability/{uid}.level === 'limited').
+    if (c.reliabilityLevel === 'limited') continue;
+    // Active lock held by someone else skips candidate; expired locks are free.
+    if (isLockActive(c.matchLock, nowMs, learner.uid)) continue;
+    const gap = Math.abs(learnerRank - cefrRank(c.level));
+    eligible.push({ ...c, cefrGap: gap, lastSeenMs: seenMs });
+  }
+  eligible.sort((a, b) => a.cefrGap - b.cefrGap || b.lastSeenMs - a.lastSeenMs || a.uid.localeCompare(b.uid));
+  return eligible.slice(0, max);
+}
+
 const clampInt = (v, min, max, fallback) => {
   const n = Math.round(Number(v));
   return Number.isFinite(n) && n >= min && n <= max ? n : fallback;
@@ -225,5 +342,8 @@ function planInstantMatch({ learner, hosts = [], hostBookings = new Map(), nowMs
 
 module.exports = {
   TIER1_WINDOW_MS, HORIZON_DAYS, DEFAULT_MAX_PER_DAY, DEFAULT_MIN_LEAD_HOURS, MAX_HOSTS,
+  MATCH_LOCK_TTL_MS, PRESENT_WINDOW_MS, MAX_P1_CANDIDATES, P1_QUERY_LIMIT, CEFR_ORDER,
+  cefrRank, cefrCompatible, isLockActive, buildMatchLock, evaluateLockClaim,
+  founderOnlyHosts, sanitizeClientRequestId, immediateBakuSlotId, filterPresentCandidates,
   parseHostConfigs, hostPresentation, upcomingBakuDates, hostSlotAvailable, openHostSlots, planInstantMatch,
 };

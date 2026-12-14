@@ -124,7 +124,14 @@ const STRINGS = {
     slot_missed: (v) => ({ title: "🔕 Praktika keçmədi", body: `${v.time} zənginə heç kim qoşulmadı. Yeni vaxtı Plan tabında seçə bilərsiniz.` }),
     search_ping: (v, f) => ({ title: "Kimsə praktika axtarır 🎙️", body: `${v.searcherName || f.someone} partnyor gözləyir — indi qoşul!` }),
     analysis_ready: () => ({ title: "Analiziniz hazırdır 🎓", body: "Zəng analizin hazır oldu — nəticəyə bax!" }),
-    analysis_failed: (v) => ({ title: "Analiz alınmadı", body: v.noSpeech ? "Danışıq eşidilmədi — mikrofonu yoxlayıb yenidən cəhd et." : "Zəngin analizi tamamlana bilmədi. Növbəti zəngdə yenidən cəhd edəcəyik." }),
+    analysis_failed: (v) => ({
+      title: v.noSpeech ? "Danışıq eşidilmədi" : v.tooLittleSpeech ? "Söhbət analiz üçün qısa oldu" : "Analiz alınmadı",
+      body: v.noSpeech
+        ? "Bu zəngdə mikrofonundan nitq qeydə alınmadı — mikrofon icazəsini yoxlayıb növbəti söhbətdə yenidən sına."
+        : v.tooLittleSpeech
+          ? "Bu zəngdə çox az cümlə qeydə alındı — növbəti dəfə bir az daha çox danış ki, sənə dolğun hesabat hazırlayaq."
+          : "Zəngin analizi tamamlana bilmədi. Növbəti zəngdə yenidən cəhd edəcəyik.",
+    }),
     student_analysis_ready: (v, f) => ({ title: "Şagird analizi hazırdır 🎓", body: `${v.studentName || f.student} yeni danışıq analizi hazırdır — paneldən baxın.` }),
     ai_report_ready: () => ({ title: "Hesabatın hazırdır", body: "AInur ilə sessiyanın necə keçdiyinə bax." }),
     admin_new_applicant: (v, f) => ({ title: "🆕 Yeni tələbə profili", body: `${v.name || f.someone}${v.country ? ` (${v.country})` : ""} onboarding-i bitirdi — həftədə ${v.target || "?"} praktika. Applicants-da bax.` }),
@@ -188,7 +195,14 @@ const STRINGS = {
     slot_missed: (v) => ({ title: "🔕 Pratik gerçekleşmedi", body: `${v.time} görüşmesine kimse katılmadı. Yeni bir saati Plan sekmesinden seçebilirsiniz.` }),
     search_ping: (v, f) => ({ title: "Biri pratik arıyor 🎙️", body: `${v.searcherName || f.someone} partner bekliyor — hemen katıl!` }),
     analysis_ready: () => ({ title: "Analiziniz hazır 🎓", body: "Görüşme analizin hazır — sonuca göz at!" }),
-    analysis_failed: (v) => ({ title: "Analiz alınamadı", body: v.noSpeech ? "Konuşma duyulmadı — mikrofonu kontrol edip tekrar dene." : "Görüşmenin analizi tamamlanamadı. Bir sonraki görüşmede tekrar deneyeceğiz." }),
+    analysis_failed: (v) => ({
+      title: v.noSpeech ? "Konuşma duyulmadı" : v.tooLittleSpeech ? "Görüşme analiz için çok kısaydı" : "Analiz alınamadı",
+      body: v.noSpeech
+        ? "Bu görüşmede mikrofonundan konuşma kaydedilmedi — mikrofon iznini kontrol edip bir sonraki görüşmede tekrar dene."
+        : v.tooLittleSpeech
+          ? "Bu görüşmede çok az cümle kaydedildi — bir dahaki sefere biraz daha uzun konuş ki sana tam bir rapor hazırlayalım."
+          : "Görüşmenin analizi tamamlanamadı. Bir sonraki görüşmede tekrar deneyeceğiz.",
+    }),
     student_analysis_ready: (v, f) => ({ title: "Öğrenci analizi hazır 🎓", body: `${v.studentName || f.student} yeni konuşma analizi hazır — panelden inceleyin.` }),
     ai_report_ready: () => ({ title: "Raporun hazır", body: "AInur ile seansının nasıl geçtiğine bak." }),
     admin_new_applicant: (v, f) => ({ title: "🆕 Yeni öğrenci profili", body: `${v.name || f.someone}${v.country ? ` (${v.country})` : ""} kaydı tamamladı — haftada ${v.target || "?"} pratik. Applicants sekmesine bak.` }),
@@ -252,7 +266,14 @@ const STRINGS = {
     slot_missed: (v) => ({ title: "🔕 The practice didn't happen", body: `Nobody joined the ${v.time} call. You can pick a new time on the Plan tab.` }),
     search_ping: (v, f) => ({ title: "Someone is looking for practice 🎙️", body: `${v.searcherName || f.someone} is waiting for a partner — join now!` }),
     analysis_ready: () => ({ title: "Your analysis is ready 🎓", body: "Your call analysis is done — go and see the result!" }),
-    analysis_failed: (v) => ({ title: "The analysis failed", body: v.noSpeech ? "We heard no speech — check your microphone and try again." : "We could not finish the analysis of your call. We'll try again on your next one." }),
+    analysis_failed: (v) => ({
+      title: v.noSpeech ? "No speech detected" : v.tooLittleSpeech ? "Call was too short to score" : "The analysis failed",
+      body: v.noSpeech
+        ? "We couldn't hear speech from your microphone — check your mic permission and try again next call."
+        : v.tooLittleSpeech
+          ? "Only a few words were captured — speak a couple more sentences next time for a full report."
+          : "We could not finish the analysis of your call. We'll try again on your next one.",
+    }),
     student_analysis_ready: (v, f) => ({ title: "Student analysis is ready 🎓", body: `A new speaking analysis for ${v.studentName || f.student} is ready — review it in your panel.` }),
     ai_report_ready: () => ({ title: "Your report is ready", body: "See how your session with AInur went." }),
     admin_new_applicant: (v, f) => ({ title: "🆕 New learner profile", body: `${v.name || f.someone}${v.country ? ` (${v.country})` : ""} finished onboarding — ${v.target || "?"} practices a week. See Applicants.` }),
@@ -318,7 +339,14 @@ const STRINGS = {
     slot_missed: (v) => ({ title: "Практика не состоялась", body: `К звонку ${v.time} никто не подключился. Новое время можно выбрать на вкладке Plan.` }),
     search_ping: (v, f) => ({ title: "Кто-то ищет практику 🎙️", body: `${v.searcherName || f.someone} ждёт партнёра — подключайтесь!` }),
     analysis_ready: () => ({ title: "Ваш анализ готов 🎓", body: "Анализ звонка готов — посмотрите результат!" }),
-    analysis_failed: (v) => ({ title: "Анализ не получился", body: v.noSpeech ? "Речь не была слышна — проверьте микрофон и попробуйте снова." : "Не удалось завершить анализ звонка. Попробуем снова в следующий раз." }),
+    analysis_failed: (v) => ({
+      title: v.noSpeech ? "Речь не была слышна" : v.tooLittleSpeech ? "Разговор был слишком коротким" : "Анализ не получился",
+      body: v.noSpeech
+        ? "В этом звонке микрофон не записал речь — проверьте доступ к микрофону и попробуйте в следующий раз."
+        : v.tooLittleSpeech
+          ? "Записалось совсем мало слов — скажите на пару фраз больше в следующий раз, чтобы получить полный разбор."
+          : "Не удалось завершить анализ звонка. Попробуем снова в следующий раз.",
+    }),
     student_analysis_ready: (v, f) => ({ title: "Анализ ученика готов 🎓", body: `Новый анализ речи ${v.studentName || f.student} готов — посмотрите в панели.` }),
     ai_report_ready: () => ({ title: "Ваш отчёт готов", body: "Посмотрите, как прошла сессия с AInur." }),
     admin_new_applicant: (v, f) => ({ title: "🆕 Новый профиль ученика", body: `${v.name || f.someone}${v.country ? ` (${v.country})` : ""} прошёл(ла) онбординг — ${v.target || "?"} практик в неделю. См. Applicants.` }),

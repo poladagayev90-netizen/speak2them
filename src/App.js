@@ -23,6 +23,8 @@ import { readCodeFromLocation, setPendingJoinCode, getPendingJoinCode, clearPend
 import { readPeerFromPath, setPendingPeer, getPendingPeer, clearPendingPeer } from './utils/invite';
 import { LANG_STORAGE_KEY, setFeedbackLanguage } from './utils/feedbackLanguage';
 import { resolveAppLanguage, deviceTimeZone } from './utils/appLanguage';
+import { getFeatureFlags } from './utils/featureFlags';
+import { recordDailyActive } from './utils/funnelEvents';
 import Logo from './components/Logo';
 import { Mic } from 'lucide-react';
 import { Analytics } from '@vercel/analytics/react';
@@ -449,6 +451,9 @@ function App() {
         // paths are mutually exclusive — the Android WebView has no Web Push,
         // so native builds must take their token from the native FCM SDK.
         stopTokenWatch = isNativePush() ? watchNativePush(uid) : watchFcmToken(uid);
+        // Wave 1 (#M1): load kill switches once per session and stamp one daily active milestone.
+        getFeatureFlags().catch(() => {});
+        recordDailyActive(uid).catch(() => {});
 
         // Streak reset removed from app-load: Chat.jsx already resets streak
         // to 1 when there is a gap (lastCallDate is older than yesterday).

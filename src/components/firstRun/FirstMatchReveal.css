@@ -31,6 +31,18 @@
   justify-items: center;
   padding: var(--s-6) var(--s-5);
 }
+.fm-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
 .fm-orbit {
   position: relative;
   width: 72px;

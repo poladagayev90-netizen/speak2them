@@ -5,13 +5,84 @@
 
 const arr = (v) => (Array.isArray(v) ? v : []);
 
+// Localized friendly copy for non-ok speech-gate statuses (no_speech / too_little_speech)
+// and technical errors so a shy A1 learner is never shown a harsh "failed" message
+// and a silent mic never renders fake scores.
+const NON_OK_COPY = {
+  az: {
+    no_speech: {
+      badge: 'Səs yoxdur',
+      title: 'Bu zəngdə danışıq qeydə alınmadı',
+      body: 'Mikrofonundan aydın nitq eşidilmədi, ona görə bu zəng üçün hesabat hazırlanmadı.',
+      tip: 'Mikrofon icazəsini və qulaqlığını yoxlayıb növbəti söhbətdə yenidən sına.',
+    },
+    too_little_speech: {
+      badge: 'Çox qısa',
+      title: 'Hesabat üçün bir az qısa oldu',
+      body: 'Bu söhbətdə çox az söz qeydə alındı, ona görə yanlış bal göstərmək istəmədik.',
+      tip: 'Növbəti dəfə bir neçə cümlə daha əlavə et — tam analizin dərhal hazır olacaq.',
+    },
+  },
+  tr: {
+    no_speech: {
+      badge: 'Ses yok',
+      title: 'Bu görüşmede konuşma kaydedilmedi',
+      body: 'Mikrofonundan net bir ses alınmadı, bu yüzden bu görüşme için rapor hazırlanmadı.',
+      tip: 'Mikrofon iznini ve kulaklığını kontrol edip bir sonraki görüşmede tekrar dene.',
+    },
+    too_little_speech: {
+      badge: 'Çok kısa',
+      title: 'Rapor için biraz kısa sürdü',
+      body: 'Bu görüşmede çok az kelime kaydedildi; yanıltıcı puan vermemek için rapor oluşturmadık.',
+      tip: 'Bir dahaki sefere birkaç cümle daha ekle — tam analizin hemen hazır olur.',
+    },
+  },
+  ru: {
+    no_speech: {
+      badge: 'Нет речи',
+      title: 'В этом звонке речь не записалась',
+      body: 'Микрофон не уловил чёткую английскую речь, поэтому отчёт по этому звонку не сформирован.',
+      tip: 'Проверь доступ к микрофону или гарнитуру и попробуй в следующем звонке.',
+    },
+    too_little_speech: {
+      badge: 'Слишком коротко',
+      title: 'Для отчёта оказалось мало слов',
+      body: 'Записалось всего несколько слов — мы не стали выставлять неточную оценку.',
+      tip: 'В следующий раз скажи на пару предложений больше, и полный разбор будет готов.',
+    },
+  },
+  en: {
+    no_speech: {
+      badge: 'No speech',
+      title: 'No speech was captured in this call',
+      body: 'Your microphone did not pick up clear speech, so no report was generated for this call.',
+      tip: 'Check your microphone permission or headset and try again on your next call.',
+    },
+    too_little_speech: {
+      badge: 'Too short',
+      title: 'A little too short for a full report',
+      body: 'Only a few words were captured, so we skipped scoring instead of guessing.',
+      tip: 'Speak a couple more sentences next time and your full analysis will be ready.',
+    },
+  },
+};
+
+export function speechGateCopy(status, lang = 'en') {
+  if (status !== 'no_speech' && status !== 'too_little_speech') return null;
+  const set = NON_OK_COPY[lang] || NON_OK_COPY.en;
+  return set[status] || NON_OK_COPY.en[status];
+}
+
 // Worker errors are internal strings ("recording-missing: callRecordings/<uid>/…",
 // "Groq LLM error 500: …"). Never show them raw: they are noise at best and leak
 // storage paths at worst.
-export function analysisErrorMessage(error) {
+export function analysisErrorMessage(error, lang = 'en') {
   const text = String(error || '');
   if (text.startsWith('no-speech')) {
-    return 'No speech was picked up — the call may have been very short, or the microphone was off.';
+    return (NON_OK_COPY[lang] || NON_OK_COPY.en).no_speech.body;
+  }
+  if (text.startsWith('too-little-speech')) {
+    return (NON_OK_COPY[lang] || NON_OK_COPY.en).too_little_speech.body;
   }
   if (text.startsWith('recording-missing')) {
     return 'The recording was not found — the upload may not have finished.';

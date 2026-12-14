@@ -1,4 +1,4 @@
-import { toAnalysisView } from './analysisView';
+import { toAnalysisView, speechGateCopy, analysisErrorMessage } from './analysisView';
 
 const neutral = { original: 'He not finish the book.', corrected: 'He did not finish the book.' };
 
@@ -23,4 +23,19 @@ test('the teacher view of an old report keeps the mistake type with no example',
 test("a learner's report still drops a theme with nothing to show", () => {
   const v = toAnalysisView({ errorThemes: [{ title: 'Articles', rule: '', items: [] }] });
   expect(v.errorThemes).toEqual([]);
+});
+
+test('speechGateCopy returns localized non-empty card copy for no_speech and too_little_speech in 4 languages', () => {
+  for (const lang of ['az', 'tr', 'ru', 'en']) {
+    for (const status of ['no_speech', 'too_little_speech']) {
+      const card = speechGateCopy(status, lang);
+      expect(card).toBeTruthy();
+      expect(card.badge.length).toBeGreaterThan(2);
+      expect(card.title.length).toBeGreaterThan(4);
+      expect(card.body.length).toBeGreaterThan(10);
+      expect(card.tip.length).toBeGreaterThan(10);
+    }
+    expect(speechGateCopy('done', lang)).toBeNull();
+    expect(analysisErrorMessage('no-speech: silent', lang).length).toBeGreaterThan(10);
+  }
 });

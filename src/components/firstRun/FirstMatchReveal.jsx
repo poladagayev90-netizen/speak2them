@@ -11,6 +11,7 @@ import AddToCalendar from '../plan/AddToCalendar';
 import Logo from '../Logo';
 import useFirstRunCopy from '../../hooks/useFirstRunCopy';
 import { requestInstantMatch } from '../../utils/instantMatch';
+import { recordFunnelMilestone } from '../../utils/funnelEvents';
 import { leavePracticeSlot } from '../../utils/practiceSlots';
 import { formatSlotLocal } from '../../utils/adminMessages';
 import { deviceTimeZone } from '../../utils/appLanguage';
@@ -21,6 +22,12 @@ const SCAN_STEPS = [
   { key: 'fm.step2', Icon: Sparkles },
   { key: 'fm.step3', Icon: UserCheck },
 ];
+
+const FIND_TIMEOUT_SEC = 15;
+
+function makeRequestId() {
+  return `fm_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+}
 
 // Full-screen first-match reveal right after onboarding (replaces the forced
 // /intro WhatsApp wall). Runs a crisp 3-beat Plum analysis sequence while
@@ -38,7 +45,9 @@ export default function FirstMatchReveal({ user }) {
   const [showOther, setShowOther] = useState(false);
   const [pickingSlot, setPickingSlot] = useState('');
   const [pickError, setPickError] = useState('');
+  const [elapsedSec, setElapsedSec] = useState(0);
   const runIdRef = useRef(0);
+  const requestIdRef = useRef('');
 
   // Load saved timezone from onboarding if the learner landed here directly (reload).
   useEffect(() => {
@@ -50,12 +59,20 @@ export default function FirstMatchReveal({ user }) {
     return () => { alive = false; };
   }, [location.state?.timeZone, user?.uid]);
 
-  const runAutoMatch = () => {
+  const runAutoMatch = ({ freshRequest = false } = {}) => {
     const id = ++runIdRef.current;
+    if (freshRequest || !requestIdRef.current) {
+      requestIdRef.current = makeRequestId();
+    }
+    const clientRequestId = requestIdRef.current;
     setPhase('scanning');
     setScanStep(0);
+    setElapsedSec(0);
     setPickError('');
     setShowOther(false);
+    if (user?.uid) {
+      recordFunnelMilestone(user.uid, 'first_call_requested').catch(() => {});
+    }
 
     const reduced = typeof window !== 'undefined'
       && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -64,12 +81,19 @@ export default function FirstMatchReveal({ user }) {
 
     const t1 = setTimeout(() => { if (runIdRef.current === id) setScanStep(1); }, stepMs);
     const t2 = setTimeout(() => { if (runIdRef.current === id) setScanStep(2); }, stepMs * 2);
+    const tick = setInterval(() => {
+      if (runIdRef.current === id) setElapsedSec((s) => Math.min(FIND_TIMEOUT_SEC, s + 1));
+    }, 1000);
 
     const waitMin = new Promise((resolve) => setTimeout(resolve, minWait));
-    Promise.all([requestInstantMatch({ action: 'auto' }), waitMin]).then(([res]) => {
+    Promise.all([
+      requestInstantMatch({ action: 'auto', clientRequestId, timeoutMs: FIND_TIMEOUT_SEC * 1000 }),
+      waitMin,
+    ]).then(([res]) => {
       if (runIdRef.current !== id) return;
       clearTimeout(t1);
       clearTimeout(t2);
+      clearInterval(tick);
       // A SpeakLab team member is not a newcomer: nothing is booked for them.
       if (res.ok && res.status === 'team') { navigate('/', { replace: true }); return; }
       if (res.ok && res.status === 'booked' && res.booking) {
@@ -87,7 +111,7 @@ export default function FirstMatchReveal({ user }) {
       }
     });
 
-    return () => { clearTimeout(t1); clearTimeout(t2); };
+    return () => { clearTimeout(t1); clearTimeout(t2); clearInterval(tick); };
   };
 
   useEffect(() => {
@@ -127,8 +151,8 @@ export default function FirstMatchReveal({ user }) {
     else setPickError(res.errorText || t('ob.errSave'));
   };
 
-  // Every host is SpeakLab team now (2026-12-01): Polad and the team members.
-  const badgeLabel = () => t('fm.badgeTeam');
+  // Wave 1 (#4): distinguish P1 present-now real partner from P2 Polad team host.
+  const badgeLabel = (item) => (item?.matchSource === 'p1_peer' ? t('fm.badgePeer') : t('fm.badgeTeam'));
 
   return (
     <div className="fm-page">
@@ -142,6 +166,11 @@ export default function FirstMatchReveal({ user }) {
               <span className="fm-orbit-core"><Sparkles size={26} strokeWidth={2} /></span>
             </div>
             <h1 className="fm-title">{t('fm.scanTitle')}</h1>
+            <p className="fm-sub">{t('fm.findingSub')}</p>
+            <div className="fm-timer" aria-label={`${elapsedSec}s / ${FIND_TIMEOUT_SEC}s`}>
+              <Clock size={14} strokeWidth={2} aria-hidden="true" />
+              <span>0:{String(elapsedSec).padStart(2, '0')} / 0:{String(FIND_TIMEOUT_SEC).padStart(2, '0')}</span>
+            </div>
             <ol className="fm-steps">
               {SCAN_STEPS.map(({ key, Icon }, idx) => {
                 const done = idx < scanStep;
@@ -276,7 +305,7 @@ export default function FirstMatchReveal({ user }) {
               <Button full variant="primary" onClick={() => navigate('/plan', { replace: true })}>
                 {t('fm.openPlan')}
               </Button>
-              <Button full variant="secondary" icon={<RefreshCw size={16} aria-hidden="true" />} onClick={runAutoMatch}>
+              <Button full variant="secondary" icon={<RefreshCw size={16} aria-hidden="true" />} onClick={() => runAutoMatch({ freshRequest: true })}>
                 {t('fm.retry')}
               </Button>
             </div>

@@ -36,6 +36,8 @@ const agentGemini = require("./agent/gemini");
 const agentPrompt = require("./agent/prompt");
 const analysisShadow = require("./analysisShadow");
 const geminiAnalysis = require("./geminiAnalysis");
+const speechGate = require("./speechGate");
+const featureFlagsLib = require("./featureFlags");
 const warmupCall = require("./warmupCall");
 const { toBakuIntervals: availToBaku, covers: availCovers } = require("./availability");
 const { syncAiPractice, recordCallPractice, trustedCallSeconds, callStartMs, attendanceDoc, ATTENDED_MIN_SECONDS } = require("./practiceStats");
@@ -1673,6 +1675,13 @@ exports.reconcileCallStats = onDocumentWritten({ document: "calls/{callId}", reg
     try {
       const outcome = await creditCallStats(db, after.ref, uid, { expectedStart: callStartMs(call) });
       if (outcome === "no-join") console.warn("[reconcileCallStats] not credited, no voice join:", after.id, uid);
+      if (outcome === "credited") {
+        await featureFlagsLib.recordFunnelMilestone(
+          db, uid, "first_call_completed",
+          { callId: after.id, seconds: trustedCallSeconds(call) },
+          () => admin.firestore.FieldValue.serverTimestamp(),
+        );
+      }
     } catch (e) {
       console.error("[reconcileCallStats] failed for", uid, e.message);
       failures.push(e);
@@ -5701,9 +5710,9 @@ async function loadPlannerInputs(db, monday, { nowMs = Date.now(), cfg = PLAN_CO
     }));
   }
   // Hosts for newcomers no partner fits (appConfig/planner.newcomerHosts):
-  // their times from the config (Baku hours) or their own onboarding grid,
-  // the days they already practise this week taken out.
-  const hostCfg = newcomersLib.parseHosts(cfg.newcomerHosts);
+  // Wave 1 (#4): pause external team hosts (Aytac); route sole P2 host to Polad.
+  const hostCfg = newcomersLib.parseHosts(cfg.newcomerHosts)
+    .filter((h) => ADMIN_UIDS.includes(h.uid));
   const hosts = [];
   if (hostCfg.length) {
     const [hu, ho] = await Promise.all([
@@ -5841,7 +5850,12 @@ async function afterDirectBook(db, pair, r) {
 // HTTP response so the client never waits for syncUpcomingCall.
 async function loadInstantHosts(db, nowMs) {
   const cfg = await plannerConfig(db);
-  const parsed = instantMatchLib.parseHostConfigs(cfg.newcomerHosts, ADMIN_UID, ADMIN_UIDS);
+  // Wave 1 (#4): pause team hosts (Aytac); Polad is the sole P2 fallback host.
+  const parsed = instantMatchLib.founderOnlyHosts(
+    instantMatchLib.parseHostConfigs(cfg.newcomerHosts, ADMIN_UID, ADMIN_UIDS),
+    ADMIN_UID,
+    ADMIN_UIDS,
+  );
   if (!parsed.length) return { hosts: [], hostBookings: new Map() };
   const [uSnaps, oSnaps] = await Promise.all([
     db.getAll(...parsed.map((h) => db.collection("users").doc(h.uid))),
@@ -5878,6 +5892,24 @@ async function loadInstantHosts(db, nowMs) {
 
 function serializeInstantBooking(b, learnerUid, hostInfo) {
   const peerUid = (b.participants || []).find((p) => p !== learnerUid) || hostInfo?.uid || null;
+  const isP1Peer = b.source === "first_match_p1" || b.marker?.p1Peer === true;
+  if (isP1Peer) {
+    const rawName = (b.names || {})[peerUid] || hostInfo?.name || "";
+    const first = String(rawName).trim().split(/\s+/)[0] || "Partner";
+    return {
+      bookingId: b.id || b.bookingId || null,
+      slotId: b.slotId,
+      startMs: Number(b.startMs) || 0,
+      endMs: Number(b.endMs) || 0,
+      callId: b.callId || (peerUid ? bookingsLib.callIdForPair(learnerUid, peerUid) : null),
+      hostUid: peerUid,
+      hostName: first,
+      hostBadge: "Real partner",
+      hostLabel: first,
+      isFounder: false,
+      matchSource: "p1_peer",
+    };
+  }
   const pres = instantMatchLib.hostPresentation({
     uid: peerUid,
     name: (b.names || {})[peerUid] || hostInfo?.name || "",
@@ -5894,7 +5926,69 @@ function serializeInstantBooking(b, learnerUid, hostInfo) {
     callId: b.callId || (peerUid ? bookingsLib.callIdForPair(learnerUid, peerUid) : null),
     hostUid: peerUid,
     ...pres,
+    matchSource: "p2_polad",
   };
+}
+
+// Wave 1 (#4): P1 present-now real partner pool.
+// Uses a strictly indexed query (`online == true`, `lastSeen >= now - 2m`,
+// `limit(10)`) — zero full-collection scans. Reads onboarding + reliability
+// only for those <=10 docs, then filters with CEFR +-1, minor isolation,
+// reliability (existing reliability/{uid}), and active matchLock checks.
+async function loadPresentCandidates(db, { learner, excludeUids, nowMs }) {
+  const cutoff = admin.firestore.Timestamp.fromMillis(nowMs - instantMatchLib.PRESENT_WINDOW_MS);
+  let snap;
+  try {
+    snap = await db.collection("users")
+      .where("online", "==", true)
+      .where("lastSeen", ">=", cutoff)
+      .orderBy("lastSeen", "desc")
+      .limit(instantMatchLib.P1_QUERY_LIMIT)
+      .get();
+  } catch (e) {
+    console.warn("[matchNewcomerNow] P1 present query failed (check composite index):", e.message);
+    return [];
+  }
+  const docs = snap.docs.filter((d) => d.id !== learner.uid && !excludeUids.has(d.id));
+  if (!docs.length) return [];
+
+  const [obSnaps, relSnaps] = await Promise.all([
+    db.getAll(...docs.map((d) => db.collection("onboarding").doc(d.id))),
+    db.getAll(...docs.map((d) => db.collection("reliability").doc(d.id))),
+  ]);
+
+  const raw = docs.map((d, i) => {
+    const u = d.data() || {};
+    const ob = obSnaps[i]?.exists ? (obSnaps[i].data() || {}) : {};
+    const rel = relSnaps[i]?.exists ? (relSnaps[i].data() || {}) : {};
+    const lastSeenMs = u.lastSeen && typeof u.lastSeen.toMillis === "function"
+      ? u.lastSeen.toMillis()
+      : (Number(u.lastSeen) || 0);
+    return {
+      uid: d.id,
+      name: u.name || "",
+      level: u.level || ob.level || null,
+      minor: ob.ageBand === "under18",
+      online: u.online === true,
+      lastSeenMs,
+      status: u.status || "online",
+      role: u.role || "student",
+      suspended: u.suspended === true,
+      testAccount: u.testAccount === true,
+      onboardingVersion: Number(u.onboardingVersion) || 0,
+      callCount: Number(u.callCount) || 0,
+      matchLock: u.matchLock || null,
+      reliabilityLevel: rel.level || "ok",
+    };
+  });
+
+  return instantMatchLib.filterPresentCandidates({
+    learner,
+    candidates: raw,
+    excludeUids,
+    nowMs,
+    max: instantMatchLib.MAX_P1_CANDIDATES,
+  });
 }
 
 exports.matchNewcomerNow = onRequest({ secrets: [], invoker: "public" }, async (req, res) => {
@@ -5913,13 +6007,41 @@ exports.matchNewcomerNow = onRequest({ secrets: [], invoker: "public" }, async (
   const db = admin.firestore();
   const body = req.body || {};
   const action = body.action === "pick" ? "pick" : "auto";
+  const clientRequestId = instantMatchLib.sanitizeClientRequestId(body.clientRequestId);
   const nowMs = Date.now();
+
+  const reqDocRef = clientRequestId
+    ? db.collection("matchRequests").doc(`${uid}_${clientRequestId}`)
+    : null;
+  const finish = async (payload) => {
+    if (reqDocRef) {
+      await reqDocRef.set({
+        uid,
+        clientRequestId,
+        action,
+        response: payload,
+        createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      }, { merge: true }).catch(() => null);
+    }
+    return res.status(200).json(payload);
+  };
 
   try {
     await enforceRateLimit(uid, "matchNewcomerNow", 20, 60 * 60 * 1000);
-    const [uSnap, obSnap] = await Promise.all([
+
+    // Idempotent clientRequestId check: a retry returns the exact same result.
+    if (reqDocRef) {
+      const prevReq = await reqDocRef.get().catch(() => null);
+      if (prevReq && prevReq.exists && prevReq.get("response")) {
+        return res.status(200).json(prevReq.get("response"));
+      }
+    }
+
+    const [uSnap, obSnap, flags, teamHostUids] = await Promise.all([
       db.collection("users").doc(uid).get(),
       db.collection("onboarding").doc(uid).get(),
+      featureFlagsLib.getFeatureFlags(db, nowMs),
+      newcomerHostUids(db),
     ]);
     if (!uSnap.exists) return res.status(404).json({ error: "no-user" });
     const u = uSnap.data() || {};
@@ -5928,8 +6050,8 @@ exports.matchNewcomerNow = onRequest({ secrets: [], invoker: "public" }, async (
     const hostByUid = new Map(hosts.map((h) => [h.uid, h]));
     // A team member finishing the wizard is not a newcomer: their own hours
     // are the newcomers' (Polad 2026-12-01). Nothing is booked for them.
-    if ((await newcomerHostUids(db)).includes(uid)) {
-      return res.status(200).json({ status: "team" });
+    if (teamHostUids.includes(uid)) {
+      return finish({ status: "team" });
     }
 
     const plan = instantMatchLib.planInstantMatch({
@@ -5949,6 +6071,155 @@ exports.matchNewcomerNow = onRequest({ secrets: [], invoker: "public" }, async (
       adminUid: ADMIN_UID,
       adminUids: ADMIN_UIDS,
     });
+
+    // ── P1: Present-now real partner pool (Wave 1 #4) ──────────────
+    // Behind config/flags.autoMatchP1Enabled kill switch. Tries up to 2
+    // eligible in-app partners with an atomic 45s matchLock before falling back
+    // to P2 (Polad).
+    if (action === "auto" && flags.autoMatchP1Enabled !== false) {
+      const immSlotId = instantMatchLib.immediateBakuSlotId(nowMs);
+      const immSlot = immSlotId ? parseSlotId(immSlotId) : null;
+      let p1Outcome = null;
+      let candidatesTried = 0;
+
+      if (immSlot) {
+        const excludeUids = new Set([...ADMIN_UIDS, ...teamHostUids]);
+        const p1Candidates = await loadPresentCandidates(db, {
+          learner: {
+            uid,
+            level: u.level || ob.level || null,
+            minor: ob.ageBand === "under18",
+            teacherId: u.teacherId || null,
+            testAccount: u.testAccount === true,
+          },
+          excludeUids,
+          nowMs,
+        });
+
+        for (const cand of p1Candidates) {
+          candidatesTried += 1;
+          const offerId = `p1_${uid}_${cand.uid}_${nowMs}`;
+          try {
+            const r = await db.runTransaction(async (tx) => {
+              const myConfirmed = await tx.get(
+                db.collection("bookings")
+                  .where("participants", "array-contains", uid)
+                  .where("status", "==", "confirmed"),
+              );
+              const upcoming = myConfirmed.docs
+                .map((d) => ({ id: d.id, ...(d.data() || {}) }))
+                .filter((b) => Number(b.endMs) > nowMs)
+                .sort((a, b) => (Number(a.startMs) || 0) - (Number(b.startMs) || 0));
+              if (upcoming.length) {
+                const ex = upcoming[0];
+                const exPeer = (ex.participants || []).find((p) => p !== uid);
+                return {
+                  status: "booked",
+                  alreadyBooked: true,
+                  booking: serializeInstantBooking(ex, uid, hostByUid.get(exPeer)),
+                };
+              }
+
+              const learnerRef = db.collection("users").doc(uid);
+              const candRef = db.collection("users").doc(cand.uid);
+              const [aSnap, bSnap] = await Promise.all([tx.get(learnerRef), tx.get(candRef)]);
+              if (!aSnap.exists || !bSnap.exists) return { retry: "user-gone" };
+              const a = aSnap.data() || {};
+              const b = bSnap.data() || {};
+              if (b.suspended || b.online !== true || b.status === "busy" || b.status === "offline") {
+                return { retry: "candidate-unavailable" };
+              }
+              const claim = instantMatchLib.evaluateLockClaim({
+                currentLock: b.matchLock,
+                learnerUid: uid,
+                offerId,
+                nowMs,
+              });
+              if (!claim.ok) return { retry: "locked" };
+
+              const planWeek = bakuWeekKey(immSlot.startMs);
+              const booked = await bookPairTx(db, tx, {
+                uidA: uid,
+                uidB: cand.uid,
+                a,
+                b,
+                slot: immSlot,
+                now: nowMs,
+                marker: { planWeek, planned: true, instant: true, p1Peer: true },
+                source: "first_match_p1",
+                oneADay: false,
+                replaceInBlock: false,
+              });
+              tx.set(candRef, { matchLock: claim.lock }, { merge: true });
+
+              const bookingId = bookingsLib.bookingIdFor(immSlot.slotId, uid, cand.uid);
+              return {
+                status: "booked",
+                p1Hit: true,
+                alreadyBooked: booked.alreadyPaired === true,
+                slot: immSlot,
+                released: booked.released || [],
+                nameA: a.name || "",
+                nameB: b.name || "",
+                hostUid: cand.uid,
+                booking: serializeInstantBooking({
+                  id: bookingId,
+                  slotId: immSlot.slotId,
+                  startMs: immSlot.startMs,
+                  endMs: immSlot.endMs,
+                  participants: [uid, cand.uid],
+                  names: { [uid]: a.name || "", [cand.uid]: b.name || "" },
+                  callId: booked.callId,
+                  source: "first_match_p1",
+                  marker: { p1Peer: true },
+                }, uid, { uid: cand.uid, name: b.name || "" }),
+              };
+            });
+            if (r && r.status === "booked") { p1Outcome = r; break; }
+          } catch (e) {
+            if (e.httpStatus === 409) continue; // candidate busy or pairVerdict refused — try next
+            throw e;
+          }
+        }
+      }
+
+      if (p1Outcome && p1Outcome.status === "booked") {
+        if (!p1Outcome.alreadyBooked && p1Outcome.slot) {
+          await afterDirectBook(db, { a: uid, b: p1Outcome.hostUid }, {
+            slot: p1Outcome.slot,
+            released: p1Outcome.released,
+            nameA: p1Outcome.nameA,
+            nameB: p1Outcome.nameB,
+          }).catch((e) => console.warn("[matchNewcomerNow] P1 push failed:", e.message));
+          if (p1Outcome.p1Hit) {
+            await featureFlagsLib.recordFunnelMilestone(
+              db, uid, "match_p1_hit",
+              { candidateUid: p1Outcome.hostUid, slotId: p1Outcome.booking.slotId },
+              () => admin.firestore.FieldValue.serverTimestamp(),
+            );
+          }
+        }
+        const alternatives = plan.alternatives
+          .filter((x) => x.slotId !== p1Outcome.booking.slotId
+            && Math.abs(x.startMs - p1Outcome.booking.startMs) >= 2 * 60 * 60 * 1000)
+          .slice(0, 3);
+        return finish({
+          ok: true,
+          status: "booked",
+          tier: 0,
+          matchSource: p1Outcome.booking.matchSource || "p1_peer",
+          alreadyBooked: !!p1Outcome.alreadyBooked,
+          booking: p1Outcome.booking,
+          alternatives,
+        });
+      }
+
+      await featureFlagsLib.recordFunnelMilestone(
+        db, uid, "match_p1_miss",
+        { candidatesTried },
+        () => admin.firestore.FieldValue.serverTimestamp(),
+      );
+    }
 
     // Determine ordered candidates to try inside ONE transaction.
     let candidates = [];
@@ -6111,22 +6382,28 @@ exports.matchNewcomerNow = onRequest({ secrets: [], invoker: "public" }, async (
           nameA: outcome.nameA,
           nameB: outcome.nameB,
         }).catch((e) => console.warn("[matchNewcomerNow] push failed:", e.message));
+        await featureFlagsLib.recordFunnelMilestone(
+          db, uid, "match_polad_fallback",
+          { hostUid: outcome.hostUid, slotId: outcome.booking.slotId },
+          () => admin.firestore.FieldValue.serverTimestamp(),
+        );
       }
       const alternatives = plan.alternatives
         .filter((x) => x.slotId !== outcome.booking.slotId
           && Math.abs(x.startMs - outcome.booking.startMs) >= 2 * 60 * 60 * 1000)
         .slice(0, 3);
-      return res.status(200).json({
+      return finish({
         ok: true,
         status: "booked",
         tier: plan.tier,
+        matchSource: outcome.booking.matchSource || "p2_polad",
         alreadyBooked: !!outcome.alreadyBooked,
         booking: outcome.booking,
         alternatives,
       });
     }
 
-    return res.status(200).json({
+    return finish({
       ok: true,
       status: "pick",
       tier: plan.tier,
@@ -9512,13 +9789,13 @@ async function transcribeWithDeepgram(audioBuffer, ext) {
   return json?.results?.channels?.[0]?.alternatives?.[0]?.transcript || "";
 }
 
-async function transcribeWithGroqWhisper(audioBuffer, ext) {
+async function transcribeWithGroqWhisper(audioBuffer, ext, { speechGateEnabled = true } = {}) {
   const mime = ext === "mp4" ? "audio/mp4" : "audio/webm";
   const blob = new Blob([audioBuffer], { type: mime });
   const groqForm = new FormData();
   groqForm.append("file", blob, `audio.${ext}`);
   groqForm.append("model", "whisper-large-v3-turbo");
-  groqForm.append("response_format", "json");
+  groqForm.append("response_format", "verbose_json");
 
   const whisperRes = await fetchWithTimeout("https://api.groq.com/openai/v1/audio/transcriptions", {
     method: "POST",
@@ -9530,7 +9807,11 @@ async function transcribeWithGroqWhisper(audioBuffer, ext) {
     err.retryable = isRetryableStatus(whisperRes.status);
     throw err;
   }
-  return (await whisperRes.json()).text || "";
+  const verboseJson = await whisperRes.json();
+  const text = speechGateEnabled
+    ? speechGate.filterWhisperSegments(verboseJson)
+    : (verboseJson.text || "");
+  return { text, verboseJson };
 }
 
 // Hesabatın dili. `preferredLanguage` YALNIZ Profil → Dil seçicisindən yazılır,
@@ -9547,28 +9828,46 @@ const { reportLanguageFor } = reportLanguage;
 
 // `lang` = istifadəçinin ana dili ('az' | 'tr') — hesabat həmin dildə yazılır.
 async function runGroqAnalysis(audioBuffer, analyzeSeconds, ext = "webm", lang = "az", db = null, timeLeftMs = 0) {
+  const flags = db ? await featureFlagsLib.getFeatureFlags(db) : featureFlagsLib.DEFAULT_FLAGS;
+  const speechGateEnabled = flags.speechGateEnabled !== false;
+
   // 1. MAIN: Gemini hears the recording itself and transcribes it (geminiAnalysis.js).
   // null = any reason to fall back; the text path below then runs as before.
   if (db) {
     const g = await runGeminiAnalysis(db, {
       audioParts: [{ mimeType: ext === "mp4" ? "audio/mp4" : "audio/webm", data: audioBuffer }],
-      lang, analyzeSeconds, source: "call", timeLeftMs,
+      lang, analyzeSeconds, source: "call", timeLeftMs, flags,
     });
     if (g) return g;
   }
 
   // 2. FALLBACK: Deepgram (Whisper fallback) → DeepSeek (Groq fallback) on the text.
   let transcript = "";
+  let verboseJson = null;
   try {
     transcript = await transcribeWithDeepgram(audioBuffer, ext);
   } catch (e) {
     // Deepgram açarı/limiti/timeout — analiz tamamilə itməsin deyə Whisper-ə keç.
     console.warn("[Analysis] Deepgram failed, falling back to Whisper:", e.message);
     if (db) await alertProviderIssue(db, "deepgram-down", e.message);
-    transcript = await transcribeWithGroqWhisper(audioBuffer, ext);
+    const w = await transcribeWithGroqWhisper(audioBuffer, ext, { speechGateEnabled });
+    transcript = w.text;
+    verboseJson = w.verboseJson;
   }
 
-  if (!transcript || !transcript.trim()) {
+  if (speechGateEnabled) {
+    const gate = speechGate.assessSpeech({ transcript, verboseJson, source: "call" });
+    if (gate.status !== "ok") {
+      return {
+        gated: true,
+        gateStatus: gate.status,
+        gateReason: gate.reason,
+        realWords: gate.realWords,
+        transcript: "",
+        engine: verboseJson ? "whisper" : "deepgram",
+      };
+    }
+  } else if (!transcript || !transcript.trim()) {
     const err = new Error("no-speech: could not hear any speech in the audio");
     err.retryable = false;
     throw err;
@@ -9588,8 +9887,10 @@ async function runGroqAnalysis(audioBuffer, analyzeSeconds, ext = "webm", lang =
 // (never throws) whenever the text path should run instead — switched off, over
 // the monthly cap, recording too big, too little time left, no English heard,
 // a foreign script, or any Gemini failure. `audioParts` = [{ mimeType, data: Buffer }].
-async function runGeminiAnalysis(db, { audioParts, lang, analyzeSeconds, source, timeLeftMs }) {
+async function runGeminiAnalysis(db, { audioParts, lang, analyzeSeconds, source, timeLeftMs, flags = null }) {
   try {
+    const effFlags = flags || await featureFlagsLib.getFeatureFlags(db);
+    const speechGateEnabled = effFlags.speechGateEnabled !== false;
     const cfgSnap = await db.collection("appConfig").doc("analysis").get().catch(() => null);
     const cfg = cfgSnap && cfgSnap.exists ? cfgSnap.data() : {};
     const nowMs = Date.now();
@@ -9628,9 +9929,24 @@ async function runGeminiAnalysis(db, { audioParts, lang, analyzeSeconds, source,
     }, { merge: true }).catch(() => null);
 
     const heard = typeof json?.transcript === "string" ? json.transcript.trim().slice(0, MAX_TRANSCRIPT_CHARS) : "";
+    const modelNoSpeech = json?.noSpeech === true;
+    if (speechGateEnabled && modelNoSpeech) {
+      console.log("[GeminiAnalysis] gated no_speech (model flag):", source, `$${cost.usd.toFixed(4)}`);
+      return { gated: true, gateStatus: "no_speech", gateReason: "model-no-speech", realWords: 0, transcript: "", engine: "gemini" };
+    }
     if (!heard) {
       console.warn("[GeminiAnalysis] empty transcript — text path", `$${cost.usd.toFixed(4)}`);
       return null;
+    }
+    if (speechGateEnabled) {
+      const gate = speechGate.assessSpeech({
+        transcript: heard,
+        source: source === "ainur" ? "describe" : "call",
+      });
+      if (gate.status !== "ok") {
+        console.log("[GeminiAnalysis] gated:", gate.status, "words:", gate.realWords, source);
+        return { gated: true, gateStatus: gate.status, gateReason: gate.reason, realWords: gate.realWords, transcript: "", engine: "gemini" };
+      }
     }
     // A report in the wrong script goes to the text path, which has its own repair.
     if (reportLanguage.hasForeignScript(JSON.stringify(json), lang)) {
@@ -9842,9 +10158,45 @@ exports.processAnalysisQueue = onSchedule({
         console.warn("[AnalysisQueue] lang lookup failed, defaulting to az:", e.message);
       }
 
-      const { transcript, analysis, engine } = await runGroqAnalysis(
+      const analysisRes = await runGroqAnalysis(
         analysisBuffer, analyzeSeconds, ext, lang, db,
         ANALYSIS_INVOCATION_BUDGET_MS + 300 * 1000 - (Date.now() - invocationStart));
+
+      if (analysisRes.gated) {
+        const gateStatus = analysisRes.gateStatus === "too_little_speech" ? "too_little_speech" : "no_speech";
+        const realWords = Number(analysisRes.realWords) || 0;
+        await analysisRef.set({
+          status: gateStatus,
+          realWords,
+          transcript: "",
+          timestamp: admin.firestore.FieldValue.serverTimestamp(),
+          userId: ticket.uid,
+          peerName: ticket.peerName || null,
+          durationSeconds: ticket.callSeconds || ticket.audioSeconds || 0,
+          analyzedSeconds: analyzeSeconds,
+        }, { merge: true });
+        await ticket.ref.update({
+          status: "done",
+          gateStatus,
+          realWords,
+          finishedAt: admin.firestore.FieldValue.serverTimestamp(),
+        });
+        await admin.storage().bucket().file(ticket.storagePath).delete().catch(() => null);
+        console.log("[AnalysisQueue] Gated (no report):", ticket.id, gateStatus, "words:", realWords);
+        // Never send analysis_ready or student_analysis_ready for non-ok sessions.
+        await sendPushToUser(db, ticket.uid, {
+          key: "analysis_failed",
+          vars: {
+            noSpeech: gateStatus === "no_speech",
+            tooLittleSpeech: gateStatus === "too_little_speech",
+          },
+          type: "analysis_failed",
+          url: "/history",
+        });
+        continue;
+      }
+
+      const { transcript, analysis, engine } = analysisRes;
 
       await analysisRef.set({
         ...analysis,
