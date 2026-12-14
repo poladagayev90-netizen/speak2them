@@ -78,6 +78,9 @@ export default function BottomNav({ user }) {
     || path === '/intro'
     || path === '/gateway'
     || path === '/first-match'
+    || path === '/say-it-better'
+    || path === '/echo-sprint'
+    || path === '/voice-board'
     || path === '/warmup'
     || path.startsWith('/chat/')
     || /^\/academy\/[^/]+\/[^/]+/.test(path)

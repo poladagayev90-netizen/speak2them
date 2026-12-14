@@ -1,0 +1,374 @@
+/* Wave 5 (#9b): Practice Gamification, Say It Better, Echo Sprint & Async Voice Board.
+   Plum Design System strictly: single purple family, --glass-lift shadow only, zero glow. */
+
+.g5-page {
+  min-height: 100dvh;
+  background: var(--bg-primary);
+  display: flex;
+  flex-direction: column;
+}
+.g5-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: calc(var(--s-3) + var(--safe-area-top, 0px)) var(--s-4) var(--s-3);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-card);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.g5-head-title {
+  margin: 0;
+  font-size: var(--fs-h2);
+  font-weight: 800;
+  color: var(--text-primary);
+  flex: 1;
+  min-width: 0;
+}
+.g5-step-pill {
+  padding: 4px 10px;
+  border-radius: var(--r-pill, 999px);
+  background: var(--ai-soft);
+  color: var(--ai);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.g5-body {
+  flex: 1;
+  width: 100%;
+  max-width: 540px;
+  margin: 0 auto;
+  padding: var(--s-4) var(--s-4) 110px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+/* Cards */
+.g5-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl, 20px);
+  padding: var(--s-4);
+  box-shadow: var(--glass-lift);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+.g5-card--ai {
+  border-color: var(--ai-ring);
+}
+.g5-card--accent {
+  background: var(--accent-soft);
+  border-color: var(--accent-ring);
+}
+.g5-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: var(--r-pill, 999px);
+  background: var(--ai-soft);
+  color: var(--ai);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+}
+.g5-kicker--peer {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* XP & 3-Min Daily Goal Card */
+.g5-xp-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+.g5-xp-left {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.g5-xp-tier {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-h2);
+  font-weight: 800;
+  color: var(--text-primary);
+}
+.g5-xp-val {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.g5-xp-sub {
+  margin: 0;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.g5-bar {
+  width: 100%;
+  height: 8px;
+  border-radius: var(--r-pill, 999px);
+  background: var(--bg-secondary);
+  overflow: hidden;
+}
+.g5-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 260ms ease;
+}
+.g5-bar--ai > span {
+  background: var(--ai-fill);
+}
+.g5-daily-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.g5-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.g5-mode-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: var(--r-pill, 999px);
+  border: 1px solid var(--border);
+  background: var(--bg-secondary);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+.g5-mode-chip.is-done {
+  background: var(--accent-soft);
+  border-color: var(--accent-ring);
+  color: var(--accent);
+}
+
+/* Say It Better & Echo Sprint Phrase Stage */
+.g5-orig {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-muted);
+  text-decoration: line-through;
+  line-height: 1.45;
+}
+.g5-target-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.4;
+  color: var(--text-primary);
+}
+.g5-word {
+  padding: 2px 6px;
+  border-radius: 8px;
+  transition: background 180ms ease, color 180ms ease, transform 180ms ease;
+}
+.g5-word.is-hit {
+  background: var(--ai-soft);
+  color: var(--ai);
+}
+.g5-why {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+.g5-play-row {
+  display: flex;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+}
+.g5-heard-box {
+  padding: var(--s-3);
+  border-radius: var(--r-md);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.g5-heard-box.is-pass {
+  background: var(--ai-soft);
+  border-color: var(--ai-ring);
+}
+.g5-heard-label {
+  margin: 0;
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  color: var(--ai);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.g5-heard-text {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.g5-combo {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--r-pill, 999px);
+  background: var(--accent);
+  color: var(--text-on-accent);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  animation: g5-pop 260ms ease;
+}
+.g5-done {
+  text-align: center;
+  align-items: center;
+  padding: var(--s-6) var(--s-4);
+}
+.g5-done-ring {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--ai-soft);
+  border: 3px solid var(--ai);
+  color: var(--ai);
+  display: grid;
+  place-items: center;
+}
+.g5-xp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: var(--r-pill, 999px);
+  background: var(--accent);
+  color: var(--text-on-accent);
+  font-size: var(--fs-sm);
+  font-weight: 800;
+}
+
+/* Async 30s Voice Board */
+.g5-prompt-text {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--text-primary);
+}
+.g5-prompt-tr {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.g5-rec-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-md);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.g5-audio {
+  width: 100%;
+  height: 38px;
+}
+.g5-post-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+.g5-post-author {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  color: var(--text-primary);
+}
+.g5-post-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--text-on-accent);
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.g5-post-meta {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.g5-post-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+.g5-replies {
+  border-left: 2px solid var(--accent-ring);
+  padding-left: var(--s-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.g5-reply-item {
+  background: var(--bg-secondary);
+  border-radius: var(--r-md);
+  padding: var(--s-2) var(--s-3);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.g5-err {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--danger);
+}
+
+@keyframes g5-pop {
+  0% { transform: scale(0.86); opacity: 0.7; }
+  60% { transform: scale(1.06); opacity: 1; }
+  100% { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .g5-bar > span,
+  .g5-word,
+  .g5-combo {
+    transition: none;
+    animation: none;
+  }
+}

@@ -1,7 +1,9 @@
 import React from 'react';
-import { Award, ArrowRight, CheckCircle2, Quote, RotateCcw, Sparkles, TrendingUp, Lock, Users } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Award, ArrowRight, CheckCircle2, Quote, RotateCcw, Sparkles, TrendingUp, Lock, Users, Mic } from 'lucide-react';
 import Button from '../ui/Button';
 import { ainurText } from '../../data/ainurCopy';
+import { gamText } from '../../data/gamificationCopy';
 import './ai.css';
 
 const RUBRIC_ITEMS = [
@@ -26,7 +28,9 @@ export default function DescribeResultView({
   onPracticeAgain,
   onBackToday,
 }) {
+  const navigate = useNavigate();
   const at = (key, vars) => ainurText(lang, key, vars);
+  const gt = (key, vars) => gamText(lang, key, vars);
   const a = analysis || {};
   const b = benchmark || a.benchmark || null;
   const rubric = a.rubric || {
@@ -165,6 +169,15 @@ export default function DescribeResultView({
               </div>
             ))}
           </div>
+          <Button
+            variant="secondary"
+            size="sm"
+            full
+            icon={<Mic size={15} aria-hidden="true" />}
+            onClick={() => navigate('/say-it-better', { state: { items: upgrades } })}
+          >
+            {gt('sib.ctaFromReport')}
+          </Button>
         </section>
       )}
 

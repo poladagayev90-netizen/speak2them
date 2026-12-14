@@ -1,14 +1,20 @@
-import React, { useContext, useMemo } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Image as ImageIcon, Video as VideoIcon, ChevronRight, Lock, Mic } from 'lucide-react';
+import {
+  Image as ImageIcon, Video as VideoIcon, ChevronRight, Lock, Mic,
+  Sparkles, Repeat, Radio,
+} from 'lucide-react';
 import { getTodayContent } from '../data/weeklyContent';
 import { plainTopic } from '../utils/topicLabel';
 import Card from '../components/ui/Card';
 import Button from '../components/ui/Button';
 import LessonHint from '../components/LessonHint';
+import XpProgressCard from '../components/gamification/XpProgressCard';
 import useWarmupOffer from '../hooks/useWarmupOffer';
 import useFirstRunCopy from '../hooks/useFirstRunCopy';
 import { ainurText } from '../data/ainurCopy';
+import { gamText } from '../data/gamificationCopy';
+import { getFeatureFlags } from '../utils/featureFlags';
 import { WARMUP_AVATAR } from '../utils/warmupCall';
 import { GuestContext, isGuestUser } from '../utils/guest';
 import '../components/ai/ai.css';
@@ -46,6 +52,33 @@ const ACTIVITIES = [
   },
 ];
 
+const WAVE5_ACTIVITIES = [
+  {
+    id: 'say-it-better',
+    icon: Sparkles,
+    titleKey: 'hub.sayBetter.title',
+    blurbKey: 'hub.sayBetter.blurb',
+    minutes: 2,
+    to: '/say-it-better',
+  },
+  {
+    id: 'echo-sprint',
+    icon: Repeat,
+    titleKey: 'hub.echo.title',
+    blurbKey: 'hub.echo.blurb',
+    minutes: 1,
+    to: '/echo-sprint',
+  },
+  {
+    id: 'voice-board',
+    icon: Radio,
+    titleKey: 'hub.voice.title',
+    blurbKey: 'hub.voice.blurb',
+    minutes: 1,
+    to: '/voice-board',
+  },
+];
+
 const SOON = [
   { id: 'debate', titleKey: 'hub.debate.title', blurbKey: 'hub.debate.blurb' },
   { id: 'roleplay', titleKey: 'hub.roleplay.title', blurbKey: 'hub.roleplay.blurb' },
@@ -62,6 +95,13 @@ export default function AinurHub({ user }) {
   const warmupOffer = useWarmupOffer(user);
   const { lang, t } = useFirstRunCopy(user?.guideLanguage);
   const at = (key, vars) => ainurText(lang, key, vars);
+  const gt = (key, vars) => gamText(lang, key, vars);
+  const [wave5On, setWave5On] = useState(true);
+  useEffect(() => {
+    let alive = true;
+    getFeatureFlags().then((f) => { if (alive) setWave5On(f.wave5GamificationEnabled !== false); });
+    return () => { alive = false; };
+  }, []);
 
   const openActivity = (to) => {
     if (isGuest) {
@@ -107,6 +147,8 @@ export default function AinurHub({ user }) {
           </div>
         </Card>
       )}
+
+      {!isGuest && wave5On && <XpProgressCard user={user} />}
 
       {warmupOffer && (
         <Card tone="ai" className="wu-card" style={{ marginBottom: 'var(--s-5)' }}>
@@ -169,6 +211,51 @@ export default function AinurHub({ user }) {
       })}
 
       <LessonHint user={user} moduleId="describe" text={at('hub.hint')} />
+
+      {wave5On && (
+        <>
+          <p className="ui-section-label" style={{ marginTop: 'var(--s-5)' }}>{gt('hub.wave5Section')}</p>
+          {WAVE5_ACTIVITIES.map((a) => {
+            const Icon = a.icon;
+            return (
+              <Card
+                key={a.id}
+                tone="ai"
+                padding="none"
+                onClick={() => openActivity(a.to)}
+                style={{ marginBottom: 'var(--s-3)', display: 'flex', alignItems: 'stretch', overflow: 'hidden' }}
+              >
+                <div style={{
+                  width: 76, flexShrink: 0, display: 'grid', placeItems: 'center',
+                  background: 'var(--accent-soft)', color: 'var(--accent)',
+                }}>
+                  <Icon size={24} strokeWidth={1.85} aria-hidden="true" />
+                </div>
+                <div style={{ flex: 1, minWidth: 0, padding: 'var(--s-3) var(--s-4)' }}>
+                  <p style={{
+                    margin: 0, fontSize: 'var(--fs-h2)', fontWeight: 700,
+                    color: 'var(--text-primary)', lineHeight: 'var(--lh-tight)',
+                  }}>
+                    {gt(a.titleKey)}
+                  </p>
+                  <p style={{
+                    margin: '4px 0 0', fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--text-secondary)',
+                    lineHeight: 'var(--lh-body)',
+                  }}>
+                    {gt(a.blurbKey)}
+                  </p>
+                  <p style={{ margin: '6px 0 0', fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--text-muted)' }}>
+                    {at('hub.minutes', { n: a.minutes })}
+                  </p>
+                </div>
+                <div style={{ display: 'grid', placeItems: 'center', paddingRight: 'var(--s-3)' }}>
+                  <ChevronRight size={20} strokeWidth={1.75} style={{ color: 'var(--text-muted)' }} />
+                </div>
+              </Card>
+            );
+          })}
+        </>
+      )}
 
       <p className="ui-section-label" style={{ marginTop: 'var(--s-6)' }}>{at('hub.soon')}</p>
       {SOON.map((a) => (

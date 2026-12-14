@@ -50,6 +50,9 @@ const Chat = React.lazy(() => import('./pages/Chat'));
 const AinurChat = React.lazy(() => import('./pages/AinurChat'));
 const AinurHub = React.lazy(importAIChat);
 const AiActivity = React.lazy(() => import('./pages/AiActivity'));
+const SayItBetter = React.lazy(() => import('./pages/SayItBetter'));
+const EchoSprint = React.lazy(() => import('./pages/EchoSprint'));
+const VoiceBoard = React.lazy(() => import('./pages/VoiceBoard'));
 const WarmupCall = React.lazy(() => import('./pages/WarmupCall'));
 const Homework = React.lazy(() => import('./pages/Homework'));
 const ClassLesson = React.lazy(() => import('./pages/ClassLesson'));
@@ -255,6 +258,9 @@ function AppShell({ user }) {
           {/* A guided AInur session. Full-screen like a call, so it sits
               outside the tab set rather than inside it. */}
           <Route path="/practice" element={authedOnly(<AiActivity user={user} />)} />
+          <Route path="/say-it-better" element={authedOnly(<SayItBetter user={user} />)} />
+          <Route path="/echo-sprint" element={authedOnly(<EchoSprint user={user} />)} />
+          <Route path="/voice-board" element={authedOnly(<VoiceBoard user={user} />)} />
           <Route path="/warmup" element={authedOnly(<WarmupCall user={user} />)} />
           <Route path="/homework/:id" element={authedOnly(<Homework user={user} />)} />
           <Route path="/class/:lessonId" element={authedOnly(<ClassLesson user={user} />)} />

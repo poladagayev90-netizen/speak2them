@@ -6,6 +6,7 @@ const DEFAULT_FLAGS = Object.freeze({
   autoMatchP1Enabled: true,
   geminiEnabled: true,
   entryGatewayEnabled: true,
+  wave5GamificationEnabled: true,
 });
 
 const FLAGS_TTL_MS = 60 * 1000;
@@ -19,6 +20,7 @@ function normalizeFlags(raw) {
     autoMatchP1Enabled: src.autoMatchP1Enabled !== false,
     geminiEnabled: src.geminiEnabled !== false,
     entryGatewayEnabled: src.entryGatewayEnabled !== false,
+    wave5GamificationEnabled: src.wave5GamificationEnabled !== false,
   });
 }
 

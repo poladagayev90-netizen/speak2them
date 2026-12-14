@@ -11,6 +11,9 @@ const CLIENT_EVENTS = new Set([
   'gateway_choice',
   'gateway_first_win',
   'first_call_requested',
+  'say_it_better_done',
+  'echo_sprint_done',
+  'voice_board_posted',
   'active',
 ]);
 

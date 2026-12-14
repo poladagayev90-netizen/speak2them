@@ -168,3 +168,37 @@ export function sfxNextCard() {
   if (gameBlocked()) return;
   tone({ from: 380, to: 640, ms: 120, gain: 0.020, type: 'sine' });
 }
+
+
+// ── Wave 5 (#9b): Plum Practice Micro-SFX (zero bytes, respects sfxEnabled) ──
+
+// Crisp two-note confirmation when a Say It Better or Echo sentence matches.
+export function sfxDrillHit() {
+  if (blocked()) return;
+  tone({ from: 520, to: 660, ms: 90, gain: 0.026, type: 'triangle' });
+  setTimeout(() => tone({ from: 660, to: 880, ms: 130, gain: 0.028, type: 'triangle' }), 85);
+}
+
+// Gently ascending combo chime for Echo Sprint streaks (1..5).
+export function sfxCombo(streak = 1) {
+  if (blocked()) return;
+  const step = Math.max(0, Math.min(5, Number(streak) || 1));
+  const base = 480 + step * 70;
+  tone({ from: base, to: base * 1.25, ms: 110, gain: 0.026, type: 'sine' });
+}
+
+// Warm 3-note Plum triad when earning objective XP.
+export function sfxXpBurst() {
+  if (blocked()) return;
+  [523, 659, 784].forEach((f, i) => {
+    setTimeout(() => tone({ from: f, to: f * 1.02, ms: 120, gain: 0.024, type: 'triangle' }), i * 75);
+  });
+}
+
+// 4-note celebratory Plum arpeggio on tier upgrade.
+export function sfxLevelUp() {
+  if (blocked()) return;
+  [523, 659, 784, 1046].forEach((f, i) => {
+    setTimeout(() => tone({ from: f, to: f, ms: 140, gain: 0.028, type: 'triangle' }), i * 80);
+  });
+}

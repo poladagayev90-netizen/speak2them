@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Star, GraduationCap, AlertTriangle, Flag, MicOff } from 'lucide-react';
+import { Star, GraduationCap, AlertTriangle, Flag, MicOff, Sparkles } from 'lucide-react';
 import { db } from '../firebase';
 import { doc, onSnapshot } from 'firebase/firestore';
 import { toAnalysisView, analysisErrorMessage, speechGateCopy } from '../utils/analysisView';
 import { resolveFirstRunLang } from '../utils/firstRunLang';
+import { gamText } from '../data/gamificationCopy';
 
 const shellStyle = {
   position: 'fixed', inset: 0,
@@ -166,6 +167,8 @@ export default function CallInsights({
   ratingEnabled = false, peerName = null, peerId = null, onSubmitRating = null,
   quizWordCount = 0, onStartQuiz = null,
 }) {
+  const navigate = useNavigate();
+  const uiLang = resolveFirstRunLang();
   const [analysis, setAnalysis] = useState(null);
   // 'uploading' → doc not written yet; then mirrors callAnalysis.status.
   const [status, setStatus] = useState('uploading');
@@ -345,20 +348,58 @@ const scoreColor = (s) => (s >= 80 ? 'var(--accent)' : s >= 60 ? 'var(--ai)' : '
         <p style={sectionTitle}>Corrections</p>
         {!view.feedback.length ? (
           <p style={{ color: 'var(--success)', fontSize: 14 }}>No grammar mistakes found</p>
-        ) : view.feedback.map((fix, i) => (
-          <div key={i} style={card}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4, flexWrap: 'wrap' }}>
-              <span style={{ background: 'var(--danger-bg)', color: 'var(--danger-fg)', borderRadius: 6, padding: '2px 8px', fontSize: 13, fontWeight: 600 }}>
-                {fix.original}
-              </span>
-              <span style={{ color: 'var(--text-secondary)' }}>→</span>
-              <span style={{ background: 'var(--success-bg)', color: 'var(--success-fg)', borderRadius: 6, padding: '2px 8px', fontSize: 13, fontWeight: 600 }}>
-                {fix.corrected}
-              </span>
-            </div>
-            {fix.reason && <p style={{ color: 'var(--text-secondary)', fontSize: 12, fontWeight: 600, margin: 0 }}>{fix.reason}</p>}
-          </div>
-        ))}
+        ) : (
+          <>
+            {view.feedback.map((fix, i) => (
+              <div key={i} style={card}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4, flexWrap: 'wrap' }}>
+                  <span style={{ background: 'var(--danger-bg)', color: 'var(--danger-fg)', borderRadius: 6, padding: '2px 8px', fontSize: 13, fontWeight: 600 }}>
+                    {fix.original}
+                  </span>
+                  <span style={{ color: 'var(--text-secondary)' }}>→</span>
+                  <span style={{ background: 'var(--success-bg)', color: 'var(--success-fg)', borderRadius: 6, padding: '2px 8px', fontSize: 13, fontWeight: 600 }}>
+                    {fix.corrected}
+                  </span>
+                </div>
+                {fix.reason && <p style={{ color: 'var(--text-secondary)', fontSize: 12, fontWeight: 600, margin: 0 }}>{fix.reason}</p>}
+              </div>
+            ))}
+            <button
+              type="button"
+              onClick={() => {
+                if (onClose) onClose();
+                navigate('/say-it-better', {
+                  state: {
+                    items: view.feedback.slice(0, 3).map((f) => ({
+                      original: f.original,
+                      better: f.corrected,
+                      why: f.reason || '',
+                    })),
+                  },
+                });
+              }}
+              style={{
+                width: '100%',
+                marginTop: 8,
+                padding: '12px 14px',
+                borderRadius: 14,
+                border: '1px solid var(--ai-ring)',
+                background: 'var(--ai-soft)',
+                color: 'var(--ai)',
+                fontSize: 14,
+                fontWeight: 700,
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 7,
+              }}
+            >
+              <Sparkles size={15} strokeWidth={2.2} aria-hidden="true" />
+              <span>{gamText(uiLang, 'sib.ctaFromReport')}</span>
+            </button>
+          </>
+        )}
       </div>
 
       {/* STRENGTHS */}

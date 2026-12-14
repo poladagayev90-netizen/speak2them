@@ -10,6 +10,7 @@ import { fetchTopicImages } from '../utils/fetchTopicImages';
 import { videosForTopic, VIDEOS_ENABLED } from '../utils/fetchTopicVideos';
 import { plainTopic } from '../utils/topicLabel';
 import { recordFunnelMilestone } from '../utils/funnelEvents';
+import { awardDrillXp } from '../utils/speakingXp';
 import useAinurSession from '../hooks/useAinurSession';
 import {
   speakLine, stopSpeaking, primeLine, hasLine,
@@ -400,6 +401,9 @@ export default function AiActivity({ user }) {
           analysis: data.analysis || null,
           benchmark: data.benchmark || null,
         });
+        if (user?.uid) {
+          awardDrillXp(user.uid, 'describe_mode', { modeId: isVideo ? 'video' : 'photo', minutesAdded: 1.5 }).catch(() => {});
+        }
         if (isGateway && user?.uid) {
           recordFunnelMilestone(user.uid, 'gateway_first_win', {
             mode: isVideo ? 'video' : 'photo',

@@ -96,6 +96,14 @@
         { "fieldPath": "online", "order": "ASCENDING" },
         { "fieldPath": "lastSeen", "order": "DESCENDING" }
       ]
+    },
+    {
+      "collectionGroup": "voicePosts",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "topicDay", "order": "ASCENDING" },
+        { "fieldPath": "createdAt", "order": "DESCENDING" }
+      ]
     }
   ],
   "fieldOverrides": []

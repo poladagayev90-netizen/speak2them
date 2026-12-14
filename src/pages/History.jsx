@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Clock, ChevronLeft, FileText, Eye, EyeOff, MicOff } from 'lucide-react';
+import { Clock, ChevronLeft, FileText, Eye, EyeOff, MicOff, Sparkles } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import GuidedTour from '../components/GuidedTour';
 import AnalysisHomework from '../components/AnalysisHomework';
 import SayButton from '../components/ui/SayButton';
 import { resolveFirstRunLang } from '../utils/firstRunLang';
+import { gamText } from '../data/gamificationCopy';
 import { toAnalysisView, analysisErrorMessage, speechGateCopy } from '../utils/analysisView';
 import { fetchAnalyses } from '../utils/insights';
 import { TEACHER_PRIVACY_LINE } from '../utils/teacherPrivacy';
@@ -204,6 +205,7 @@ const mdComponents = {
 // (callAnalysisTeacher) never shows it — and has no transcript or prose to
 // show either.
 export function AnalysisDetail({ analysis, onClose, lang, embedded = false, privacyNote = false }) {
+  const navigate = useNavigate();
   // The generated content (corrections, reasons, tips) arrives already written
   // in the learner language; the frame around it is English like the rest of
   // the app, so nothing here needs to branch on the language.
@@ -366,6 +368,39 @@ export function AnalysisDetail({ analysis, onClose, lang, embedded = false, priv
               </div>
             );
           })}
+          {!view.teacherView && (
+            <button
+              type="button"
+              onClick={() => navigate('/say-it-better', {
+                state: {
+                  items: fixes.slice(0, 3).map((f) => ({
+                    original: f.original,
+                    better: f.corrected,
+                    why: f.reason || f.rule || '',
+                  })),
+                },
+              })}
+              style={{
+                width: '100%',
+                marginTop: 8,
+                padding: '12px 14px',
+                borderRadius: 14,
+                border: '1px solid var(--ai-ring)',
+                background: 'var(--ai-soft)',
+                color: 'var(--ai)',
+                fontSize: 14,
+                fontWeight: 700,
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 7,
+              }}
+            >
+              <Sparkles size={15} strokeWidth={2.2} aria-hidden="true" />
+              <span>{gamText(lang || resolveFirstRunLang(), 'sib.ctaFromReport')}</span>
+            </button>
+          )}
           {hideError && <p className="rep-why" role="alert">{hideError}</p>}
           {typesOnly.map((t, i) => (
             <div className="rep-fix" key={`type${i}`}>

@@ -3,6 +3,7 @@ import { Trophy } from 'lucide-react';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from '../firebase';
 import HomeRanking from '../components/HomeRanking';
+import XpProgressCard from '../components/gamification/XpProgressCard';
 import { isGuestUser } from '../utils/guest';
 import GuestPromptCard from '../components/GuestPromptCard';
 
@@ -67,6 +68,7 @@ function RankingInner({ user }) {  const [allUsers, setAllUsers] = useState(use
             ? 'Calls + analysed AInur practice. Resets Monday, Baku time.'
             : 'Every minute you have practised. Little by little.'}
         </p>
+        <XpProgressCard user={user} compact />
         {loading ? (
           <div className="empty-state">
             <p>Loading the leaderboard...</p>
