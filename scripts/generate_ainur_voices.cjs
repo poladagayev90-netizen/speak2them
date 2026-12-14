@@ -210,9 +210,10 @@ async function synthesizeToMp3(apiKey, lang, text, outPath) {
       body: JSON.stringify(body),
     });
     if (res.status === 429 || res.status >= 500) {
-      lastErr = new Error(`HTTP ${res.status}`);
+      const errTxt = (await res.text()).slice(0, 260).replace(/\s+/g, ' ');
+      lastErr = new Error(`HTTP ${res.status}: ${errTxt}`);
       const waitMs = res.status === 429 ? 15000 * (attempt + 1) : 2500 * (attempt + 1);
-      console.log(`  rate/server ${res.status} on ${lang}, waiting ${Math.round(waitMs / 1000)}s...`);
+      console.log(`  rate/server ${res.status} on ${lang} (${errTxt.slice(0, 140)}), waiting ${Math.round(waitMs / 1000)}s...`);
       await new Promise((r) => setTimeout(r, waitMs));
       continue;
     }
@@ -258,8 +259,10 @@ async function synthesizeToMp3(apiKey, lang, text, outPath) {
   const prompts = loadPrompts();
   const tasks = [];
   for (const [lang, sets] of Object.entries(prompts)) {
-    for (const medium of ['photo', 'video', 'followup']) {
-      (sets[medium] || []).forEach((text, i) => {
+    for (const medium of ['photo', 'video']) {
+      const val = sets[medium];
+      const list = Array.isArray(val) ? val : (val ? [val] : []);
+      list.forEach((text, i) => {
         const key = `${lang}/${medium}-${i}`;
         if (only && key !== only) return;
         if (skipSet.has(key)) return;

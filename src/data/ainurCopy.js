@@ -5,84 +5,20 @@
 
 export const AINUR_PROMPTS = {
   az: {
-    photo: [
-      'Bu şəkli necə təsvir edərdin? Nə görürsənsə, ingiliscə rahat danış.',
-      'Bu şəkildə nələr görürsən? Gördüklərini öz sözlərinlə ingiliscə de.',
-      'Burada nə baş verir? Detalları ingiliscə təsvir et.',
-      'Bu şəkildə ilk diqqətini çəkən nədir? İngiliscə izah et.',
-      'Şəklə yaxşı bax və nə gördüyünü ingiliscə danış.',
-    ],
-    video: [
-      'Bu videoda nə baş verir? Gördüyün hadisəni ingiliscə danış.',
-      'Videonu izlədin — əvvəlcə nə oldu? İngiliscə təsvir et.',
-      'Bu klipdə kimlər var və nə edirlər? İngiliscə izah et.',
-      'Videonun sonunda nə baş verdi? Hekayəni ingiliscə danış.',
-      'Videoya bir də bax və bütün hadisəni ardıcıllıqla ingiliscə danış.',
-    ],
-    followup: [
-      'Əla gedirsən. İndi hələ işlətmədiyin sözlərdən də istifadə et.',
-      'Cəmi bir söz qaldı — onu da de, növbətiyə keçək.',
-    ],
+    photo: 'Şəkildə nə görürsən?',
+    video: 'Videoda nə baş verir?',
   },
   tr: {
-    photo: [
-      'Bu fotoğrafı nasıl tarif edersin? Gördüklerini İngilizce rahatça anlat.',
-      'Bu resimde neler görüyorsun? Kendi cümlelerinle İngilizce söyle.',
-      'Burada neler oluyor? Detayları İngilizce anlat.',
-      'Bu fotoğrafta ilk dikkatini çeken ne? İngilizce açıkla.',
-      'Resme dikkatlice bak ve gördüklerini İngilizce anlat.',
-    ],
-    video: [
-      'Bu videoda neler oluyor? Gördüğün olayı İngilizce anlat.',
-      'Videoyu izledin — ilk önce ne oldu? İngilizce tarif et.',
-      'Bu klipte kimler var ve ne yapıyorlar? İngilizce anlat.',
-      'Videonun sonunda ne oldu? Hikâyeyi İngilizce anlat.',
-      'Videoyu bir daha izle ve tüm olayı sırasıyla İngilizce anlat.',
-    ],
-    followup: [
-      'Harika gidiyorsun. Şimdi henüz kullanmadığın kelimeleri de ekle.',
-      'Sadece bir kelime kaldı — onu da söyle, sıradakine geçelim.',
-    ],
+    photo: 'Fotoğrafta ne görüyorsun?',
+    video: 'Videoda ne oluyor?',
   },
   ru: {
-    photo: [
-      'Как бы ты описал это фото? Расскажи по-английски всё, что видишь.',
-      'Что ты видишь на этой картинке? Опиши своими словами по-английски.',
-      'Что здесь происходит? Расскажи о деталях по-английски.',
-      'Что первым бросается в глаза на этом фото? Объясни по-английски.',
-      'Посмотри внимательно на картинку и опиши её по-английски.',
-    ],
-    video: [
-      'Что происходит в этом видео? Расскажи историю по-английски.',
-      'Ты посмотрел видео — что случилось вначале? Опиши по-английски.',
-      'Кто в этом клипе и что они делают? Объясни по-английски.',
-      'Чем закончилось видео? Расскажи всю историю по-английски.',
-      'Посмотри ещё раз и перескажи видео по порядку на английском.',
-    ],
-    followup: [
-      'Отлично получается. Теперь добавь слова, которые ты ещё не использовал.',
-      'Осталось всего одно слово — скажи его, и пойдём дальше.',
-    ],
+    photo: 'Что ты видишь на фото?',
+    video: 'Что происходит на видео?',
   },
   en: {
-    photo: [
-      'How would you describe this photo? Just tell me what you see.',
-      'What can you see in this picture? Describe it in your own words.',
-      'Tell me what is happening here — share whatever details you notice.',
-      'What do you notice first in this picture?',
-      'Take a good look and tell me what is going on here.',
-    ],
-    video: [
-      'What is happening in this video? Tell me the story.',
-      'What did you see? Tell me what happened first.',
-      'Describe this clip for me — who is in it and what are they doing?',
-      'What happened at the end of the clip?',
-      'Watch it again and tell me the whole story from start to finish.',
-    ],
-    followup: [
-      'Good. Now try using the words you have not said yet.',
-      'One word left. Say it and we will move on.',
-    ],
+    photo: 'What do you see in this photo?',
+    video: "What's happening in this video?",
   },
 };
 
@@ -518,15 +454,20 @@ export function ainurText(lang, key, vars) {
   return text;
 }
 
+// Only the first photo/video (index === 0) speaks and shows the short prompt.
+// Items 2..5 start quietly right away without repeating the instruction.
 export function ainurPromptFor(lang, index, isVideo = false) {
-  const set = AINUR_PROMPTS[lang] || AINUR_PROMPTS.en;
-  const list = isVideo ? set.video : set.photo;
-  const idx = ((index % list.length) + list.length) % list.length;
+  const safeLang = AINUR_PROMPTS[lang] ? lang : 'en';
+  const medium = isVideo ? 'video' : 'photo';
+  if (index !== 0) {
+    return { text: '', index, medium, lang: safeLang, audioUrl: null, speak: false };
+  }
   return {
-    text: list[idx],
-    index: idx,
-    medium: isVideo ? 'video' : 'photo',
-    lang: AINUR_PROMPTS[lang] ? lang : 'en',
-    audioUrl: `/audio/ainur/${AINUR_PROMPTS[lang] ? lang : 'en'}/${isVideo ? 'video' : 'photo'}-${idx}.mp3`,
+    text: AINUR_PROMPTS[safeLang][medium],
+    index: 0,
+    medium,
+    lang: safeLang,
+    audioUrl: `/audio/ainur/${safeLang}/${medium}-0.mp3`,
+    speak: true,
   };
 }

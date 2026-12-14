@@ -13,16 +13,30 @@ test('AINUR_COPY has identical non-empty keys across az, tr, ru, and en', () => 
   }
 });
 
-test('AINUR_PROMPTS has 5 photo, 5 video, and 2 followup prompts in all 4 languages with valid static CDN paths', () => {
+test('AINUR_PROMPTS has short first-item-only photo and video prompts in all 4 languages', () => {
   for (const lang of ['az', 'tr', 'ru', 'en']) {
-    expect(AINUR_PROMPTS[lang].photo).toHaveLength(5);
-    expect(AINUR_PROMPTS[lang].video).toHaveLength(5);
-    expect(AINUR_PROMPTS[lang].followup).toHaveLength(2);
+    expect(typeof AINUR_PROMPTS[lang].photo).toBe('string');
+    expect(typeof AINUR_PROMPTS[lang].video).toBe('string');
+    expect(AINUR_PROMPTS[lang].photo.split(/\s+/).length).toBeLessThanOrEqual(8);
+    expect(AINUR_PROMPTS[lang].video.split(/\s+/).length).toBeLessThanOrEqual(8);
+
     const p0 = ainurPromptFor(lang, 0, false);
-    const v2 = ainurPromptFor(lang, 2, true);
+    const v0 = ainurPromptFor(lang, 0, true);
+    expect(p0.speak).toBe(true);
     expect(p0.audioUrl).toBe(`/audio/ainur/${lang}/photo-0.mp3`);
-    expect(v2.audioUrl).toBe(`/audio/ainur/${lang}/video-2.mp3`);
-    expect(p0.text).not.toBe(v2.text);
+    expect(v0.speak).toBe(true);
+    expect(v0.audioUrl).toBe(`/audio/ainur/${lang}/video-0.mp3`);
+    expect(p0.text).not.toBe(v0.text);
+
+    // Subsequent photos/videos stay clean and silent (no repeated prompt)
+    const p1 = ainurPromptFor(lang, 1, false);
+    const v2 = ainurPromptFor(lang, 2, true);
+    expect(p1.speak).toBe(false);
+    expect(p1.audioUrl).toBeNull();
+    expect(p1.text).toBe('');
+    expect(v2.speak).toBe(false);
+    expect(v2.audioUrl).toBeNull();
+    expect(v2.text).toBe('');
   }
 });
 

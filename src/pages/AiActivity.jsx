@@ -285,20 +285,18 @@ export default function AiActivity({ user }) {
   const opener = currentPrompt.text;
   const ready = isFree || !!image;
 
-  // Prime current & next static MP3 clip on mount/advance (zero server cost).
+  // Prime the single first-item static MP3 clip on mount (zero server cost).
   useEffect(() => {
     if (!user?.uid) return undefined;
-    let cancelled = false;
     if (isFree) {
       primeLine(opener);
       return undefined;
     }
-    const nextPrompt = ainurPromptFor(lang, picIndex + 1, isVideo);
-    primeStaticAudio(currentPrompt.audioUrl).then(() => {
-      if (!cancelled) primeStaticAudio(nextPrompt.audioUrl);
-    });
-    return () => { cancelled = true; };
-  }, [opener, currentPrompt.audioUrl, lang, picIndex, isFree, isVideo, user?.uid]);
+    if (currentPrompt.audioUrl) {
+      primeStaticAudio(currentPrompt.audioUrl);
+    }
+    return undefined;
+  }, [opener, currentPrompt.audioUrl, isFree, user?.uid]);
 
   const ask = useCallback(async (promptObj, open) => {
     markFresh();
@@ -334,13 +332,24 @@ export default function AiActivity({ user }) {
     open();
   }, [markFresh]);
 
-  const beginSession = useCallback(() => ask(currentPrompt, start), [ask, currentPrompt, start]);
+  const beginSession = useCallback(() => {
+    if (!currentPrompt.audioUrl && !isFree) {
+      start();
+      return;
+    }
+    ask(currentPrompt, start);
+  }, [ask, currentPrompt, isFree, start]);
 
   useEffect(() => {
     if (isFree || !active || !image) return;
     if (askedForRef.current === picIndex) return;
     askedForRef.current = picIndex;
-    ask(ainurPromptFor(lang, picIndex, isVideo), resume);
+    const promptObj = ainurPromptFor(lang, picIndex, isVideo);
+    if (promptObj.audioUrl) {
+      ask(promptObj, resume);
+    } else {
+      resume();
+    }
   }, [picIndex, active, image, isFree, isVideo, lang, ask, resume]);
 
   const onTap = useCallback(() => {
@@ -596,27 +605,29 @@ export default function AiActivity({ user }) {
           </p>
         ) : (
           <>
-            <div className={`ai-bubble${fresh ? ' ai-bubble--new' : ''}`}>
-              <img
-                src="/ainur_plum.png"
-                alt=""
-                className={`ai-avatar${status === 'sending' ? ' ai-avatar--pulse' : ''}`}
-              />
-              <div className="ai-bubble-body">
-                <div className="ai-bubble-head">
-                  <p className="ai-bubble-name">AInur</p>
-                  <span className="ai-step">
-                    {intro ? at('act.step.asking')
-                      : status === 'sending' ? at('act.step.sending')
-                        : at('act.step.ready')}
-                  </span>
-                  {fresh && status !== 'sending' && (
-                    <span className="ai-new-flag">{at('act.newFlag')}</span>
-                  )}
+            {(reply || opener || status === 'sending') && (
+              <div className={`ai-bubble${fresh ? ' ai-bubble--new' : ''}`}>
+                <img
+                  src="/ainur_plum.png"
+                  alt=""
+                  className={`ai-avatar${status === 'sending' ? ' ai-avatar--pulse' : ''}`}
+                />
+                <div className="ai-bubble-body">
+                  <div className="ai-bubble-head">
+                    <p className="ai-bubble-name">AInur</p>
+                    <span className="ai-step">
+                      {intro ? at('act.step.asking')
+                        : status === 'sending' ? at('act.step.sending')
+                          : at('act.step.ready')}
+                    </span>
+                    {fresh && status !== 'sending' && (
+                      <span className="ai-new-flag">{at('act.newFlag')}</span>
+                    )}
+                  </div>
+                  <p className="ai-bubble-text">{reply || opener || at('act.moment')}</p>
                 </div>
-                <p className="ai-bubble-text">{reply || opener}</p>
               </div>
-            </div>
+            )}
 
             {advancing && (
               <div className="ai-advancing" role="status">
