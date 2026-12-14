@@ -21,6 +21,9 @@ import { FUNCTIONS_BASE } from '../constants';
 //    with nothing on screen explaining why — the activity looked broken and the
 //    cause was invisible. It now reports.
 const MEM = new Map();
+// Static CDN MP3 preloaded blob URLs (Wave 2 #7.1 — zero Deepgram cost).
+const STATIC_MEM = new Map();
+const STATIC_PENDING = new Map();
 // In-flight fetches, keyed by line. Without this, priming on mount and a tap a
 // moment later fire two identical paid TTS requests for the same sentence.
 const PENDING = new Map();
@@ -32,13 +35,13 @@ let endCurrent = null;   // settles the promise for whatever is playing right no
 // sentence; if it has not finished by now something is wrong — autoplay was
 // blocked, or the decode stalled — and a learner staring at a dead microphone
 // button is a worse failure than a missing voice.
-const MAX_LINE_MS = 9000;
+const MAX_LINE_MS = 11000;
 
 // Resolves when she has STOPPED TALKING, not when playback began. Callers open
 // the microphone on that promise, so getting this wrong means recording her.
-function play(base64) {
+function playSrc(src) {
   stopSpeaking();
-  const el = new Audio(`data:audio/mp3;base64,${base64}`);
+  const el = new Audio(src);
   current = el;
   return new Promise((resolve) => {
     let settled = false;
@@ -55,6 +58,40 @@ function play(base64) {
     el.onerror = finish;
     el.play().catch(finish);
   });
+}
+
+function play(base64) {
+  return playSrc(`data:audio/mp3;base64,${base64}`);
+}
+
+/** Preload a static CDN MP3 (/audio/ainur/{lang}/{photo|video}-{idx}.mp3). */
+export function hasStaticAudio(url) {
+  return !!url && STATIC_MEM.has(url);
+}
+
+export function primeStaticAudio(url) {
+  if (!url || STATIC_MEM.has(url)) return Promise.resolve(STATIC_MEM.get(url) || null);
+  if (STATIC_PENDING.has(url)) return STATIC_PENDING.get(url);
+  const job = fetch(url)
+    .then((res) => (res.ok ? res.blob() : null))
+    .then((blob) => {
+      if (!blob || blob.size < 500) return null;
+      const objUrl = URL.createObjectURL(blob);
+      STATIC_MEM.set(url, objUrl);
+      return objUrl;
+    })
+    .catch(() => null)
+    .finally(() => STATIC_PENDING.delete(url));
+  STATIC_PENDING.set(url, job);
+  return job;
+}
+
+export async function playStaticAudio(url) {
+  if (!url) return false;
+  const cached = STATIC_MEM.get(url) || await primeStaticAudio(url);
+  if (!cached) return false;
+  await playSrc(cached);
+  return true;
 }
 
 function readCache(text) {

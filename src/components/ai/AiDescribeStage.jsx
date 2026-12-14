@@ -1,54 +1,53 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ImageOff, VideoOff, Check, RotateCcw } from 'lucide-react';
+import { ImageOff, VideoOff, Check, RotateCcw, ChevronRight, Radio } from 'lucide-react';
 import Pill from '../ui/Pill';
-import DescribeFrames from '../DescribeFrames';
+import InlineStarters from './InlineStarters';
 import HowToDescribe from '../HowToDescribe';
 import { keywordGlossary } from '../../data/keywordGlossary';
-import { getFeedbackLanguage } from '../../utils/feedbackLanguage';
+import { ainurText } from '../../data/ainurCopy';
 import './ai.css';
 
+const SWIPE_THRESHOLD_PX = 60;
+
 /**
- * One picture in an AInur describing session.
- *
- * The AI variant of CallImageStage rather than a change to it — that component
- * still serves the human call, where the picture index is synced through the
- * call document. Here there is no peer to stay in step with, so the two have
- * genuinely different jobs even though they read the same data.
- *
- * The keyword pills are what a learner falls back on when they do not know
- * what to say: five concrete things they can name. They are a HELP, not a
- * requirement — a picture ends when the learner has finished describing it,
- * whether or not they reached every word. Using one is still worth marking, so
- * the pill flips, pops and plays a short blip (see wordWon in utils/cue.js for
- * why a sound is safe here and nowhere else); it used to be a silent colour
- * change nobody watching the photograph noticed.
- *
- * Scoring is the server's: a stemming match on the transcript, so "kneeling"
- * counts for "kneel". Instant and free — no model is involved.
- *
- * `isVideo` swaps the photograph for a muted looping clip (muted even when the
- * clip has `sound` — the mic is open, so its audio would reach the transcript). Same item shape,
- * same keyword pills, same report — a clip is just a picture that moves, and
- * the learner describes it the same way. It loops on purpose: describing is
- * slower than watching, and a still last frame would leave them talking about
- * something they can no longer see.
+ * One picture or video clip in an AInur describing session (Wave 2).
+ * Includes:
+ *   - Swipe-left gesture + accessible next button (#7.8)
+ *   - Live subtitle bar + audio-level waveform fallback (#7.2)
+ *   - Always-visible, scene-aware & speech-reactive inline starters (#7.3, #7.7)
+ *   - 100% localized UI chrome in AZ/TR/RU/EN (#7.4)
  */
-export default function AiDescribeStage({ image, isVideo = false, hits = [], justHit = [], heard }) {
+export default function AiDescribeStage({
+  image,
+  isVideo = false,
+  hits = [],
+  justHit = [],
+  heard = '',
+  liveCaption = '',
+  listening = false,
+  level = 0,
+  lang = 'en',
+  canAdvance = false,
+  onSwipeNext = null,
+}) {
   const [failed, setFailed] = useState(false);
   const [dead, setDead] = useState(false);
   const [loadedUrl, setLoadedUrl] = useState('');
-  // Which pills are currently showing their translation. Tapping a word is a
-  // deliberate act — the English stays the default, because the point of the
-  // list is to get those English words said out loud.
   const [shown, setShown] = useState(() => new Set());
+  const [dragX, setDragX] = useState(0);
   const videoRef = useRef(null);
-  // See TopicVideos: the box takes the clip's own shape, capped by the CSS.
+  const touchRef = useRef(null);
   const [ratio, setRatio] = useState(null);
-  const lang = getFeedbackLanguage();
+  const at = (key, vars) => ainurText(lang, key, vars);
+  const glossaryLang = lang === 'tr' ? 'tr' : 'az';
 
-  // A new picture starts its own load bookkeeping, or the previous picture's
-  // "loaded" flag would make this one flash in before it is ready.
-  useEffect(() => { setFailed(false); setDead(false); setShown(new Set()); setRatio(null); }, [image?.id]);
+  useEffect(() => {
+    setFailed(false);
+    setDead(false);
+    setShown(new Set());
+    setRatio(null);
+    setDragX(0);
+  }, [image?.id]);
 
   if (!image) return null;
 
@@ -58,17 +57,55 @@ export default function AiDescribeStage({ image, isVideo = false, hits = [], jus
   const hitSet = new Set(hits.map((h) => String(h).toLowerCase()));
   const freshSet = new Set(justHit.map((h) => String(h).toLowerCase()));
 
+  // Touch & pointer swipe-left handler (#7.8). Never hijacks vertical scroll.
+  const onTouchStart = (e) => {
+    if (!canAdvance || !onSwipeNext || !e.touches?.[0]) return;
+    touchRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY, active: true };
+  };
+  const onTouchMove = (e) => {
+    const t = touchRef.current;
+    if (!t || !t.active || !e.touches?.[0]) return;
+    const dx = e.touches[0].clientX - t.x;
+    const dy = e.touches[0].clientY - t.y;
+    if (Math.abs(dy) > Math.abs(dx) * 1.1 && Math.abs(dy) > 14) {
+      t.active = false;
+      setDragX(0);
+      return;
+    }
+    if (dx < 0) setDragX(Math.max(dx, -110));
+  };
+  const onTouchEnd = () => {
+    const t = touchRef.current;
+    touchRef.current = null;
+    if (t && t.active && dragX <= -SWIPE_THRESHOLD_PX && canAdvance && onSwipeNext) {
+      setDragX(0);
+      onSwipeNext();
+      return;
+    }
+    setDragX(0);
+  };
+
+  const activeTranscript = liveCaption || heard || '';
+  const barScale = (mult) => Math.max(0.22, Math.min(1, 0.22 + level * mult));
+
   return (
     <>
       <div
         className={`ai-photo${isVideo ? ' ai-photo--video' : ''}`}
-        style={isVideo && ratio ? { aspectRatio: String(ratio) } : undefined}
+        style={{
+          ...(isVideo && ratio ? { aspectRatio: String(ratio) } : {}),
+          ...(dragX ? { transform: `translateX(${dragX * 0.45}px)`, transition: 'none' } : {}),
+        }}
+        onTouchStart={onTouchStart}
+        onTouchMove={onTouchMove}
+        onTouchEnd={onTouchEnd}
+        onTouchCancel={onTouchEnd}
       >
         {isVideo ? (
           dead ? (
             <div className="ai-photo-fallback">
               <VideoOff size={28} strokeWidth={1.5} aria-hidden="true" />
-              The clip did not load. Describe the words below instead.
+              {at('stage.videoFailed')}
             </div>
           ) : (
             <>
@@ -82,19 +119,17 @@ export default function AiDescribeStage({ image, isVideo = false, hits = [], jus
                 playsInline
                 autoPlay
                 preload="auto"
-                aria-label={image.alt || 'Video to describe'}
+                aria-label={image.alt || at('act.title.video')}
                 onLoadedMetadata={(e) => {
                   const { videoWidth: w, videoHeight: h } = e.currentTarget;
                   if (w && h) setRatio(w / h);
                 }}
                 onError={() => setDead(true)}
               />
-              {/* "Play it again" is half of what a learner says out loud while
-                  describing a clip, so it is a button and not a gesture. */}
               <button
                 type="button"
                 className="ai-photo-replay"
-                aria-label="Play again"
+                aria-label={at('stage.replay')}
                 onClick={() => {
                   const el = videoRef.current;
                   if (!el) return;
@@ -109,13 +144,13 @@ export default function AiDescribeStage({ image, isVideo = false, hits = [], jus
         ) : dead ? (
           <div className="ai-photo-fallback">
             <ImageOff size={28} strokeWidth={1.5} aria-hidden="true" />
-            The picture did not load. Describe the words below instead.
+            {at('stage.photoFailed')}
           </div>
         ) : (
           <img
             key={src}
             src={src}
-            alt={image.alt || 'Picture to describe'}
+            alt={image.alt || at('act.title.photo')}
             style={{ opacity: loading ? 0 : 1 }}
             onLoad={() => setLoadedUrl(src)}
             onError={() => {
@@ -124,20 +159,62 @@ export default function AiDescribeStage({ image, isVideo = false, hits = [], jus
             }}
           />
         )}
-        {!isVideo && loading && !dead && <div className="ai-photo-fallback">Loading picture…</div>}
+        {!isVideo && loading && !dead && <div className="ai-photo-fallback">{at('stage.loadingPhoto')}</div>}
+
+        {canAdvance && onSwipeNext && (
+          <button
+            type="button"
+            className="ai-photo-next"
+            aria-label={at('act.nextBtn')}
+            onClick={onSwipeNext}
+          >
+            <span>{at('act.nextBtn')}</span>
+            <ChevronRight size={15} strokeWidth={2.25} aria-hidden="true" />
+          </button>
+        )}
       </div>
+
+      {canAdvance && onSwipeNext && (
+        <p className="ai-swipe-hint">{at('act.swipeHint')} →</p>
+      )}
+
+      {/* Live subtitle bar (#7.2): real-time reassurance while speaking */}
+      {(listening || liveCaption) && (
+        <div className="ai-live-bar" aria-live="polite">
+          <div className="ai-live-head">
+            <span className={`ai-live-badge${listening ? ' is-on' : ''}`}>
+              <Radio size={12} strokeWidth={2.4} aria-hidden="true" />
+              {at('stage.liveLabel')}
+            </span>
+            {listening && (
+              <span className="ai-live-wave" aria-hidden="true">
+                <i style={{ transform: `scaleY(${barScale(1.8)})` }} />
+                <i style={{ transform: `scaleY(${barScale(2.6)})` }} />
+                <i style={{ transform: `scaleY(${barScale(2.1)})` }} />
+                <i style={{ transform: `scaleY(${barScale(1.5)})` }} />
+              </span>
+            )}
+          </div>
+          <p className={`ai-live-text${liveCaption ? '' : ' is-placeholder'}`}>
+            {liveCaption ? `“${liveCaption}”` : at('stage.liveListening')}
+          </p>
+        </div>
+      )}
 
       {keywords.length > 0 && (
         <div>
-          <p className="ui-section-label">
-            Words you can use · {hitSet.size}/{keywords.length}
-          </p>
+          <div className="ai-words-head">
+            <p className="ui-section-label" style={{ margin: 0 }}>
+              {at('stage.wordsLabel', { hit: hitSet.size, total: keywords.length })}
+            </p>
+            <span className="ai-words-hint">{at('stage.wordsHint')}</span>
+          </div>
           <div className="ai-words">
             {keywords.map((k) => {
               const word = k && k.word ? k.word : k;
               const lower = String(word).toLowerCase();
               const hit = hitSet.has(lower);
-              const translation = (keywordGlossary[lower] || {})[lang]
+              const translation = (keywordGlossary[lower] || {})[glossaryLang]
                 || (keywordGlossary[lower] || {}).az || '';
               const showing = shown.has(lower) && translation;
               return (
@@ -146,7 +223,7 @@ export default function AiDescribeStage({ image, isVideo = false, hits = [], jus
                   className={`ai-word${hit ? ' ai-word--hit' : ''}${freshSet.has(lower) ? ' ai-word--won' : ''}`}
                   role={translation ? 'button' : undefined}
                   tabIndex={translation ? 0 : undefined}
-                  aria-label={translation ? `${word} — tap for translation` : undefined}
+                  aria-label={translation ? `${word} — ${at('stage.wordsHint')}` : undefined}
                   onClick={translation ? () => setShown((prev) => {
                     const next = new Set(prev);
                     if (next.has(lower)) next.delete(lower); else next.add(lower);
@@ -165,21 +242,25 @@ export default function AiDescribeStage({ image, isVideo = false, hits = [], jus
         </div>
       )}
 
-      {/* A RECEIPT, not a decoration. On a silent activity this line is the
-          only proof the learner has that their voice reached AInur at all, and
-          unlabelled it just looked like more text on the screen. */}
-      {heard && (
+      {/* Always-visible, speech-reactive inline sentence starters (#7.3, #7.7) */}
+      <InlineStarters
+        image={image}
+        isVideo={isVideo}
+        transcript={activeTranscript}
+        hits={hits}
+        lang={lang}
+      />
+
+      {!listening && !liveCaption && heard && (
         <div className="ai-heard-block">
           <p className="ai-heard-label">
-            <Check size={12} strokeWidth={3} aria-hidden="true" /> AInur heard you say
+            <Check size={12} strokeWidth={3} aria-hidden="true" /> {at('stage.heardLabel')}
           </p>
           <p className="ai-heard">“{heard}”</p>
         </div>
       )}
 
       {isVideo && <HowToDescribe key={image.id} howTo={image.howTo} compact style={{ padding: 0 }} />}
-
-      <DescribeFrames compact prompts={image.prompts || []} />
     </>
   );
 }

@@ -1,188 +1,146 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ChevronLeft, CheckCircle2, Loader2 } from 'lucide-react';
+import { ChevronLeft, CheckCircle2, Loader2, MicOff } from 'lucide-react';
 import { auth } from '../firebase';
 import { FUNCTIONS_BASE } from '../constants';
 import { getTodayContent } from '../data/weeklyContent';
+import { ainurText, ainurPromptFor } from '../data/ainurCopy';
+import { resolveFirstRunLang } from '../utils/firstRunLang';
 import { fetchTopicImages } from '../utils/fetchTopicImages';
 import { videosForTopic, VIDEOS_ENABLED } from '../utils/fetchTopicVideos';
 import { plainTopic } from '../utils/topicLabel';
 import useAinurSession from '../hooks/useAinurSession';
-import { speakLine, stopSpeaking, primeLine, hasLine } from '../utils/ainurVoice';
+import {
+  speakLine, stopSpeaking, primeLine, hasLine,
+  playStaticAudio, primeStaticAudio, hasStaticAudio,
+} from '../utils/ainurVoice';
 import { cue, cueStep, wordWon } from '../utils/cue';
 import AiDescribeStage from '../components/ai/AiDescribeStage';
+import DescribeResultView from '../components/ai/DescribeResultView';
 import MicButton from '../components/ai/MicButton';
 import Button from '../components/ui/Button';
 import '../components/ai/ai.css';
 
-// A describing session with AInur: five pictures, one spoken question each.
-// Ends with the same analysis a human call produces, which is what reaches the
-// teacher.
-//
-// THE SHAPE OF A PICTURE, and it is the same every time:
-//   she ASKS OUT LOUD → you describe it, freely and for as long as you like →
-//   she answers what you said → the next picture arrives, asked out loud.
-//
-// THE WORDS ARE A HELP, NOT A GATE. They briefly required every word to be used
-// before a picture would end, and it turned the activity into a word hunt: a
-// learner who had described the photograph perfectly well was held on it and
-// told again and again to say the two words they had not happened to reach.
-// Free speech is the point of a speaking app, so the list went back to what it
-// is good at — giving somebody who does not know what to say five concrete
-// things to say — and a word still lights up, buzzes and pops when it is used.
-//
-// One description per picture, and it is not a short one: a segment runs to
-// forty-five seconds, silence only ends it after four, and the button sends it
-// the moment the learner decides they have finished.
-//
-// This replaces a two-turn picture where only the very first sentence of the
-// whole session was spoken and every question after it appeared silently as
-// text. That mismatch is what broke the activity for learners: the opening
-// line taught them AInur talks, so when the second question arrived without a
-// sound they did not notice it had been asked and sat waiting. Reported, in
-// those words, as "the first question is read out, then everything goes quiet
-// and I do not know what to do".
-//
-// Her voice costs nothing to keep. The five questions below are FIXED strings,
-// so each one is synthesised once and then played from the device for ever —
-// five TTS calls per device, total. What stays silent is her closing sentence
-// about the answer, which is different every time and would be paid for every
-// time; it is read, not heard, and the microphone reopens immediately instead
-// of after five to eight seconds of listening to her.
 const PICTURES_PER_SESSION = 5;
-// One description, then she answers it and the picture moves on.
 const ANSWERS_PER_PICTURE = 1;
+const CLOSING_READ_MS = 2800;
+const FREE_TURNS = 40;
+const MAX_SESSION_AUDIO_CHARS = Math.round(2.4 * 1024 * 1024 * 1.34); // ~2.4 MB decoded across session clips
 
-// What she says out loud when each picture opens. One per picture, and they are
-// fixed strings for the caching reason above — never build one of these from
-// data.
-// ⚠️ The server keeps an allowlist of speakable lines (SPEAKABLE_LINES in
-// functions/index.js). Adding or changing a line here without adding it there
-// makes speakLine return 400 and AInur goes silent, with nothing on screen to
-// explain it. That is exactly how this activity broke once.
-const DESCRIBE_QUESTIONS = [
-  'How can you describe this photo?',
-  'What can you see in this picture?',
-  'Tell me what is happening here.',
-  'What do you notice first in this picture?',
-  'Describe this picture for me. What is going on?',
-];
-// The same five slots for the clip variant. A clip has a beginning and an end,
-// so these ask for the STORY — which is the whole reason the video activity
-// exists next to the photo one. Fixed strings, same allowlist, same caching.
-const VIDEO_QUESTIONS = [
-  'What is happening in this video?',
-  'Tell me what you saw. What happened first?',
-  'Describe this clip for me. Who is in it?',
-  'What happened at the end?',
-  'Watch it again and tell me the whole story.',
-];
-// Wraps, so priming the NEXT picture's line never has to special-case the last
-// one.
-const questionFor = (i, video = false) => {
-  const list = video ? VIDEO_QUESTIONS : DESCRIBE_QUESTIONS;
-  return list[((i % list.length) + list.length) % list.length];
-};
+const freeOpener = (topic) => `Hello. Today the topic is ${topic}. What do you think about it?`;
 
-// A turn can fail in six different ways and every one of them used to look
-// identical to the learner: nothing happened at all. No reply, no message, no
-// hint that anything had gone wrong. Each one now says what happened and what
-// to do next.
-function turnErrorFor(status, data) {
-  if (status === 429) return 'You have practised a lot this hour. Take a short break and come back.';
-  if (status === 401 || status === 403) return 'Your sign-in expired. Open the app again to carry on.';
-  if (status === 502) return 'AInur could not make that out. Try once more, a little louder.';
-  if (status === 413) return 'That answer was very long. Try a shorter one.';
-  return (data && data.error) || 'Something went wrong on our side. Try that again.';
+function blobToBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onloadend = () => resolve(String(r.result || '').split(',')[1] || '');
+    r.onerror = reject;
+    r.readAsDataURL(blob);
+  });
 }
 
-// How long her closing sentence stays on screen before the next picture
-// arrives. Long enough to read one short sentence without being long enough to
-// feel like the app has stalled -- the failure this whole path is fixing.
-const CLOSING_READ_MS = 2800;
-
-const FREE_TURNS = 40;   // effectively unlimited; the learner ends the session
-const freeOpener = (topic) => `Hello. Today the topic is ${topic}. What do you think about it?`;
+function turnErrorFor(status, data, lang) {
+  if (status === 429) return ainurText(lang, 'err.429');
+  if (status === 401 || status === 403) return ainurText(lang, 'err.auth');
+  if (status === 502) return ainurText(lang, 'err.502');
+  if (status === 413) return ainurText(lang, 'err.413');
+  return (data && data.error) || ainurText(lang, 'err.generic');
+}
 
 export default function AiActivity({ user }) {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const isFree = params.get('mode') === 'free';
-  // The same describing session, run on clips instead of photographs. It is a
-  // mode rather than a second page because everything around the item — the
-  // turn loop, the keyword scoring, the report — is identical; only what is on
-  // screen and the noun in her questions change.
-  // In the Android app the clips are the licensed ones only, three a topic
-  // (videosForTopic); VIDEOS_ENABLED is the one switch if that ever changes.
   const isVideo = VIDEOS_ENABLED && params.get('mode') === 'video';
+  const lang = resolveFirstRunLang(user?.guideLanguage);
+  const at = useCallback((key, vars) => ainurText(lang, key, vars), [lang]);
 
   const [images, setImages] = useState([]);
   const [picIndex, setPicIndex] = useState(0);
   const [turnIndex, setTurnIndex] = useState(0);
-  const [hits, setHits] = useState([]);       // keywords said, this picture
+  const [hits, setHits] = useState([]);
   const [heard, setHeard] = useState('');
+  const [liveCaption, setLiveCaption] = useState('');
   const [reply, setReply] = useState('');
-  const [log, setLog] = useState([]);          // free talk only: the running exchange
+  const [log, setLog] = useState([]);
   const [finishing, setFinishing] = useState(false);
-  const [intro, setIntro] = useState(false);   // the opening line is playing
+  const [intro, setIntro] = useState(false);
   const [turnError, setTurnError] = useState('');
-  const [done, setDone] = useState(null);     // null | 'analyzing' | 'ready' | 'short'
-  // Her QUESTION is spoken; everything else the activity does is silent, so
-  // every other step has to be visible or the learner is left staring at a
-  // photo wondering whether anything happened. `advancing` is the hold before
-  // the next picture; `fresh` marks a question that has just been asked.
+  const [done, setDone] = useState(null); // null | 'analyzing' | 'ready' | 'short' | 'no_speech' | 'error'
+  const [resultData, setResultData] = useState(null); // { analysisId, analysis, benchmark }
   const [advancing, setAdvancing] = useState(false);
   const [fresh, setFresh] = useState(false);
-  // The words that lit up on the LAST answer, so the pills can announce those
-  // and only those. Without it every used word would re-animate on every turn
-  // and the signal would mean nothing.
   const [justHit, setJustHit] = useState([]);
 
   const content = useMemo(() => getTodayContent(), []);
   const sessionIdRef = useRef(`${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`);
   const spokeRef = useRef(false);
   const introRef = useRef(false);
-  // The exchange on the CURRENT picture only, cleared on every picture change —
-  // that reset is what stops one picture leaking into the next.
   const historyRef = useRef([]);
+  const recordedPartsRef = useRef([]); // [{ mimeType, data }] sent to Gemini Flash-Lite Audio (#7.5)
   const pendingAdvanceRef = useRef(false);
-  // The closing answer on the LAST picture ends the session. Without this the
-  // activity had no end at all -- see the effect that consumes it.
   const pendingFinishRef = useRef(false);
   const advanceTimerRef = useRef(null);
   const freshTimerRef = useRef(null);
-  // The picture whose question has already been asked. Without it the effect
-  // that asks would fire again on any unrelated re-render and talk over itself.
-  // Starts at 0 because the opening tap asks for the first picture.
   const askedForRef = useRef(0);
   const hitTimerRef = useRef(null);
   const finishTimerRef = useRef(null);
   const finishScheduledRef = useRef(false);
-  // Live copy for the segment handler, which is created once and must not close
-  // over stale state.
   const stateRef = useRef({});
 
   const image = images[picIndex];
-  const isLastPicture = picIndex >= images.length - 1;
+  const isLastPicture = picIndex >= Math.max(0, images.length - 1);
   const isLastTurn = isFree ? false : turnIndex >= ANSWERS_PER_PICTURE - 1;
-  stateRef.current = { image, picIndex, turnIndex, isLastTurn, isLastPicture, isFree, hits };
+  stateRef.current = { image, picIndex, turnIndex, isLastTurn, isLastPicture, isFree, hits, lang };
 
-  // One segment of speech: send it, show what came back, and note whether the
-  // picture should advance. Returning the payload lets the session play her
-  // voice and resume listening on its own.
+  // Wave 2 (#7.2): pseudo-live captions from the SAME MediaRecorder stream (3.5s chunks).
+  const handleInterimAudio = useCallback(async (blob) => {
+    const st = stateRef.current;
+    if (pendingFinishRef.current || st.isFree || !st.image) return;
+    if (!auth.currentUser) return;
+    const base64Audio = await blobToBase64(blob);
+    if (!base64Audio || base64Audio.length > 2500000) return;
+    const idToken = await auth.currentUser.getIdToken();
+    const res = await fetch(`${FUNCTIONS_BASE}/aiLiveCaption`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
+      body: JSON.stringify({
+        base64Audio,
+        mimeType: blob.type || 'audio/webm',
+        keywords: (st.image.keywords || []).map((k) => (k && k.word ? k.word : k)),
+      }),
+    });
+    if (!res.ok) return;
+    const data = await res.json().catch(() => ({}));
+    // Ignore stale response if learner already advanced to another photo/video.
+    if (stateRef.current.picIndex !== st.picIndex) return;
+    if (typeof data.text === 'string' && data.text.trim()) {
+      setLiveCaption(data.text.trim());
+    }
+    if (Array.isArray(data.matchedKeywords) && data.matchedKeywords.length) {
+      const won = data.matchedKeywords.filter((k) => !(stateRef.current.hits || []).includes(k));
+      if (won.length) {
+        setHits((prev) => Array.from(new Set([...prev, ...won])));
+        setJustHit(won);
+        wordWon(won.length);
+        clearTimeout(hitTimerRef.current);
+        hitTimerRef.current = setTimeout(() => setJustHit([]), 1600);
+      }
+    }
+  }, []);
+
   const handleSegment = useCallback(async (blob) => {
     const st = stateRef.current;
-    // The session is already closing — a segment that was in flight when the
-    // last picture ended must not be sent, or it lands as another dead turn.
     if (pendingFinishRef.current) return null;
     if (!st.isFree && !st.image) return null;
 
-    const base64Audio = await new Promise((resolve, reject) => {
-      const r = new FileReader();
-      r.onloadend = () => resolve(String(r.result).split(',')[1]);
-      r.onerror = reject;
-      r.readAsDataURL(blob);
-    });
+    const base64Audio = await blobToBase64(blob);
+    const mimeType = blob.type || 'audio/webm';
+
+    // Keep bounded inline audio clips for Gemini Flash-Lite Audio evaluation (#7.5).
+    const usedChars = recordedPartsRef.current.reduce((s, p) => s + p.data.length, 0);
+    if (!st.isFree && base64Audio && usedChars + base64Audio.length <= MAX_SESSION_AUDIO_CHARS) {
+      recordedPartsRef.current.push({ mimeType, data: base64Audio });
+    }
 
     let data;
     try {
@@ -197,11 +155,7 @@ export default function AiActivity({ user }) {
           itemId: st.isFree ? 'free' : st.image.id,
           itemIndex: st.isFree ? 0 : st.picIndex,
           keywords: st.isFree ? [] : (st.image.keywords || []).map((k) => (k && k.word ? k.word : k)),
-          // What she is being asked about. Without it she calls a clip "this
-          // picture", which reads as the app having lost track of the screen.
           medium: isVideo ? 'video' : '',
-          // What is already ticked off on this picture. The server intersects it
-          // with the real word list before trusting a word of it.
           hitsSoFar: st.isFree ? [] : st.hits,
           turnIndex: st.turnIndex,
           plannedTurns: st.isFree ? FREE_TURNS : ANSWERS_PER_PICTURE,
@@ -209,22 +163,20 @@ export default function AiActivity({ user }) {
           level: user?.level || 'B1',
           history: historyRef.current,
           base64Audio,
-          mimeType: blob.type || 'audio/webm',
+          mimeType,
         }),
       });
       data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setTurnError(turnErrorFor(res.status, data));
+        setTurnError(turnErrorFor(res.status, data, st.lang));
         return null;
       }
       if (data.silent) {
-        // Not an error the learner caused, but they still need to know why
-        // nothing came back.
-        setTurnError('I did not catch anything. Speak a little louder, then pause when you finish.');
+        setTurnError(ainurText(st.lang, 'err.silent'));
         return null;
       }
     } catch {
-      setTurnError('Connection problem — your answer did not reach AInur. Try that again.');
+      setTurnError(ainurText(st.lang, 'err.network'));
       return null;
     }
     setTurnError('');
@@ -237,14 +189,8 @@ export default function AiActivity({ user }) {
     ].slice(-8);
 
     setHeard(data.transcript || '');
-    // The closing answer carries no reply. Leave her question on screen rather
-    // than blanking the bubble back to the generic prompt for the half second
-    // before the picture changes.
+    setLiveCaption(data.transcript || '');
     if (data.reply) setReply(data.reply);
-    // The pills come from the SERVER's running total, not from a list this file
-    // keeps adding to: the two could drift, and where they would drift is
-    // exactly where the learner is looking. `justHit` is only what changed, so
-    // the animation and the sound mark this answer and not the whole picture.
     if (Array.isArray(data.allHits)) {
       const won = (data.matchedKeywords || []).filter((k) => !(st.hits || []).includes(k));
       setHits(data.allHits);
@@ -264,61 +210,27 @@ export default function AiActivity({ user }) {
       return data;
     }
 
-    // THE SERVER DECIDES. `closing` is true when every word has been used, or
-    // when the safety cap has been reached — either way the picture is over.
     if (data.closing) {
-      // Queued behind her voice: the session plays the reply first and only then
-      // goes back to listening, so the picture cannot change while she is still
-      // talking about the previous one.
-      //
-      // On the LAST picture this closes the session instead of advancing. It
-      // used to do NOTHING, and nothing was a dead end: turnIndex was never
-      // incremented, so isLastTurn stayed true and isLastPicture stayed true
-      // for ever. The microphone kept listening, every further answer was sent
-      // as another closing turn, and the server dutifully returned an empty
-      // reply -- so the bubble stayed frozen on a question already answered,
-      // the picture never changed, and the learner went on talking into
-      // nothing. Each of those dead turns still billed a Whisper transcription
-      // and wrote a turn to Firestore.
       if (!st.isLastPicture) pendingAdvanceRef.current = true;
       else pendingFinishRef.current = true;
     } else {
       setTurnIndex((t) => t + 1);
     }
-    // HOLD THE LOOP, either way. Left to itself it reopens the microphone the
-    // instant this returns, and the very next thing that happens is AInur
-    // speaking — through the speaker, into that open microphone, and back out
-    // to Whisper as the learner's own next sentence. Whoever holds owns the
-    // resume: the nudge effect and the ask effect below.
     return { ...data, hold: true };
   }, [content.day, user, isVideo]);
 
   const { status, active, level, elapsedMs, error, start, stop, submit, resume, interrupt } =
-    useAinurSession({ onSegment: handleSegment });
+    useAinurSession({
+      onSegment: handleSegment,
+      onInterimAudio: isFree ? null : handleInterimAudio,
+      micDeniedMsg: at('err.micDenied'),
+      noRecorderMsg: at('err.noRecorder'),
+    });
 
-  // The picture changes once her closing line has been on screen long enough to
-  // read. It used to change the instant the turn settled, which -- back when the
-  // closing turn produced no line at all -- meant the learner's answer was met
-  // by the photo silently swapping. She replies to it now, so the reply needs a
-  // beat: swapping the picture under her sentence hides the very thing that was
-  // missing.
-  //
-  // 'held' is where the loop parks itself after a closing answer. Waiting for
-  // 'listening' instead, as this did, would now never fire at all -- the
-  // microphone deliberately does not reopen until she has finished asking.
   useEffect(() => {
     if (status !== 'held' || !pendingAdvanceRef.current) return;
     pendingAdvanceRef.current = false;
-    // The hold is ANNOUNCED now. It used to be 2.8 seconds of nothing: the
-    // learner had answered, the screen did not move, and the only reasonable
-    // conclusion was that the app had missed them — "I answered, why is the
-    // picture not changing". Saying "next picture" out loud on screen turns
-    // the same pause into visible progress.
     setAdvancing(true);
-    // Held in a ref and deliberately NOT cleared when status changes: this
-    // effect re-runs on every status transition, so cleaning up here would let
-    // the learner cancel their own picture change simply by starting to speak
-    // during the hold -- and the picture would then never advance at all.
     advanceTimerRef.current = setTimeout(() => {
       historyRef.current = [];
       setPicIndex((i) => i + 1);
@@ -326,22 +238,17 @@ export default function AiActivity({ user }) {
       setHits([]);
       setJustHit([]);
       setHeard('');
+      setLiveCaption('');
       setReply('');
       setAdvancing(false);
       cueStep();
     }, CLOSING_READ_MS);
   }, [status]);
 
-  // Her closing sentence lands silently, so it buzzes. Without it the only
-  // evidence that an answer had been taken was one line of text changing on a
-  // screen the learner was not looking at -- they were looking at the photo.
   useEffect(() => {
     if (reply) cue();
   }, [reply]);
 
-  // A question announces itself: a buzz and a "New question" flag that fades on
-  // its own. It is raised when she starts ASKING, which is also when her voice
-  // starts, so the two signals agree.
   const markFresh = useCallback(() => {
     setFresh(true);
     cue();
@@ -349,7 +256,6 @@ export default function AiActivity({ user }) {
     freshTimerRef.current = setTimeout(() => setFresh(false), 4000);
   }, []);
 
-  // Only leaving the screen cancels a pending picture change.
   useEffect(() => () => {
     clearTimeout(advanceTimerRef.current);
     clearTimeout(freshTimerRef.current);
@@ -360,9 +266,6 @@ export default function AiActivity({ user }) {
     if (isFree) return undefined;
     let cancelled = false;
     if (isVideo) {
-      // Local, static deck — no fetch, so nothing to cancel and nothing to wait
-      // for. Sliced the same way, so the dots and "last picture" logic are
-      // unchanged.
       setImages(videosForTopic(content.day, PICTURES_PER_SESSION));
       return undefined;
     }
@@ -372,101 +275,75 @@ export default function AiActivity({ user }) {
     return () => { cancelled = true; };
   }, [content, isFree, isVideo]);
 
-  // The question for the picture ON SCREEN. It is both what she says out loud
-  // and what stays written under her name while they answer it, because a
-  // spoken question is gone the moment it ends and a learner who loses the
-  // thread mid-sentence has to be able to look back at it.
-  const opener = isFree ? freeOpener(plainTopic(content.topic)) : questionFor(picIndex, isVideo);
-
+  // Wave 2 (#7.1): native 4-language female static audio prompt (zero Deepgram on Describing!).
+  const currentPrompt = useMemo(
+    () => (isFree
+      ? { text: freeOpener(plainTopic(content.topic)), audioUrl: null }
+      : ainurPromptFor(lang, picIndex, isVideo)),
+    [isFree, content.topic, lang, picIndex, isVideo],
+  );
+  const opener = currentPrompt.text;
   const ready = isFree || !!image;
 
-  // Fetch this picture's line while they are still looking at it, and the NEXT
-  // picture's line too, so no question ever waits on a network round trip. Each
-  // costs one call the first time this device ever hears it and nothing after
-  // that.
-  // Keyed on the uid, not just mount: auth restores asynchronously and a prime
-  // fired before it lands has no token to send, so it would quietly do nothing
-  // and never retry.
-  // SEQUENTIAL, not both at once. Fired together they race each other through
-  // the same cold function and the line actually on screen can lose -- which is
-  // exactly what happened: the first question of a session arrived a moment
-  // after the learner had already tapped, so the one question they most needed
-  // to hear was the one question that went unspoken.
+  // Prime current & next static MP3 clip on mount/advance (zero server cost).
   useEffect(() => {
-    if (!user?.uid) return;
+    if (!user?.uid) return undefined;
     let cancelled = false;
-    primeLine(opener)
-      .then(() => {
-        if (cancelled || isFree) return null;
-        return primeLine(questionFor(picIndex + 1, isVideo));
-      })
-      ;
+    if (isFree) {
+      primeLine(opener);
+      return undefined;
+    }
+    const nextPrompt = ainurPromptFor(lang, picIndex + 1, isVideo);
+    primeStaticAudio(currentPrompt.audioUrl).then(() => {
+      if (!cancelled) primeStaticAudio(nextPrompt.audioUrl);
+    });
     return () => { cancelled = true; };
-  }, [opener, picIndex, isFree, isVideo, user?.uid]);
+  }, [opener, currentPrompt.audioUrl, lang, picIndex, isFree, isVideo, user?.uid]);
 
-  // She speaks BEFORE the microphone opens, never over it. Run together, the
-  // recorder hears her through the speaker and Whisper hands back AInur's own
-  // question as the learner's first sentence.
-  //
-  // But the voice never delays the lesson. If the line is not already on the
-  // device — offline, a cold start, or the server refused it — the microphone
-  // opens immediately and the question stays on screen unspoken. `open` is what
-  // hands the floor back: start() for the first picture, resume() for every
-  // one after it, because by then the session is already running and starting
-  // it again would open a second recorder.
-  const ask = useCallback(async (line, open) => {
+  const ask = useCallback(async (promptObj, open) => {
     markFresh();
-    // The asking state goes up BEFORE the wait, not after it. It used to cover
-    // only the playback, so a line that was not cached yet left the button
-    // reading "Tap to start" for a second or more after a tap that had already
-    // been taken -- a dead screen at the one moment the learner is looking for
-    // a response.
     introRef.current = true;
     setIntro(true);
-    if (!hasLine(line)) {
-      // A prime is probably already in flight from the effect above. Give it a
-      // moment to land so even the very first session on a device hears her.
-      // Capped, because a slow network must never hold the microphone shut:
-      // past this the question stays on screen unspoken and the lesson goes on.
-      await Promise.race([primeLine(line), new Promise((r) => { setTimeout(r, 2500); })]);
-      if (!introRef.current) return; // tapped through while we waited
-    }
-    if (hasLine(line)) {
-      await speakLine(line);        // resolves when she has finished, not when she starts
-      if (!introRef.current) return; // skipped, finished early, or the screen was left
+    if (promptObj.audioUrl) {
+      if (!hasStaticAudio(promptObj.audioUrl)) {
+        await Promise.race([
+          primeStaticAudio(promptObj.audioUrl),
+          new Promise((r) => { setTimeout(r, 2500); }),
+        ]);
+        if (!introRef.current) return;
+      }
+      if (hasStaticAudio(promptObj.audioUrl)) {
+        await playStaticAudio(promptObj.audioUrl);
+        if (!introRef.current) return;
+      }
+    } else if (promptObj.text) {
+      if (!hasLine(promptObj.text)) {
+        await Promise.race([
+          primeLine(promptObj.text),
+          new Promise((r) => { setTimeout(r, 2500); }),
+        ]);
+        if (!introRef.current) return;
+      }
+      if (hasLine(promptObj.text)) {
+        await speakLine(promptObj.text);
+        if (!introRef.current) return;
+      }
     }
     introRef.current = false;
     setIntro(false);
     open();
   }, [markFresh]);
 
-  const beginSession = useCallback(() => ask(opener, start), [ask, opener, start]);
+  const beginSession = useCallback(() => ask(currentPrompt, start), [ask, currentPrompt, start]);
 
-  // Every picture after the first is announced the same way the first one was:
-  // she asks it out loud, and only then does the microphone reopen. The loop is
-  // sitting held at this point -- see the closing branch of handleSegment --
-  // so nothing is recording while she talks.
   useEffect(() => {
     if (isFree || !active || !image) return;
     if (askedForRef.current === picIndex) return;
     askedForRef.current = picIndex;
-    ask(questionFor(picIndex, isVideo), resume);
-  }, [picIndex, active, image, isFree, isVideo, ask, resume]);
+    ask(ainurPromptFor(lang, picIndex, isVideo), resume);
+  }, [picIndex, active, image, isFree, isVideo, lang, ask, resume]);
 
-  // The microphone button NEVER ends the session. It used to: any tap that was
-  // not an interrupt fell through to stop(), which discards the segment being
-  // recorded. So a learner who answered and then tapped the stop-square — the
-  // universal "send" gesture, and what the running timer beside it invites —
-  // had their answer deleted, got no reply, no next picture, and no error. It
-  // was reported, exactly, as "I answer, I send, and nothing happens".
-  //
-  // Tapping while listening now SENDS. Ending the session is the Finish button
-  // below, which says so in words.
   const onTap = useCallback(() => {
-    // Tapping through a spoken question skips it rather than restarting it.
-    // The written question stays on screen, so nothing is lost by cutting her
-    // off -- and on the second picture onward the session is already running,
-    // which is why this resumes rather than starts.
     if (intro) {
       introRef.current = false;
       setIntro(false);
@@ -476,14 +353,10 @@ export default function AiActivity({ user }) {
     }
     if (!active) { beginSession(); return; }
     if (status === 'speaking') { interrupt(); return; }
-    // Already sending: a second tap must not queue anything or tear the
-    // session down. Doing nothing is the honest response to "one moment".
     if (status === 'sending') return;
     submit();
   }, [intro, active, status, beginSession, start, submit, resume, interrupt]);
 
-  // Leaving the screen must not leave her talking, and must not let a queued
-  // opening line start a session nobody is looking at.
   useEffect(() => () => { introRef.current = false; stopSpeaking(); }, []);
 
   const finish = useCallback(async () => {
@@ -499,24 +372,80 @@ export default function AiActivity({ user }) {
       const res = await fetch(`${FUNCTIONS_BASE}/analyzeAiSession`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
-        body: JSON.stringify({ sessionId: sessionIdRef.current }),
+        body: JSON.stringify({
+          sessionId: sessionIdRef.current,
+          audioParts: recordedPartsRef.current,
+          uiLang: lang,
+        }),
       });
       const data = await res.json().catch(() => ({}));
-      setDone(res.ok && data.ok ? 'ready' : data.reason === 'too-short' ? 'short' : 'error');
+      if (res.ok && data.ok) {
+        setResultData({
+          analysisId: data.analysisId || null,
+          analysis: data.analysis || null,
+          benchmark: data.benchmark || null,
+        });
+        setDone('ready');
+      } else if (data.gateStatus === 'no_speech' || data.reason === 'no-speech') {
+        setDone('no_speech');
+      } else if (data.gateStatus === 'too_little_speech' || data.reason === 'too-short') {
+        setDone('short');
+      } else {
+        setDone('error');
+      }
     } catch {
       setDone('error');
     }
-  }, [finishing, navigate, stop]);
+  }, [finishing, lang, navigate, stop]);
 
-  // Five pictures answered IS the end of the activity, so it ends itself and
-  // goes straight to the report the learner did the work for. Queued on the
-  // loop parking at 'held' so it cannot cut across a reply still arriving, then
-  // waits for the same beat as a picture change: without the hold, her sentence
-  // about the FIFTH answer was generated, paid for, and replaced by the
-  // "Marking your session" screen before anyone could read it -- the last
-  // answer of the session being the one answer that still got nothing back.
-  // Guarded by its own flag because this effect re-runs on every status change,
-  // and the timer must not be rescheduled or cancelled once it is set.
+  // Wave 2 (#7.8): Swipe left (or Next tap) advances cleanly to the next photo/video.
+  const handleSwipeNext = useCallback(() => {
+    if (isFree || advancing || finishing) return;
+    clearTimeout(advanceTimerRef.current);
+    pendingAdvanceRef.current = false;
+    introRef.current = false;
+    setIntro(false);
+    stopSpeaking();
+    if (isLastPicture) {
+      if (spokeRef.current) finish();
+      return;
+    }
+    if (active) stop();
+    historyRef.current = [];
+    setPicIndex((i) => i + 1);
+    setTurnIndex(0);
+    setHits([]);
+    setJustHit([]);
+    setHeard('');
+    setLiveCaption('');
+    setReply('');
+    setTurnError('');
+    askedForRef.current = -1;
+    cueStep();
+  }, [isFree, advancing, finishing, isLastPicture, active, stop, finish]);
+
+  const restartSession = useCallback(() => {
+    sessionIdRef.current = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+    recordedPartsRef.current = [];
+    historyRef.current = [];
+    spokeRef.current = false;
+    pendingAdvanceRef.current = false;
+    pendingFinishRef.current = false;
+    finishScheduledRef.current = false;
+    askedForRef.current = 0;
+    setPicIndex(0);
+    setTurnIndex(0);
+    setHits([]);
+    setJustHit([]);
+    setHeard('');
+    setLiveCaption('');
+    setReply('');
+    setTurnError('');
+    setResultData(null);
+    setFinishing(false);
+    setDone(null);
+  }, []);
+
   useEffect(() => {
     if (!pendingFinishRef.current || status !== 'held' || finishScheduledRef.current) return;
     finishScheduledRef.current = true;
@@ -529,50 +458,73 @@ export default function AiActivity({ user }) {
     return (
       <div className="ai-activity">
         <div className="ai-activity-body">
-          <div className="ai-done">
-            <div className="ai-done-ring">
-              {done === 'analyzing'
-                ? <Loader2 size={34} strokeWidth={1.75} className="ai-spin" />
-                : <CheckCircle2 size={34} strokeWidth={1.75} />}
+          {done === 'ready' && resultData?.analysis ? (
+            <DescribeResultView
+              analysis={resultData.analysis}
+              benchmark={resultData.benchmark}
+              analysisId={resultData.analysisId}
+              lang={lang}
+              onOpenReport={() => navigate('/history', { state: { analysisId: resultData.analysisId } })}
+              onPracticeAgain={restartSession}
+              onBackToday={() => navigate('/')}
+            />
+          ) : (
+            <div className="ai-done">
+              <div className="ai-done-ring">
+                {done === 'analyzing'
+                  ? <Loader2 size={34} strokeWidth={1.75} className="ai-spin" />
+                  : done === 'no_speech'
+                    ? <MicOff size={32} strokeWidth={1.75} />
+                    : <CheckCircle2 size={34} strokeWidth={1.75} />}
+              </div>
+              {done === 'analyzing' && (
+                <>
+                  <h2 className="ai-activity-title" style={{ textAlign: 'center' }}>{at('done.analyzing.title')}</h2>
+                  <p className="ai-bubble-text" style={{ color: 'var(--text-secondary)' }}>
+                    {at('done.analyzing.sub')}
+                  </p>
+                </>
+              )}
+              {done === 'ready' && (
+                <>
+                  <h2 className="ai-activity-title" style={{ textAlign: 'center' }}>{at('res.kicker')}</h2>
+                  <Button variant="ai" size="lg" full onClick={() => navigate('/history', { state: { analysisId: resultData?.analysisId } })}>
+                    {at('done.fullReport')}
+                  </Button>
+                </>
+              )}
+              {done === 'error' && (
+                <>
+                  <h2 className="ai-activity-title" style={{ textAlign: 'center' }}>{at('done.error.title')}</h2>
+                  <p className="ai-bubble-text" style={{ color: 'var(--text-secondary)' }}>{at('done.error.sub')}</p>
+                  <Button variant="ai" size="lg" full onClick={() => { setFinishing(false); setDone(null); }}>
+                    {at('done.error.retry')}
+                  </Button>
+                </>
+              )}
+              {done === 'short' && (
+                <>
+                  <h2 className="ai-activity-title" style={{ textAlign: 'center' }}>{at('done.short.title')}</h2>
+                  <p className="ai-bubble-text" style={{ color: 'var(--text-secondary)' }}>{at('done.short.sub')}</p>
+                  <Button variant="ai" size="lg" full onClick={restartSession}>
+                    {at('done.practiceAgain')}
+                  </Button>
+                </>
+              )}
+              {done === 'no_speech' && (
+                <>
+                  <h2 className="ai-activity-title" style={{ textAlign: 'center' }}>{at('done.noSpeech.title')}</h2>
+                  <p className="ai-bubble-text" style={{ color: 'var(--text-secondary)' }}>{at('done.noSpeech.sub')}</p>
+                  <Button variant="ai" size="lg" full onClick={restartSession}>
+                    {at('done.practiceAgain')}
+                  </Button>
+                </>
+              )}
+              <Button variant="secondary" size="md" full onClick={() => navigate('/')}>
+                {at('done.backToday')}
+              </Button>
             </div>
-            {done === 'analyzing' && (
-              <>
-                <h2 className="ai-activity-title" style={{ textAlign: 'center' }}>Marking your session</h2>
-                <p className="ai-bubble-text" style={{ color: 'var(--text-secondary)' }}>
-                  AInur is going through what you said. This takes about a minute.
-                </p>
-              </>
-            )}
-            {done === 'ready' && (
-              <>
-                <h2 className="ai-activity-title" style={{ textAlign: 'center' }}>Your report is ready</h2>
-                <p className="ai-bubble-text" style={{ color: 'var(--text-secondary)' }}>
-                  Your mistakes, corrected, and something to practise.
-                </p>
-                <Button variant="ai" size="lg" full onClick={() => navigate('/lab')}>
-                  See my report
-                </Button>
-              </>
-            )}
-            {done === 'error' && (
-              <>
-                <h2 className="ai-activity-title">Report could not be created</h2>
-                <p className="ai-bubble-text">Please try again. This was a connection or analysis error.</p>
-                <Button variant="ai" size="lg" full onClick={() => { setFinishing(false); setDone(null); }}>Return to practice</Button>
-              </>
-            )}
-            {done === 'short' && (
-              <>
-                <h2 className="ai-activity-title" style={{ textAlign: 'center' }}>Session saved</h2>
-                <p className="ai-bubble-text" style={{ color: 'var(--text-secondary)' }}>
-                  Speak for a little longer next time and AInur can write you a full report.
-                </p>
-              </>
-            )}
-            <Button variant="secondary" size="md" full onClick={() => navigate('/')}>
-              Back to Today
-            </Button>
-          </div>
+          )}
         </div>
       </div>
     );
@@ -582,22 +534,20 @@ export default function AiActivity({ user }) {
     <div className="ai-activity">
       <div className="ai-activity-head">
         <Button
-          variant="ghost" size="sm" iconOnly aria-label="Back"
+          variant="ghost" size="sm" iconOnly aria-label={at('act.back')}
           onClick={() => { introRef.current = false; stopSpeaking(); stop(); navigate('/'); }}
           icon={<ChevronLeft size={22} strokeWidth={1.75} />}
         />
-        {/* Her face in the header too, so the person you are speaking to is on
-            screen for the whole session and not only inside the bubbles. */}
         <img src="/ainur_plum.png" alt="" className="ai-avatar" />
         <h1 className="ai-activity-title">
-          {isFree ? 'Free talk' : isVideo ? 'Describe videos' : 'Describe pictures'}
+          {isFree ? at('act.title.free') : isVideo ? at('act.title.video') : at('act.title.photo')}
         </h1>
         {isFree ? (
           <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--text-muted)', fontVariantNumeric: 'tabular-nums' }}>
-            {turnIndex} {turnIndex === 1 ? 'turn' : 'turns'}
+            {at('act.turns', { n: turnIndex })}
           </span>
         ) : (
-          <div className="ai-dots" aria-label={`${isVideo ? 'Video' : 'Picture'} ${picIndex + 1} of ${images.length || PICTURES_PER_SESSION}`}>
+          <div className="ai-dots" aria-label={`${picIndex + 1} / ${images.length || PICTURES_PER_SESSION}`}>
             {Array.from({ length: images.length || PICTURES_PER_SESSION }).map((_, i) => (
               <span
                 key={i}
@@ -635,20 +585,17 @@ export default function AiActivity({ user }) {
                 <img src="/ainur_plum.png" alt="" className="ai-avatar ai-avatar--pulse" />
                 <div className="ai-bubble-body">
                   <p className="ai-bubble-name">AInur</p>
-                  <p className="ai-bubble-text">One moment…</p>
+                  <p className="ai-bubble-text">{at('act.moment')}</p>
                 </div>
               </div>
             )}
           </>
         ) : !image ? (
           <p className="ai-bubble-text" style={{ color: 'var(--text-secondary)' }}>
-            {isVideo ? 'Loading videos…' : 'Loading pictures…'}
+            {isVideo ? at('act.loading.video') : at('act.loading.photo')}
           </p>
         ) : (
           <>
-            {/* The question stays on screen while they answer it. It used to
-                vanish the moment they spoke, so a learner who lost the thread
-                mid-sentence had nothing to look back at. */}
             <div className={`ai-bubble${fresh ? ' ai-bubble--new' : ''}`}>
               <img
                 src="/ainur_plum.png"
@@ -658,30 +605,23 @@ export default function AiActivity({ user }) {
               <div className="ai-bubble-body">
                 <div className="ai-bubble-head">
                   <p className="ai-bubble-name">AInur</p>
-                  {/* What is expected of them, in words, at every moment. The
-                      rule -- one answer and the picture moves on -- used to be
-                      known only to the code, so the learner could not tell
-                      whether they had finished with this photo or not. */}
                   <span className="ai-step">
-                    {intro ? 'Asking you…'
-                      : status === 'sending' ? 'Listening to your answer…'
-                        : 'Describe it, then tap to finish'}
+                    {intro ? at('act.step.asking')
+                      : status === 'sending' ? at('act.step.sending')
+                        : at('act.step.ready')}
                   </span>
                   {fresh && status !== 'sending' && (
-                    <span className="ai-new-flag">New question</span>
+                    <span className="ai-new-flag">{at('act.newFlag')}</span>
                   )}
                 </div>
                 <p className="ai-bubble-text">{reply || opener}</p>
               </div>
             </div>
 
-            {/* The hold before the next picture, said out loud. Without it the
-                screen sat still for nearly three seconds after the learner's
-                last answer and looked broken. */}
             {advancing && (
               <div className="ai-advancing" role="status">
                 <span className="ai-advancing-text">
-                  Got it — next {isVideo ? 'video' : 'picture'}…
+                  {isVideo ? at('act.advancing.video') : at('act.advancing.photo')}
                 </span>
                 <span className="ai-advancing-bar" aria-hidden="true" />
               </div>
@@ -693,6 +633,12 @@ export default function AiActivity({ user }) {
               hits={hits}
               justHit={justHit}
               heard={heard}
+              liveCaption={liveCaption}
+              listening={!intro && status === 'listening'}
+              level={level}
+              lang={lang}
+              canAdvance={!isLastPicture || spokeRef.current}
+              onSwipeNext={handleSwipeNext}
             />
           </>
         )}
@@ -715,10 +661,11 @@ export default function AiActivity({ user }) {
           elapsedMs={elapsedMs}
           onTap={onTap}
           disabled={!ready}
+          lang={lang}
         />
         <div style={{ marginTop: 'var(--s-3)' }}>
           <Button variant="ghost" size="sm" full onClick={finish} disabled={finishing}>
-            {isFree || (isLastPicture && isLastTurn) ? 'Finish and get my report' : 'Finish early'}
+            {isFree || (isLastPicture && isLastTurn) ? at('act.finish') : at('act.finishEarly')}
           </Button>
         </div>
       </div>

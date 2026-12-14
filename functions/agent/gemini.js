@@ -28,7 +28,7 @@ function costUsd(usage, model, nowMs = Date.now()) {
 
 // `media` = optional inline parts sent before the prompt, e.g. the call
 // recording for the analysis shadow: [{ mimeType: 'audio/webm', data: <base64> }].
-async function callGemini({ apiKey, model, system, prompt, schema, media = [], maxOutputTokens = 8192, timeoutMs = 90000, fetchImpl = fetch }) {
+async function callGemini({ apiKey, model, system, prompt, schema, media = [], maxOutputTokens = 8192, timeoutMs = 90000, thinking = true, fetchImpl = fetch }) {
   if (!apiKey) throw new Error('gemini-no-key');
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
   const body = JSON.stringify({
@@ -39,7 +39,7 @@ async function callGemini({ apiKey, model, system, prompt, schema, media = [], m
       responseSchema: schema,
       temperature: 0.2,
       maxOutputTokens,
-      thinkingConfig: { thinkingLevel: 'low' },
+      thinkingConfig: thinking === false ? { thinkingBudget: 0 } : { thinkingLevel: 'low' },
     },
   });
   let last = null;

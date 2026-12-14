@@ -36,6 +36,7 @@ const agentGemini = require("./agent/gemini");
 const agentPrompt = require("./agent/prompt");
 const analysisShadow = require("./analysisShadow");
 const geminiAnalysis = require("./geminiAnalysis");
+const describeAnalysis = require("./describeAnalysis");
 const speechGate = require("./speechGate");
 const featureFlagsLib = require("./featureFlags");
 const warmupCall = require("./warmupCall");
@@ -11043,12 +11044,12 @@ exports.aiActivityTurn = onRequest(
         return res.status(400).json({ error: "That recording was too short." });
       }
 
-      // 1. Speech to text
+      // 1. Speech to text (verbose_json + speechGate hallucination filter)
       const ext = mimeType.includes("mp4") ? "mp4" : "webm";
       const form = new FormData();
       form.append("file", new Blob([audioBuffer], { type: mimeType }), `audio.${ext}`);
       form.append("model", "whisper-large-v3-turbo");
-      form.append("response_format", "json");
+      form.append("response_format", "verbose_json");
 
       const sttRes = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", {
         method: "POST",
@@ -11059,7 +11060,9 @@ exports.aiActivityTurn = onRequest(
         console.error("[aiActivityTurn] STT failed:", await sttRes.text());
         return res.status(502).json({ error: "We could not hear that. Please try again." });
       }
-      const transcript = ((await sttRes.json()).text || "").trim();
+      const sttJson = await sttRes.json();
+      const filteredText = speechGate.filterWhisperSegments(sttJson).trim();
+      const transcript = speechGate.isHallucinationOrLoop(filteredText) ? "" : filteredText;
       if (!transcript) {
         // Silence is not an error the learner caused. Say so plainly and let
         // them retry without burning an LLM or TTS call.
@@ -11234,13 +11237,58 @@ exports.aiActivityTurn = onRequest(
   },
 );
 
-// End of session: grade it. Runs the EXISTING analysis pipeline, so the result
-// is a callAnalysis document — which means History, AnalysisDetail, the teacher
-// student page and the roster rollup all work unchanged. Unlike a human call
-// there is no recording to fetch and no transcription to pay for: every turn
-// was already transcribed on the way in.
+// Wave 2 (#7.2): lightweight single-MediaRecorder pseudo-live caption endpoint.
+// Uses Groq Whisper verbose_json behind speechGate so silence never flashes
+// hallucinated captions ("Thank you."). Returns live text + matched keywords.
+exports.aiLiveCaption = onRequest(
+  { secrets: [GROQ_API_KEY], memory: "512MiB", timeoutSeconds: 30, invoker: "public" },
+  async (req, res) => {
+    setCors(res);
+    if (req.method === "OPTIONS") return res.status(204).send("");
+    if (req.method !== "POST") return res.status(405).json({ error: "method-not-allowed" });
+
+    let decoded;
+    try {
+      decoded = await verifyAuth(req);
+    } catch {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+    const uid = decoded.uid;
+    try {
+      await enforceRateLimit(uid, "aiLiveCaption", 120, 60 * 60 * 1000);
+    } catch {
+      return res.status(429).json({ error: "rate-limited" });
+    }
+
+    const { base64Audio, mimeType = "audio/webm", keywords = [] } = req.body || {};
+    if (!base64Audio || typeof base64Audio !== "string" || base64Audio.length > 2600000) {
+      return res.status(400).json({ error: "invalid-audio" });
+    }
+    const safeKw = Array.isArray(keywords) ? keywords.slice(0, 24) : [];
+
+    try {
+      const audioBuffer = Buffer.from(base64Audio, "base64");
+      if (audioBuffer.length < 400) return res.status(200).json({ text: "", matchedKeywords: [] });
+      const ext = String(mimeType).includes("mp4") ? "mp4" : "webm";
+      const { text } = await transcribeWithGroqWhisper(audioBuffer, ext, { speechGateEnabled: true });
+      const clean = speechGate.isHallucinationOrLoop(text) ? "" : String(text || "").trim();
+      const matchedKeywords = clean && safeKw.length ? matchKeywords(clean, safeKw) : [];
+      return res.status(200).json({ text: clean, matchedKeywords });
+    } catch (e) {
+      console.warn("[aiLiveCaption] transient error:", e.message);
+      return res.status(200).json({ text: "", matchedKeywords: [] });
+    }
+  },
+);
+
+// End of session: grade it (Wave 2 #7.5 + #9a).
+// Uses Gemini Flash-Lite Audio (thinking OFF, maxOutputTokens cap, <=90s audio,
+// per-user & global $4 budget guardrails, config/flags.geminiEnabled kill switch)
+// with automatic fallback to DeepSeek text analysis. Enforces MIN_WORDS.describe
+// = 10 real words via speechGate, returns unified 4x25 rubric + 1-read CEFR
+// histogram benchmark immediately in the response.
 exports.analyzeAiSession = onRequest(
-  { secrets: [GROQ_API_KEY, DEEPSEEK_API_KEY], memory: "1GiB", timeoutSeconds: 300, invoker: "public" },
+  { secrets: [GROQ_API_KEY, DEEPSEEK_API_KEY, GEMINI_API_KEY], memory: "1GiB", timeoutSeconds: 300, invoker: "public" },
   async (req, res) => {
     setCors(res);
     if (req.method === "OPTIONS") return res.status(204).send("");
@@ -11259,7 +11307,7 @@ exports.analyzeAiSession = onRequest(
       return res.status(429).json({ error: "Too many analyses in the last hour." });
     }
 
-    const { sessionId } = req.body || {};
+    const { sessionId, audioParts = [], uiLang = null } = req.body || {};
     if (!sessionId || typeof sessionId !== "string") {
       return res.status(400).json({ error: "sessionId required" });
     }
@@ -11270,30 +11318,46 @@ exports.analyzeAiSession = onRequest(
     const analysisRef = db.collection("callAnalysis").doc(analysisId);
 
     try {
-      const snap = await sessionRef.get();
+      const [snap, flags] = await Promise.all([
+        sessionRef.get(),
+        featureFlagsLib.getFeatureFlags(db),
+      ]);
       if (!snap.exists) return res.status(404).json({ error: "Session not found" });
       const session = snap.data();
       if (session.uid !== uid) return res.status(403).json({ error: "Not your session" });
       if (session.status === "analyzed") {
-        return res.status(200).json({ ok: true, analysisId, alreadyDone: true });
+        const prevDoc = await analysisRef.get().catch(() => null);
+        const prev = prevDoc && prevDoc.exists ? prevDoc.data() : null;
+        return res.status(200).json({
+          ok: true,
+          analysisId,
+          alreadyDone: true,
+          analysis: prev || null,
+          benchmark: prev?.benchmark || null,
+        });
       }
 
-      // Only the learner spoken words are graded. AInur turns are prompts, not
-      // performance, and feeding them in would let the model grade its own
-      // sentences and inflate the score.
+      // Only the learner spoken words are graded.
       const studentText = (session.turns || [])
         .filter((t) => t.role === "student")
         .map((t) => String(t.text || "").trim())
         .filter(Boolean)
         .join(" ");
 
-      const words = studentText ? studentText.split(/\s+/).length : 0;
-      // Under roughly a minute of speech there is nothing to score, and a thin
-      // report reads worse than no report. Same reasoning as the two-minute
-      // floor on call analysis.
-      if (words < 60) {
-        await sessionRef.set({ status: "done", tooShort: true }, { merge: true });
-        return res.status(200).json({ ok: false, reason: "too-short", words });
+      const gate = speechGate.assessSpeech({ transcript: studentText, source: "describe" });
+      if (flags.speechGateEnabled !== false && gate.status !== "ok") {
+        await sessionRef.set({
+          status: "done",
+          tooShort: gate.status === "too_little_speech",
+          gateStatus: gate.status,
+          realWords: gate.realWords,
+        }, { merge: true });
+        return res.status(200).json({
+          ok: false,
+          reason: gate.status === "no_speech" ? "no-speech" : "too-short",
+          gateStatus: gate.status,
+          words: gate.realWords,
+        });
       }
 
       await analysisRef.set({
@@ -11302,27 +11366,165 @@ exports.analyzeAiSession = onRequest(
         timestamp: admin.firestore.FieldValue.serverTimestamp(),
       }, { merge: true });
 
-      const userSnap = await db.collection("users").doc(uid).get();
+      const todayKey = bakuDateStr();
+      const monthKey = agentMonth(Date.now());
+      const [userSnap, cfgSnap, userUsageSnap, dailyBudgetSnap, monthUsageSnap] = await Promise.all([
+        db.collection("users").doc(uid).get(),
+        db.collection("appConfig").doc("analysis").get().catch(() => null),
+        db.collection("aiUsage").doc(`${uid}_${todayKey}`).get().catch(() => null),
+        db.collection("describeBudget").doc(todayKey).get().catch(() => null),
+        db.collection("agentUsage").doc(monthKey).get().catch(() => null),
+      ]);
       const u = userSnap.exists ? userSnap.data() : {};
-      const lang = reportLanguageFor(u);
+      const cfg = cfgSnap && cfgSnap.exists ? (cfgSnap.data() || {}) : {};
+      const allowedLangs = ["az", "tr", "ru", "en"];
+      const lang = allowedLangs.includes(uiLang) ? uiLang : reportLanguageFor(u);
+      const cefr = describeAnalysis.normalizeCefr(u.level || session.level || "B1");
 
-      // Real speaking time, summed from the turns. This was estimated from the
-      // word count at an assumed 120 wpm, which meant a slow speaker was told
-      // they had spoken for half as long as they really had — and the pace
-      // figure derived from it was circular, since it divided words by a
-      // duration that had itself been computed from those words.
       const measured = (session.turns || [])
         .filter((t) => t.role === "student" && Number.isFinite(t.sec))
         .reduce((sum, t) => sum + t.sec, 0);
-      const spokenSeconds = measured > 0 ? measured : Math.round((words / 120) * 60);
+      const spokenSeconds = Math.min(
+        describeAnalysis.DESCRIBE_MAX_AUDIO_SECONDS,
+        measured > 0 ? measured : Math.round((gate.realWords / 110) * 60),
+      );
 
-      const prompt = buildAnalysisPrompt(studentText.slice(0, MAX_TRANSCRIPT_CHARS), lang);
-      const raw = await callAnalysisLLM(prompt, db, lang);
-      const analysis = normalizeAnalysis(raw, { analyzeSeconds: spokenSeconds, transcript: studentText });
+      // Sanitize optional inline audio parts (capped at 5 clips & 2.5 MB decoded).
+      const validAudioParts = [];
+      let totalDecodedBytes = 0;
+      if (Array.isArray(audioParts)) {
+        for (const p of audioParts.slice(0, 5)) {
+          if (!p || typeof p.data !== "string" || p.data.length < 200) continue;
+          const approxBytes = Math.ceil((p.data.length * 3) / 4);
+          if (totalDecodedBytes + approxBytes > describeAnalysis.DESCRIBE_MAX_AUDIO_BYTES) break;
+          const mimeType = String(p.mimeType || "audio/webm").includes("mp4") ? "audio/mp4" : "audio/webm";
+          validAudioParts.push({ mimeType, data: p.data });
+          totalDecodedBytes += approxBytes;
+        }
+      }
+
+      // 1. Primary path: Gemini Flash-Lite Audio (thinking OFF, budget guarded).
+      let analysis = null;
+      let finalTranscript = studentText;
+      const budgetVerdict = describeAnalysis.describeGeminiAllowed({
+        flags,
+        cfg,
+        userDailyCalls: Number(userUsageSnap?.data()?.describeGeminiCalls) || 0,
+        globalDailyUsd: Number(dailyBudgetSnap?.data()?.usd) || 0,
+        globalMonthlyUsd: Number(monthUsageSnap?.data()?.describeUsd) || 0,
+      });
+
+      let geminiKey = "";
+      try { geminiKey = GEMINI_API_KEY.value(); } catch { geminiKey = process.env.GEMINI_API_KEY || ""; }
+
+      if (budgetVerdict.allowed && geminiKey) {
+        const model = describeAnalysis.describeGeminiModel(cfg);
+        try {
+          const prompt = describeAnalysis.buildDescribeAudioPrompt({
+            lang,
+            cefr,
+            transcriptHint: studentText,
+            hasAudio: validAudioParts.length > 0,
+          });
+          const { json, usage } = await agentGemini.callGemini({
+            apiKey: geminiKey,
+            model,
+            prompt,
+            schema: describeAnalysis.DESCRIBE_GEMINI_SCHEMA,
+            media: validAudioParts,
+            maxOutputTokens: describeAnalysis.DESCRIBE_MAX_OUTPUT_TOKENS,
+            timeoutMs: 60 * 1000,
+            thinking: false,
+          });
+          const cost = agentGemini.costUsd(usage, model, Date.now());
+          const inc = admin.firestore.FieldValue.increment;
+          await Promise.all([
+            db.collection("agentUsage").doc(monthKey).set({
+              describeUsd: inc(cost.usd),
+              describeCalls: inc(1),
+              describeInputTokens: inc(cost.input),
+              describeOutputTokens: inc(cost.output),
+            }, { merge: true }).catch(() => null),
+            db.collection("describeBudget").doc(todayKey).set({
+              date: todayKey,
+              usd: inc(cost.usd),
+              calls: inc(1),
+              updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            }, { merge: true }).catch(() => null),
+            db.collection("aiUsage").doc(`${uid}_${todayKey}`).set({
+              uid,
+              date: todayKey,
+              describeGeminiCalls: inc(1),
+              updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            }, { merge: true }).catch(() => null),
+          ]);
+
+          if (flags.speechGateEnabled !== false && json?.noSpeech === true) {
+            await sessionRef.set({ status: "done", gateStatus: "no_speech", realWords: 0 }, { merge: true });
+            return res.status(200).json({ ok: false, reason: "no-speech", gateStatus: "no_speech", words: 0 });
+          }
+
+          const heard = typeof json?.transcript === "string" && json.transcript.trim().length >= 10
+            ? json.transcript.trim().slice(0, MAX_TRANSCRIPT_CHARS)
+            : studentText;
+          const postGate = speechGate.assessSpeech({ transcript: heard, source: "describe" });
+          finalTranscript = heard;
+          analysis = describeAnalysis.normalizeDescribeResult(json, {
+            realWords: Math.max(gate.realWords, postGate.realWords),
+            spokenSeconds,
+            transcript: heard,
+            engine: validAudioParts.length > 0 ? "gemini-audio" : "gemini-text",
+            model,
+          });
+          console.log("[analyzeAiSession] Gemini done:", model, `audioParts=${validAudioParts.length}`, `$${cost.usd.toFixed(5)}`);
+        } catch (ge) {
+          console.warn("[analyzeAiSession] Gemini failed, falling back to text LLM:", ge.message);
+        }
+      } else {
+        console.log("[analyzeAiSession] Gemini skipped:", budgetVerdict.reason);
+      }
+
+      // 2. Automatic fallback: existing DeepSeek/Groq text pipeline mapped into 4x25 rubric.
+      if (!analysis) {
+        const prompt = buildAnalysisPrompt(studentText.slice(0, MAX_TRANSCRIPT_CHARS), lang === "en" ? "az" : lang);
+        const raw = await callAnalysisLLM(prompt, db, lang === "en" ? "az" : lang);
+        const legacy = normalizeAnalysis(raw, { analyzeSeconds: spokenSeconds, transcript: studentText });
+        analysis = describeAnalysis.adaptFallbackToDescribe(legacy, {
+          realWords: gate.realWords,
+          spokenSeconds,
+          transcript: studentText,
+        });
+      }
+
+      // 3. 1-read CEFR histogram benchmark (#9a) — only >=30 real words update histogram.
+      const finalWords = analysis.realWords || gate.realWords;
+      const histRef = db.collection("describeBenchmarks").doc(cefr);
+      if (finalWords >= describeAnalysis.RANKING_MIN_WORDS) {
+        const bKey = describeAnalysis.bucketKeyForScore(analysis.overallScore);
+        await histRef.set({
+          cefr,
+          totalSamples: admin.firestore.FieldValue.increment(1),
+          buckets: { [bKey]: admin.firestore.FieldValue.increment(1) },
+          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        }, { merge: true }).catch((he) => console.warn("[analyzeAiSession] histogram update failed:", he.message));
+      }
+
+      const [histSnap, ghostsSnap] = await Promise.all([
+        histRef.get().catch(() => null),
+        db.collection("describeGhosts").doc(cefr).get().catch(() => null),
+      ]);
+      const benchmark = describeAnalysis.computeBenchmarkView({
+        score: analysis.overallScore,
+        realWords: finalWords,
+        cefr,
+        histogramDoc: histSnap && histSnap.exists ? histSnap.data() : null,
+        ghostAttempts: ghostsSnap && ghostsSnap.exists ? ghostsSnap.data()?.attempts : [],
+      });
 
       await analysisRef.set({
         ...analysis,
-        transcript: studentText,
+        benchmark,
+        transcript: finalTranscript,
         status: "done",
         userId: uid,
         source: "ainur",
@@ -11336,9 +11538,7 @@ exports.analyzeAiSession = onRequest(
         ...analysis, userId: uid, status: "done", source: "ainur", durationSeconds: spokenSeconds,
       });
 
-      // AInur sessiyası da eyni sayğaclara yazır — proqres otağı üçün insan
-      // zəngi ilə AI praktikası arasında fərq yoxdur, ikisi də real nitqdir.
-      await updateLearnerInsights(db, uid, analysisId, analysis, studentText, {
+      await updateLearnerInsights(db, uid, analysisId, analysis, finalTranscript, {
         seconds: spokenSeconds,
         source: "ainur",
       });
@@ -11346,8 +11546,6 @@ exports.analyzeAiSession = onRequest(
       await sessionRef.set({ status: "analyzed", analysisId }, { merge: true });
       recordAiUsage(uid, { sessions: 1 });
 
-      // The whole point of the feature: the teacher sees it. Same rollup a
-      // human call writes, so the teacher page needs no special case.
       if (u.teacherId) {
         try {
           await db.collection("teachers").doc(u.teacherId).collection("roster").doc(uid).set({
@@ -11360,25 +11558,19 @@ exports.analyzeAiSession = onRequest(
         } catch (e) {
           console.warn("[analyzeAiSession] roster rollup failed:", e.message);
         }
-        // Eyni kart AInur sessiyası üçün də düşür: müəllim üçün şagirdin AI
-        // məşqi ilə insan zəngi arasında fərq yoxdur, ikisi də real nitqdir.
         await postAnalysisToTeacherChat(
           db, uid, u.teacherId, analysisId, analysis, u.name || "");
       } else {
-        // No teacher, so no conversation the report could land in. AInur
-        // delivers it herself rather than leaving it somewhere the learner has
-        // to go looking for.
         await postAnalysisToAinurChat(db, uid, analysisId, analysis);
       }
 
-      // sendPushToUser resolves the token set and swallows its own failures.
       await sendPushToUser(db, uid, {
         key: "ai_report_ready",
         type: "analysis",
         url: "/history",
       });
 
-      return res.status(200).json({ ok: true, analysisId });
+      return res.status(200).json({ ok: true, analysisId, analysis, benchmark });
     } catch (e) {
       console.error("[analyzeAiSession] error:", e);
       await analysisRef.set({ status: "failed", error: "analysis-failed", userId: uid }, { merge: true }).catch(() => {});

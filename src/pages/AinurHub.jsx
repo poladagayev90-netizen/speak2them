@@ -8,6 +8,7 @@ import Button from '../components/ui/Button';
 import LessonHint from '../components/LessonHint';
 import useWarmupOffer from '../hooks/useWarmupOffer';
 import useFirstRunCopy from '../hooks/useFirstRunCopy';
+import { ainurText } from '../data/ainurCopy';
 import { WARMUP_AVATAR } from '../utils/warmupCall';
 import { GuestContext, isGuestUser } from '../utils/guest';
 import '../components/ai/ai.css';
@@ -30,28 +31,24 @@ const ACTIVITIES = [
   {
     id: 'describe',
     icon: ImageIcon,
-    title: 'Describe pictures',
-    blurb: 'Five photos. Say what you see, AInur asks for more.',
-    minutes: 8,
+    titleKey: 'hub.photo.title',
+    blurbKey: 'hub.photo.blurb',
+    minutes: 5,
     to: '/practice',
   },
   {
     id: 'describe-video',
     icon: VideoIcon,
-    title: 'Describe videos',
-    blurb: 'Five short clips. Tell AInur the story of what happened.',
-    minutes: 8,
+    titleKey: 'hub.video.title',
+    blurbKey: 'hub.video.blurb',
+    minutes: 5,
     to: '/practice?mode=video',
   },
-  // «Free talk» (/practice?mode=free) is no longer listed (Polad 2026-11-10:
-  // it made no sense here — open-ended talk is what real partners are for, and
-  // it ran on the old text-to-speech voice, not a call). The route still works
-  // for old links.
 ];
 
 const SOON = [
-  { id: 'debate', title: 'Debate', blurb: 'Argue a side against AInur.' },
-  { id: 'roleplay', title: 'Roleplay', blurb: 'A café, an interview, an airport.' },
+  { id: 'debate', titleKey: 'hub.debate.title', blurbKey: 'hub.debate.blurb' },
+  { id: 'roleplay', titleKey: 'hub.roleplay.title', blurbKey: 'hub.roleplay.blurb' },
 ];
 
 export default function AinurHub({ user }) {
@@ -63,7 +60,8 @@ export default function AinurHub({ user }) {
   // waits once the newcomer pressed «Not now» on Today (Polad 2026-11-08:
   // «sonra AInur panelində yer ala bilər»). Gone after the first real call.
   const warmupOffer = useWarmupOffer(user);
-  const { t } = useFirstRunCopy(user?.guideLanguage);
+  const { lang, t } = useFirstRunCopy(user?.guideLanguage);
+  const at = (key, vars) => ainurText(lang, key, vars);
 
   const openActivity = (to) => {
     if (isGuest) {
@@ -89,7 +87,7 @@ export default function AinurHub({ user }) {
             margin: '2px 0 0', fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--text-secondary)',
             lineHeight: 'var(--lh-body)',
           }}>
-            Speak any time. You get a report after every session.
+            {at('hub.sub')}
           </p>
         </div>
       </div>
@@ -125,7 +123,7 @@ export default function AinurHub({ user }) {
         </Card>
       )}
 
-      <p className="ui-section-label">Practice · {plainTopic(content.topic)}</p>
+      <p className="ui-section-label">{at('hub.section', { topic: plainTopic(content.topic) })}</p>
 
       {ACTIVITIES.filter((a) => VIDEOS_ENABLED || a.id !== 'describe-video').map((a) => {
         const Icon = a.icon;
@@ -151,16 +149,16 @@ export default function AinurHub({ user }) {
                 margin: 0, fontSize: 'var(--fs-h2)', fontWeight: 700,
                 color: 'var(--text-primary)', lineHeight: 'var(--lh-tight)',
               }}>
-                {a.title}
+                {at(a.titleKey)}
               </p>
               <p style={{
                 margin: '4px 0 0', fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--text-secondary)',
                 lineHeight: 'var(--lh-body)',
               }}>
-                {a.blurb}
+                {at(a.blurbKey)}
               </p>
               <p style={{ margin: '6px 0 0', fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--text-muted)' }}>
-                About {a.minutes} minutes
+                {at('hub.minutes', { n: a.minutes })}
               </p>
             </div>
             <div style={{ display: 'grid', placeItems: 'center', paddingRight: 'var(--s-3)' }}>
@@ -170,19 +168,19 @@ export default function AinurHub({ user }) {
         );
       })}
 
-      <LessonHint user={user} moduleId="describe" text="Not sure what to say about a photo?" />
+      <LessonHint user={user} moduleId="describe" text={at('hub.hint')} />
 
-      <p className="ui-section-label" style={{ marginTop: 'var(--s-6)' }}>Coming next</p>
+      <p className="ui-section-label" style={{ marginTop: 'var(--s-6)' }}>{at('hub.soon')}</p>
       {SOON.map((a) => (
         <Card key={a.id} padding="md" style={{ marginBottom: 'var(--s-3)', opacity: 0.6 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--s-3)' }}>
             <Lock size={16} strokeWidth={1.75} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
             <div style={{ flex: 1, minWidth: 0 }}>
               <p style={{ margin: 0, fontSize: 'var(--fs-body)', fontWeight: 600, color: 'var(--text-primary)' }}>
-                {a.title}
+                {at(a.titleKey)}
               </p>
               <p style={{ margin: '2px 0 0', fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--text-secondary)' }}>
-                {a.blurb}
+                {at(a.blurbKey)}
               </p>
             </div>
           </div>
@@ -194,7 +192,7 @@ export default function AinurHub({ user }) {
           marginTop: 'var(--s-5)', fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--text-muted)',
           lineHeight: 'var(--lh-body)',
         }}>
-          Your teacher can see the report from each session.
+          {at('hub.teacherNote')}
         </p>
       )}
     </div>

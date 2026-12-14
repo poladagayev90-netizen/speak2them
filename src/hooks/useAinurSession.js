@@ -49,8 +49,15 @@ const VOICE_THRESHOLD = 0.045;  // peak amplitude that counts as speech
 // silence delay above: a learner looking at a new photograph and thinking about
 // how to start needs longer than a learner mid-sentence, not less.
 const NO_VOICE_GRACE_MS = 16000;
+const INTERIM_CAPTION_MS = 3500;
+const MAX_INTERIM_BYTES = 1800000;
 
-export default function useAinurSession({ onSegment }) {
+export default function useAinurSession({
+  onSegment,
+  onInterimAudio = null,
+  micDeniedMsg = 'SpeakLab needs your microphone. Allow access and tap again.',
+  noRecorderMsg = 'This browser cannot record audio.',
+}) {
   const [status, setStatus] = useState('idle'); // idle | listening | sending | speaking | held
   const [active, setActive] = useState(false);  // is the session running?
   const [level, setLevel] = useState(0);
@@ -67,19 +74,20 @@ export default function useAinurSession({ onSegment }) {
   const lastVoiceAtRef = useRef(0);
   const heardVoiceRef = useRef(false);
   const autoStopRef = useRef(null);
+  const interimTimerRef = useRef(null);
+  const interimInFlightRef = useRef(false);
+  const lastInterimChunksRef = useRef(0);
   // Set by submit(): this segment is ending because the learner said it was
   // finished, not because the room went quiet.
   const submitRef = useRef(false);
-  // The session is running but something else owns the audio right now — AInur
-  // saying a line out loud through the same speaker the microphone can hear. A
-  // held loop keeps the stream and the session alive and simply does not open a
-  // recorder, so her question cannot be recorded and sent back as the learner's
-  // own words. Set by a segment handler returning `hold: true`, cleared by
-  // resume().
   const pausedRef = useRef(false);
   const audioElRef = useRef(null);
   const onSegmentRef = useRef(onSegment);
   onSegmentRef.current = onSegment;
+  const onInterimRef = useRef(onInterimAudio);
+  onInterimRef.current = onInterimAudio;
+  const msgsRef = useRef({ micDeniedMsg, noRecorderMsg });
+  msgsRef.current = { micDeniedMsg, noRecorderMsg };
 
   const stopMeter = useCallback(() => {
     if (rafRef.current) { cancelAnimationFrame(rafRef.current); rafRef.current = null; }
@@ -109,7 +117,7 @@ export default function useAinurSession({ onSegment }) {
       try {
         stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       } catch {
-        setError('SpeakLab needs your microphone. Allow access and tap again.');
+        setError(msgsRef.current.micDeniedMsg);
         activeRef.current = false;
         setActive(false);
         setStatus('idle');
@@ -164,7 +172,7 @@ export default function useAinurSession({ onSegment }) {
       try { mr = type ? new MediaRecorder(stream, { mimeType: type }) : new MediaRecorder(stream); break; } catch { /* next */ }
     }
     if (!mr) {
-      setError('This browser cannot record audio.');
+      setError(msgsRef.current.noRecorderMsg);
       activeRef.current = false; setActive(false); setStatus('idle');
       return;
     }
@@ -176,6 +184,9 @@ export default function useAinurSession({ onSegment }) {
     // ceiling, a tap, the session ending — the audio goes to onSegment.
     mr.onstop = async () => {
       if (autoStopRef.current) { clearInterval(autoStopRef.current); autoStopRef.current = null; }
+      if (interimTimerRef.current) { clearInterval(interimTimerRef.current); interimTimerRef.current = null; }
+      interimInFlightRef.current = false;
+      lastInterimChunksRef.current = 0;
       const blob = new Blob(chunksRef.current, { type: mr.mimeType || 'audio/webm' });
       chunksRef.current = [];
       recorderRef.current = null;
@@ -242,6 +253,27 @@ export default function useAinurSession({ onSegment }) {
     mr.start(250);
     setStatus('listening');
 
+    // Wave 2 (#7.2): single-MediaRecorder pseudo-live captions.
+    // Reuses the EXACT same chunksRef stream (zero SpeechRecognition / zero
+    // Android mic collision). Strictly serialized, silent on network failure.
+    lastInterimChunksRef.current = 0;
+    interimInFlightRef.current = false;
+    if (interimTimerRef.current) clearInterval(interimTimerRef.current);
+    interimTimerRef.current = setInterval(() => {
+      const cb = onInterimRef.current;
+      const rec = recorderRef.current;
+      if (!cb || !activeRef.current || !rec || rec.state !== 'recording') return;
+      if (!heardVoiceRef.current || interimInFlightRef.current) return;
+      if (chunksRef.current.length <= lastInterimChunksRef.current) return;
+      const snapBlob = new Blob(chunksRef.current, { type: rec.mimeType || 'audio/webm' });
+      if (snapBlob.size < 2000 || snapBlob.size > MAX_INTERIM_BYTES) return;
+      lastInterimChunksRef.current = chunksRef.current.length;
+      interimInFlightRef.current = true;
+      Promise.resolve(cb(snapBlob))
+        .catch(() => {})
+        .finally(() => { interimInFlightRef.current = false; });
+    }, INTERIM_CAPTION_MS);
+
     autoStopRef.current = setInterval(() => {
       const rec = recorderRef.current;
       if (!rec || rec.state !== 'recording') return;
@@ -300,6 +332,8 @@ export default function useAinurSession({ onSegment }) {
     pausedRef.current = false;
     submitRef.current = false;
     if (autoStopRef.current) { clearInterval(autoStopRef.current); autoStopRef.current = null; }
+    if (interimTimerRef.current) { clearInterval(interimTimerRef.current); interimTimerRef.current = null; }
+    interimInFlightRef.current = false;
     const rec = recorderRef.current;
     if (rec && rec.state === 'recording') rec.stop();
     recorderRef.current = null;
@@ -319,6 +353,7 @@ export default function useAinurSession({ onSegment }) {
   useEffect(() => () => {
     activeRef.current = false;
     if (autoStopRef.current) clearInterval(autoStopRef.current);
+    if (interimTimerRef.current) clearInterval(interimTimerRef.current);
     stopPlayback();
     releaseMic();
   }, [releaseMic, stopPlayback]);

@@ -1094,6 +1094,24 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Wave 2 (#9a) 1-read CEFR histogram aggregates (describeBenchmarks/{cefr}):
+    // anonymous bucket counts only (cefr, totalSamples, buckets.b0..b9, updatedAt)
+    // — zero PII. Written exclusively by Cloud Function analyzeAiSession via
+    // Admin SDK; signed-in learners may only read valid CEFR band documents.
+    match /describeBenchmarks/{cefr} {
+      allow read: if isSignedIn() && cefr in ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+      allow write: if false;
+    }
+
+    // Wave 2 (#9a) consented real historical benchmark attempts
+    // (describeGhosts/{cefr}), admin-managed. Direct client reads are admin-only;
+    // learners receive sanitized consented rows solely through the
+    // analyzeAiSession HTTP response.
+    match /describeGhosts/{cefr} {
+      allow read: if isAdmin();
+      allow write: if isAdmin() && cefr in ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+    }
+
     // DİQQƏT: slotRuns üçün də QƏSDƏN match bloku yoxdur — onlar yalnız
     // "bu push artıq göndərilib" markerləridir, client-in nə oxumağa, nə də
     // yazmağa ehtiyacı var. Client yaza bilsəydi, xatırlatmaları susdura bilərdi.
@@ -1105,8 +1123,10 @@ service cloud.firestore {
     // Buraya "rahatlıq üçün" read əlavə etmək bütün kodları ifşa edər.
 
     // NOTE: matchRequests/{reqId} has NO match block on purpose — it is the
-    // server-only idempotency store for matchNewcomerNow (Admin SDK). The
-    // catch-all below denies all client reads and writes.
+    // server-only idempotency store for matchNewcomerNow (Admin SDK).
+    // describeBudget/{date} (Wave 2 #7.5 daily Gemini budget meter written by
+    // analyzeAiSession) likewise has NO match block on purpose (Admin SDK only).
+    // The catch-all below denies all client reads and writes to both.
 
     match /{document=**} {
       allow read, write: if false;
