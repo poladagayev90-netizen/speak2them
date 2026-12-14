@@ -1062,9 +1062,10 @@ service cloud.firestore {
       allow create, update: if isAdmin() && validAdminNote();
     }
 
-    // Wave 1 kill switches (config/flags: speechGateEnabled, autoMatchP1Enabled,
-    // geminiEnabled). Signed-in clients read once per session; only admins write.
-    // Every other config/* document remains denied by the catch-all below.
+    // Wave 1 + Wave 3 kill switches (config/flags: speechGateEnabled,
+    // autoMatchP1Enabled, geminiEnabled, entryGatewayEnabled). Signed-in
+    // clients read once per session; only admins write. Every other config/*
+    // document remains denied by the catch-all below.
     match /config/flags {
       allow read: if isSignedIn();
       allow write: if isAdmin();
@@ -1081,7 +1082,10 @@ service cloud.firestore {
         && d.keys().hasOnly(['uid', 'event', 'at', 'meta'])
         && d.uid == request.auth.uid
         && d.event is string
-        && d.event in ['onboarding_started', 'onboarding_completed', 'first_call_requested', 'active']
+        && d.event in [
+          'onboarding_started', 'onboarding_completed', 'first_call_requested',
+          'gateway_choice', 'gateway_first_win', 'active'
+        ]
         && d.at == request.time
         && (!('meta' in d) || (d.meta is map && d.meta.size() <= 8))
         && ((d.event != 'active' && docId == request.auth.uid + '__' + d.event)

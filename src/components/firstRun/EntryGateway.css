@@ -1,0 +1,107 @@
+/* Wave 3 (#6, #8): Open Entry Gateway — Plum Design System strictly, zero glow. */
+.gw-page {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--s-5) var(--s-4);
+  background: var(--bg-primary);
+}
+.gw-shell {
+  width: 100%;
+  max-width: 460px;
+  display: grid;
+  gap: var(--s-4);
+}
+.gw-logo {
+  display: flex;
+  justify-content: center;
+}
+.gw-head {
+  display: grid;
+  gap: var(--s-2);
+  text-align: center;
+  justify-items: center;
+}
+.gw-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: var(--r-pill, 999px);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.gw-title {
+  margin: 0;
+  font-size: var(--fs-h2, 24px);
+  font-weight: 800;
+  line-height: 1.22;
+  color: var(--text-primary);
+}
+.gw-sub {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  max-width: 38ch;
+}
+
+.gw-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl, 20px);
+  padding: var(--s-5);
+  box-shadow: var(--glass-lift);
+  display: grid;
+  gap: var(--s-3);
+}
+.gw-card--ai {
+  border-color: var(--ai-ring);
+}
+.gw-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.gw-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: var(--r-pill, 999px);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+}
+.gw-badge--ai {
+  background: var(--ai-soft);
+  color: var(--ai);
+}
+.gw-card-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--text-primary);
+}
+.gw-card-body {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+.gw-card-actions {
+  display: grid;
+  gap: var(--s-2);
+  margin-top: var(--s-1);
+}
+.gw-foot {
+  display: flex;
+  justify-content: center;
+}

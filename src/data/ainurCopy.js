@@ -131,6 +131,9 @@ export const AINUR_COPY = {
     'res.bench.peersTitle': '{cefr} real cəhdlərlə müqayisə',
     'res.bench.you': 'Sən',
     'res.confidenceLow': 'Qısa nümunə · daha uzun danışdıqca bal daha da dəqiqləşir',
+    'res.gateway.title': 'Əla başlanğıc! İndi real partnyorla sına?',
+    'res.gateway.sub': 'Gördüyün kimi rahatdır — səviyyənə uyğun partnyor tapıb ilk canlı praktikanı təyin edək.',
+    'res.gateway.cta': 'Real partnyor tap',
   },
 
   tr: {
@@ -234,6 +237,9 @@ export const AINUR_COPY = {
     'res.bench.peersTitle': '{cefr} gerçek denemelerle karşılaştırma',
     'res.bench.you': 'Sen',
     'res.confidenceLow': 'Kısa örnek · daha uzun konuştukça puan daha da netleşir',
+    'res.gateway.title': 'Harika başlangıç! Şimdi gerçek partnerle dene?',
+    'res.gateway.sub': 'Gördüğün gibi rahat — seviyene uygun bir partner bulup ilk canlı pratiğini ayarlayalım.',
+    'res.gateway.cta': 'Gerçek partner bul',
   },
 
   ru: {
@@ -337,6 +343,9 @@ export const AINUR_COPY = {
     'res.bench.peersTitle': 'Сравнение с реальными попытками {cefr}',
     'res.bench.you': 'Ты',
     'res.confidenceLow': 'Короткая запись · чем больше слов, тем точнее оценка',
+    'res.gateway.title': 'Отличный старт! Попробуем с живым партнёром?',
+    'res.gateway.sub': 'Всё просто — подберём партнёра твоего уровня и назначим первую живую практику.',
+    'res.gateway.cta': 'Найти живого партнёра',
   },
 
   en: {
@@ -440,6 +449,9 @@ export const AINUR_COPY = {
     'res.bench.peersTitle': 'Compare with real {cefr} attempts',
     'res.bench.you': 'You',
     'res.confidenceLow': 'Short sample · speaking longer makes your score even sharper',
+    'res.gateway.title': 'Great start! Ready for a real partner?',
+    'res.gateway.sub': 'Now that you have warmed up, let us match you with a real speaking partner at your level.',
+    'res.gateway.cta': 'Find my real partner',
   },
 };
 

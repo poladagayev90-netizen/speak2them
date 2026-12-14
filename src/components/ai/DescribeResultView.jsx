@@ -1,5 +1,5 @@
 import React from 'react';
-import { Award, ArrowRight, CheckCircle2, Quote, RotateCcw, Sparkles, TrendingUp, Lock } from 'lucide-react';
+import { Award, ArrowRight, CheckCircle2, Quote, RotateCcw, Sparkles, TrendingUp, Lock, Users } from 'lucide-react';
 import Button from '../ui/Button';
 import { ainurText } from '../../data/ainurCopy';
 import './ai.css';
@@ -21,6 +21,7 @@ export default function DescribeResultView({
   benchmark,
   analysisId,
   lang = 'en',
+  onFindPartner = null,
   onOpenReport,
   onPracticeAgain,
   onBackToday,
@@ -179,10 +180,24 @@ export default function DescribeResultView({
         </section>
       )}
 
+      {/* 6b. Wave 3 (#6, #8): 90-second first-win bridge → Real Partner CTA */}
+      {onFindPartner && (
+        <section className="ai-res-card ai-res-gateway">
+          <div className="ai-res-card-head">
+            <Users size={16} strokeWidth={2.2} aria-hidden="true" />
+            <h3>{at('res.gateway.title')}</h3>
+          </div>
+          <p className="ai-res-note">{at('res.gateway.sub')}</p>
+          <Button variant="primary" size="lg" full icon={<Users size={17} aria-hidden="true" />} onClick={onFindPartner}>
+            {at('res.gateway.cta')}
+          </Button>
+        </section>
+      )}
+
       {/* 7. Actions */}
       <div className="ai-res-actions">
         {analysisId && onOpenReport && (
-          <Button variant="ai" size="lg" full onClick={onOpenReport}>
+          <Button variant={onFindPartner ? 'secondary' : 'ai'} size={onFindPartner ? 'md' : 'lg'} full onClick={onOpenReport}>
             {at('done.fullReport')}
           </Button>
         )}

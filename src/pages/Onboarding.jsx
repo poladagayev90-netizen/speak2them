@@ -25,6 +25,7 @@ import useBackButton from '../hooks/useBackButton';
 import { pushPermission, askPush } from '../utils/pushOptIn';
 import TimeGrid, { PaintModes } from '../components/plan/TimeGrid';
 import useFirstRunCopy from '../hooks/useFirstRunCopy';
+import { getFeatureFlags } from '../utils/featureFlags';
 import { recordFunnelMilestone } from '../utils/funnelEvents';
 import './Onboarding.css';
 
@@ -395,13 +396,14 @@ export default function Onboarding({ user }) {
       }, { merge: true });
       try { sessionStorage.removeItem(draftKey(uid)); } catch { /* ignore */ }
       recordFunnelMilestone(uid, 'onboarding_completed', { level, goal, lang });
-      // Newcomers go straight to the instant first-match reveal (2026-11-22),
-      // replacing the old forced /intro WhatsApp screen. WhatsApp stays
-      // mandatory above; learners already practising or editing return home.
+      // Wave 3 (#6, #8): Newcomers enter the open Entry Gateway ("2-min practice
+      // first OR real partner now?"), kill-switchable via config/flags.entryGatewayEnabled.
       if (location.state?.returnTo) {
         navigate(location.state.returnTo, { replace: true });
       } else if (needsIntro(user)) {
-        navigate('/first-match', { replace: true, state: { timeZone } });
+        const flags = await getFeatureFlags();
+        const dest = flags.entryGatewayEnabled === false ? '/first-match' : '/gateway';
+        navigate(dest, { replace: true, state: { timeZone } });
       } else {
         navigate('/', { replace: true });
       }

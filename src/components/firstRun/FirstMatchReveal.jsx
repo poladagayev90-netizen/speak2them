@@ -302,6 +302,9 @@ export default function FirstMatchReveal({ user }) {
             <h1 className="fm-title">{t('fm.fallbackTitle')}</h1>
             <p className="fm-sub">{t('fm.fallbackSub')}</p>
             <div className="fm-actions">
+              <Button full variant="ai" icon={<Sparkles size={16} aria-hidden="true" />} onClick={() => navigate('/practice?gateway=1', { replace: true, state: { timeZone } })}>
+                {t('fm.practiceNow')}
+              </Button>
               <Button full variant="primary" onClick={() => navigate('/plan', { replace: true })}>
                 {t('fm.openPlan')}
               </Button>

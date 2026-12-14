@@ -59,6 +59,7 @@ const Feedback = React.lazy(() => import('./pages/Feedback'));
 const DailyHub = React.lazy(() => import('./pages/DailyHub'));
 const Onboarding = React.lazy(() => import('./pages/Onboarding'));
 const IntroBooking = React.lazy(() => import('./pages/IntroBooking'));
+const EntryGateway = React.lazy(() => import('./components/firstRun/EntryGateway'));
 const FirstMatchReveal = React.lazy(() => import('./components/firstRun/FirstMatchReveal'));
 const PlacementTest = React.lazy(() => import('./pages/PlacementTest'));
 const Packages = React.lazy(() => import('./pages/Packages'));
@@ -233,6 +234,7 @@ function AppShell({ user }) {
           {/* Old links (and Register on a stale bundle) still point here. */}
           <Route path="/survey" element={<Navigate to="/onboarding" replace />} />
           <Route path="/intro" element={authedOnly(<IntroBooking user={user} />)} />
+          <Route path="/gateway" element={authedOnly(<EntryGateway user={user} />)} />
           <Route path="/first-match" element={authedOnly(<FirstMatchReveal user={user} />)} />
           <Route path="/partner" element={authedOnly(<PartnerDashboard user={user} />)} />
           <Route path="/placement" element={authedOnly(<PlacementTest user={user} />)} />

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ChevronLeft, CheckCircle2, Loader2, MicOff } from 'lucide-react';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { ChevronLeft, CheckCircle2, Loader2, MicOff, Users } from 'lucide-react';
 import { auth } from '../firebase';
 import { FUNCTIONS_BASE } from '../constants';
 import { getTodayContent } from '../data/weeklyContent';
@@ -9,6 +9,7 @@ import { resolveFirstRunLang } from '../utils/firstRunLang';
 import { fetchTopicImages } from '../utils/fetchTopicImages';
 import { videosForTopic, VIDEOS_ENABLED } from '../utils/fetchTopicVideos';
 import { plainTopic } from '../utils/topicLabel';
+import { recordFunnelMilestone } from '../utils/funnelEvents';
 import useAinurSession from '../hooks/useAinurSession';
 import {
   speakLine, stopSpeaking, primeLine, hasLine,
@@ -22,6 +23,7 @@ import Button from '../components/ui/Button';
 import '../components/ai/ai.css';
 
 const PICTURES_PER_SESSION = 5;
+const GATEWAY_PICTURES = 2; // Wave 3 (#6, #8): brisk 90-second first-win warm-up
 const ANSWERS_PER_PICTURE = 1;
 const CLOSING_READ_MS = 2800;
 const FREE_TURNS = 40;
@@ -48,9 +50,13 @@ function turnErrorFor(status, data, lang) {
 
 export default function AiActivity({ user }) {
   const navigate = useNavigate();
+  const location = useLocation();
   const [params] = useSearchParams();
   const isFree = params.get('mode') === 'free';
   const isVideo = VIDEOS_ENABLED && params.get('mode') === 'video';
+  const isGateway = params.get('gateway') === '1';
+  const sessionItems = isGateway ? GATEWAY_PICTURES : PICTURES_PER_SESSION;
+  const gatewayTimeZone = location.state?.timeZone || '';
   const lang = resolveFirstRunLang(user?.guideLanguage);
   const at = useCallback((key, vars) => ainurText(lang, key, vars), [lang]);
 
@@ -266,14 +272,14 @@ export default function AiActivity({ user }) {
     if (isFree) return undefined;
     let cancelled = false;
     if (isVideo) {
-      setImages(videosForTopic(content.day, PICTURES_PER_SESSION));
+      setImages(videosForTopic(content.day, sessionItems));
       return undefined;
     }
     fetchTopicImages(content.day, content.imageKeywords, content.manualImageUrls).then((list) => {
-      if (!cancelled) setImages((list || []).slice(0, PICTURES_PER_SESSION));
+      if (!cancelled) setImages((list || []).slice(0, sessionItems));
     });
     return () => { cancelled = true; };
-  }, [content, isFree, isVideo]);
+  }, [content, isFree, isVideo, sessionItems]);
 
   // Wave 2 (#7.1): native 4-language female static audio prompt (zero Deepgram on Describing!).
   const currentPrompt = useMemo(
@@ -394,6 +400,12 @@ export default function AiActivity({ user }) {
           analysis: data.analysis || null,
           benchmark: data.benchmark || null,
         });
+        if (isGateway && user?.uid) {
+          recordFunnelMilestone(user.uid, 'gateway_first_win', {
+            mode: isVideo ? 'video' : 'photo',
+            score: Number(data.analysis?.overallScore) || 0,
+          }).catch(() => {});
+        }
         setDone('ready');
       } else if (data.gateStatus === 'no_speech' || data.reason === 'no-speech') {
         setDone('no_speech');
@@ -405,7 +417,11 @@ export default function AiActivity({ user }) {
     } catch {
       setDone('error');
     }
-  }, [finishing, lang, navigate, stop]);
+  }, [finishing, isGateway, isVideo, lang, navigate, stop, user?.uid]);
+
+  const goFindPartner = useCallback(() => {
+    navigate('/first-match', { replace: true, state: { timeZone: gatewayTimeZone, fromGateway: true } });
+  }, [navigate, gatewayTimeZone]);
 
   // Wave 2 (#7.8): Swipe left (or Next tap) advances cleanly to the next photo/video.
   const handleSwipeNext = useCallback(() => {
@@ -473,6 +489,7 @@ export default function AiActivity({ user }) {
               benchmark={resultData.benchmark}
               analysisId={resultData.analysisId}
               lang={lang}
+              onFindPartner={isGateway ? goFindPartner : null}
               onOpenReport={() => navigate('/history', { state: { analysisId: resultData.analysisId } })}
               onPracticeAgain={restartSession}
               onBackToday={() => navigate('/')}
@@ -529,6 +546,11 @@ export default function AiActivity({ user }) {
                   </Button>
                 </>
               )}
+              {isGateway && done !== 'analyzing' && (
+                <Button variant="primary" size="md" full icon={<Users size={16} aria-hidden="true" />} onClick={goFindPartner}>
+                  {at('res.gateway.cta')}
+                </Button>
+              )}
               <Button variant="secondary" size="md" full onClick={() => navigate('/')}>
                 {at('done.backToday')}
               </Button>
@@ -556,8 +578,8 @@ export default function AiActivity({ user }) {
             {at('act.turns', { n: turnIndex })}
           </span>
         ) : (
-          <div className="ai-dots" aria-label={`${picIndex + 1} / ${images.length || PICTURES_PER_SESSION}`}>
-            {Array.from({ length: images.length || PICTURES_PER_SESSION }).map((_, i) => (
+          <div className="ai-dots" aria-label={`${picIndex + 1} / ${images.length || sessionItems}`}>
+            {Array.from({ length: images.length || sessionItems }).map((_, i) => (
               <span
                 key={i}
                 className={`ai-dot${i < picIndex ? ' ai-dot--done' : i === picIndex ? ' ai-dot--now' : ''}`}

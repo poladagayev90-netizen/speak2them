@@ -76,6 +76,7 @@ export default function BottomNav({ user }) {
   if (
     path === '/onboarding'
     || path === '/intro'
+    || path === '/gateway'
     || path === '/first-match'
     || path === '/warmup'
     || path.startsWith('/chat/')

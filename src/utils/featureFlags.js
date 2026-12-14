@@ -8,6 +8,7 @@ export const DEFAULT_FEATURE_FLAGS = Object.freeze({
   speechGateEnabled: true,
   autoMatchP1Enabled: true,
   geminiEnabled: true,
+  entryGatewayEnabled: true,
 });
 
 let cachedFlags = null;
@@ -19,6 +20,7 @@ function normalizeFlags(raw) {
     speechGateEnabled: src.speechGateEnabled !== false,
     autoMatchP1Enabled: src.autoMatchP1Enabled !== false,
     geminiEnabled: src.geminiEnabled !== false,
+    entryGatewayEnabled: src.entryGatewayEnabled !== false,
   });
 }
 

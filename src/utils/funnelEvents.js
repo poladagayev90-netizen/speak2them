@@ -8,6 +8,8 @@ import { db } from '../firebase';
 const CLIENT_EVENTS = new Set([
   'onboarding_started',
   'onboarding_completed',
+  'gateway_choice',
+  'gateway_first_win',
   'first_call_requested',
   'active',
 ]);
