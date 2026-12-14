@@ -6,7 +6,7 @@
 export const AINUR_PROMPTS = {
   az: {
     photo: [
-      'Bu şəkli necə təsvir edərdin? Nə görürsənsə, ingiliscə rahatca danış.',
+      'Bu şəkli necə təsvir edərdin? Nə görürsənsə, ingiliscə rahat danış.',
       'Bu şəkildə nələr görürsən? Gördüklərini öz sözlərinlə ingiliscə de.',
       'Burada nə baş verir? Detalları ingiliscə təsvir et.',
       'Bu şəkildə ilk diqqətini çəkən nədir? İngiliscə izah et.',
@@ -18,6 +18,10 @@ export const AINUR_PROMPTS = {
       'Bu klipdə kimlər var və nə edirlər? İngiliscə izah et.',
       'Videonun sonunda nə baş verdi? Hekayəni ingiliscə danış.',
       'Videoya bir də bax və bütün hadisəni ardıcıllıqla ingiliscə danış.',
+    ],
+    followup: [
+      'Əla gedirsən. İndi hələ işlətmədiyin sözlərdən də istifadə et.',
+      'Cəmi bir söz qaldı — onu da de, növbətiyə keçək.',
     ],
   },
   tr: {
@@ -35,6 +39,10 @@ export const AINUR_PROMPTS = {
       'Videonun sonunda ne oldu? Hikâyeyi İngilizce anlat.',
       'Videoyu bir daha izle ve tüm olayı sırasıyla İngilizce anlat.',
     ],
+    followup: [
+      'Harika gidiyorsun. Şimdi henüz kullanmadığın kelimeleri de ekle.',
+      'Sadece bir kelime kaldı — onu da söyle, sıradakine geçelim.',
+    ],
   },
   ru: {
     photo: [
@@ -51,6 +59,10 @@ export const AINUR_PROMPTS = {
       'Чем закончилось видео? Расскажи всю историю по-английски.',
       'Посмотри ещё раз и перескажи видео по порядку на английском.',
     ],
+    followup: [
+      'Отлично получается. Теперь добавь слова, которые ты ещё не использовал.',
+      'Осталось всего одно слово — скажи его, и пойдём дальше.',
+    ],
   },
   en: {
     photo: [
@@ -66,6 +78,10 @@ export const AINUR_PROMPTS = {
       'Describe this clip for me — who is in it and what are they doing?',
       'What happened at the end of the clip?',
       'Watch it again and tell me the whole story from start to finish.',
+    ],
+    followup: [
+      'Good. Now try using the words you have not said yet.',
+      'One word left. Say it and we will move on.',
     ],
   },
 };

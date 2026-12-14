@@ -13,10 +13,11 @@ test('AINUR_COPY has identical non-empty keys across az, tr, ru, and en', () => 
   }
 });
 
-test('AINUR_PROMPTS has 5 photo and 5 video prompts in all 4 languages with valid static CDN paths', () => {
+test('AINUR_PROMPTS has 5 photo, 5 video, and 2 followup prompts in all 4 languages with valid static CDN paths', () => {
   for (const lang of ['az', 'tr', 'ru', 'en']) {
     expect(AINUR_PROMPTS[lang].photo).toHaveLength(5);
     expect(AINUR_PROMPTS[lang].video).toHaveLength(5);
+    expect(AINUR_PROMPTS[lang].followup).toHaveLength(2);
     const p0 = ainurPromptFor(lang, 0, false);
     const v2 = ainurPromptFor(lang, 2, true);
     expect(p0.audioUrl).toBe(`/audio/ainur/${lang}/photo-0.mp3`);
