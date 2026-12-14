@@ -173,20 +173,20 @@
   line-height: 1.45;
 }
 .g5-target-words {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  display: block;
   font-size: 20px;
   font-weight: 800;
-  line-height: 1.4;
+  line-height: 1.5;
   color: var(--text-primary);
 }
 .g5-word {
-  padding: 2px 6px;
-  border-radius: 8px;
-  transition: background 180ms ease, color 180ms ease, transform 180ms ease;
+  display: inline;
+  padding: 1px 2px;
+  border-radius: 6px;
+  transition: background 180ms ease, color 180ms ease;
 }
 .g5-word.is-hit {
+  padding: 1px 5px;
   background: var(--ai-soft);
   color: var(--ai);
 }

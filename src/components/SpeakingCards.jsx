@@ -75,14 +75,20 @@ export default function SpeakingCards({ questions = [], lang: guideLang }) {
             loading={loadingTr}
             label={langLabel}
             onToggle={toggleTr}
-            surface="card"
+            surface="stage"
           />
         </div>
         <p className="sq-question">{currentQ}</p>
         {showTr && translated && (
           <p className="sq-translation" style={{
-            margin: '8px 0 0', fontSize: 15, fontWeight: 600, lineHeight: 1.45,
-            color: 'var(--text-secondary)',
+            margin: '10px 0 0',
+            paddingTop: 10,
+            width: '100%',
+            borderTop: '1px solid var(--stage-chip-border)',
+            fontSize: 15,
+            fontWeight: 600,
+            lineHeight: 1.45,
+            color: 'var(--stage-ink-soft)',
           }}>
             {translated}
           </p>

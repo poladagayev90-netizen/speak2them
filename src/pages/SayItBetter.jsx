@@ -253,10 +253,11 @@ export default function SayItBetter({ user }) {
               <div>
                 <p className="g5-xp-sub" style={{ marginBottom: 6, color: 'var(--ai)' }}>{gt('sib.sayThis')}</p>
                 <div className="g5-target-words">
-                  {(match?.tokens || current.better.split(/\s+/).map((word) => ({ word, hit: false }))).map((tok, i) => (
-                    <span key={`${tok.word}-${i}`} className={`g5-word${tok.hit ? ' is-hit' : ''}`}>
-                      {tok.word}
-                    </span>
+                  {(match?.tokens || current.better.split(/\s+/).map((word) => ({ word, hit: false }))).map((tok, i, arr) => (
+                    <React.Fragment key={`${tok.word}-${i}`}>
+                      <span className={`g5-word${tok.hit ? ' is-hit' : ''}`}>{tok.word}</span>
+                      {i < arr.length - 1 ? ' ' : ''}
+                    </React.Fragment>
                   ))}
                 </div>
               </div>
