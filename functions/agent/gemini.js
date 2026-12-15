@@ -39,7 +39,7 @@ async function callGemini({ apiKey, model, system, prompt, schema, media = [], m
       responseSchema: schema,
       temperature: 0.2,
       maxOutputTokens,
-      thinkingConfig: thinking === false ? { thinkingBudget: 0 } : { thinkingLevel: 'low' },
+      thinkingConfig: thinking === false ? { thinkingLevel: 'minimal' } : { thinkingLevel: 'low' },
     },
   });
   let last = null;
