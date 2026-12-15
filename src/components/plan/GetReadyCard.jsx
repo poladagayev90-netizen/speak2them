@@ -24,7 +24,7 @@ export default function GetReadyCard({ user, lang: propLang = null }) {
         onClick={() => navigate('/ai-chat')}
       >
         <span className="pl-quick-top">
-          <KolbiAvatar size={36} />
+          <KolbiAvatar size={44} animated />
           <ChevronRight size={16} className="pl-row-end" aria-hidden="true" />
         </span>
         <span className="pl-quick-main">

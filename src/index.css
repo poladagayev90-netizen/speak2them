@@ -1144,7 +1144,50 @@ code {
   100% { transform: translate(6px, -42px) scale(.9); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  [style*="logo-bubble"] { animation: none !important; opacity: .35; }
+  [style*="logo-bubble"],
+  .kolbi-mascot--alive .kolbi-body,
+  .kolbi-mascot--alive .kolbi-arm-wave,
+  .kolbi-mascot--alive .kolbi-b1,
+  .kolbi-mascot--alive .kolbi-b2,
+  .kolbi-mascot--alive .kolbi-b3 { animation: none !important; }
+}
+
+/* ── Living Kolbi Mascot animations (Wave 6.1) ─────────────────────────
+   Rising bubbles + occasional gentle scale breathe + friendly arm wave. */
+.kolbi-mascot--alive .kolbi-body {
+  transform-origin: 60px 72px;
+  animation: kolbi-breathe 5.2s ease-in-out infinite;
+}
+.kolbi-mascot--alive .kolbi-arm-wave {
+  transform-origin: 85px 67px;
+  animation: kolbi-wave 5.2s ease-in-out infinite;
+}
+.kolbi-mascot--alive .kolbi-b1 {
+  animation: kolbi-bubble-up 3.2s ease-out infinite;
+}
+.kolbi-mascot--alive .kolbi-b2 {
+  animation: kolbi-bubble-up 3.2s ease-out 1.1s infinite;
+}
+.kolbi-mascot--alive .kolbi-b3 {
+  animation: kolbi-bubble-up 3.2s ease-out 2.1s infinite;
+}
+@keyframes kolbi-breathe {
+  0%, 62%, 100% { transform: scale(1) translateY(0); }
+  74% { transform: scale(1.07) translateY(-2px); }
+  84% { transform: scale(0.99) translateY(0); }
+}
+@keyframes kolbi-wave {
+  0%, 60%, 100% { transform: rotate(0deg); }
+  68% { transform: rotate(-22deg); }
+  74% { transform: rotate(10deg); }
+  80% { transform: rotate(-18deg); }
+  87% { transform: rotate(6deg); }
+}
+@keyframes kolbi-bubble-up {
+  0%   { transform: translateY(4px) scale(0.45); opacity: 0; }
+  20%  { opacity: 0.95; }
+  75%  { opacity: 0.65; }
+  100% { transform: translateY(-22px) scale(1.05); opacity: 0; }
 }
 
 /* ── Word-level correction diff (Wave 6) ───────────────────────────────

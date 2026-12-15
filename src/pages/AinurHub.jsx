@@ -101,7 +101,7 @@ export default function AinurHub({ user }) {
   return (
     <div style={{ padding: 'var(--s-4)', paddingBottom: '120px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--s-3)', marginBottom: 'var(--s-5)' }}>
-        <KolbiAvatar size={54} animated />
+        <KolbiAvatar size={62} animated />
         <div style={{ flex: 1, minWidth: 0 }}>
           <h1 style={{
             margin: 0, fontSize: 'var(--fs-h1)', fontWeight: 800,
