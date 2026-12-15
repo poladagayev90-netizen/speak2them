@@ -126,3 +126,105 @@ export function whatsAppLink(number, name = '') {
   const text = `Salam${first ? ` ${first}` : ''}, SpeakLab-dan yazıram.`;
   return waHref(number, text);
 }
+
+// ── Multi-channel Contact (Wave 6: «Sənlə necə əlaqə saxlayaq?») ────────
+// Stored on onboarding/{uid} (owner + admin only) alongside backward-compatible
+// `whatsapp`:
+//   contactChannel: 'whatsapp' | 'instagram' | 'telegram' | 'app'
+//   contactHandle:  normalized username without leading '@' (for instagram/telegram)
+export const CONTACT_CHANNELS = ['whatsapp', 'instagram', 'telegram', 'app'];
+
+const IG_RE = /^[a-zA-Z0-9](?:[a-zA-Z0-9._]{0,28}[a-zA-Z0-9])?$/;
+const TG_RE = /^[a-zA-Z][a-zA-Z0-9_]{4,31}$/;
+
+export function normalizeInstagram(raw) {
+  let s = String(raw || '').trim();
+  if (!s) return '';
+  s = s.replace(/^https?:\/\/(?:www\.)?instagram\.com\//i, '').split(/[/?#]/)[0];
+  s = s.replace(/^@+/, '').trim();
+  if (!s || s.includes('..') || !IG_RE.test(s)) return '';
+  return s;
+}
+
+export function normalizeTelegram(raw) {
+  let s = String(raw || '').trim();
+  if (!s) return '';
+  s = s.replace(/^https?:\/\/(?:www\.)?(?:t\.me|telegram\.me)\//i, '').split(/[/?#]/)[0];
+  s = s.replace(/^@+/, '').trim();
+  if (!s || !TG_RE.test(s)) return '';
+  return s;
+}
+
+export function instagramLink(handle) {
+  const clean = normalizeInstagram(handle);
+  return clean ? `https://instagram.com/${encodeURIComponent(clean)}` : null;
+}
+
+export function telegramLink(handle) {
+  const clean = normalizeTelegram(handle);
+  return clean ? `https://t.me/${encodeURIComponent(clean)}` : null;
+}
+
+export function hasContact(ob) {
+  if (!ob) return false;
+  if (ob.contactChannel === 'app') return true;
+  if (ob.contactChannel === 'instagram') return !!normalizeInstagram(ob.contactHandle);
+  if (ob.contactChannel === 'telegram') return !!normalizeTelegram(ob.contactHandle);
+  return isWhatsApp(ob.whatsapp);
+}
+
+/**
+ * Resolves a learner's preferred contact channel for Admin views & summaries,
+ * staying 100% backward-compatible with legacy onboarding docs that only carry `whatsapp`.
+ */
+export function contactInfo(ob, name = '', message = '') {
+  if (!ob) return { channel: null, label: '', display: '', href: null };
+  const ch = ob.contactChannel || (ob.whatsapp ? 'whatsapp' : null);
+  if (ch === 'whatsapp' && ob.whatsapp) {
+    return {
+      channel: 'whatsapp',
+      label: 'WhatsApp',
+      display: ob.whatsapp,
+      href: message ? waHref(ob.whatsapp, message) : whatsAppLink(ob.whatsapp, name),
+    };
+  }
+  if (ch === 'instagram') {
+    const clean = normalizeInstagram(ob.contactHandle);
+    if (clean) {
+      return {
+        channel: 'instagram',
+        label: 'Instagram',
+        display: `@${clean}`,
+        href: instagramLink(clean),
+      };
+    }
+  }
+  if (ch === 'telegram') {
+    const clean = normalizeTelegram(ob.contactHandle);
+    if (clean) {
+      return {
+        channel: 'telegram',
+        label: 'Telegram',
+        display: `@${clean}`,
+        href: telegramLink(clean),
+      };
+    }
+  }
+  if (ch === 'app') {
+    return {
+      channel: 'app',
+      label: 'App only',
+      display: 'App notifications',
+      href: null,
+    };
+  }
+  if (ob.whatsapp) {
+    return {
+      channel: 'whatsapp',
+      label: 'WhatsApp',
+      display: ob.whatsapp,
+      href: message ? waHref(ob.whatsapp, message) : whatsAppLink(ob.whatsapp, name),
+    };
+  }
+  return { channel: null, label: '', display: '', href: null };
+}

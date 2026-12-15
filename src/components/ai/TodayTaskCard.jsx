@@ -4,6 +4,7 @@ import { Sparkles, ArrowRight } from 'lucide-react';
 import { plainTopic } from '../../utils/topicLabel';
 import Card from '../ui/Card';
 import Button from '../ui/Button';
+import KolbiAvatar from '../KolbiAvatar';
 import './ai.css';
 
 /**
@@ -28,16 +29,11 @@ export default function TodayTaskCard({ topic, hasTeacher }) {
           screen and it is asking a learner to talk to someone -- a picture of
           who that is does more than any label. */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--s-3)', marginBottom: 'var(--s-3)' }}>
-        <img
-          src="/ainur_plum.png"
-          alt=""
-          className="ai-avatar"
-          style={{ width: 60, height: 60 }}
-        />
+        <KolbiAvatar size={60} animated />
         <div style={{ minWidth: 0 }}>
           <p className="ui-section-label" style={{ color: 'var(--ai)', margin: 0 }}>
             <Sparkles size={12} strokeWidth={2} style={{ verticalAlign: '-1px', marginRight: 4 }} />
-            Today with AInur
+            Today with Kolbi
           </p>
           <h2 style={{
             margin: '2px 0 0',
@@ -58,7 +54,7 @@ export default function TodayTaskCard({ topic, hasTeacher }) {
         lineHeight: 'var(--lh-body)',
         color: 'var(--text-secondary)',
       }}>
-        Five pictures on {plainTopic(topic) || 'today’s topic'}. AInur listens and asks you
+        Five pictures on {plainTopic(topic) || 'today’s topic'}. Kolbi listens and asks you
         questions. About 8 minutes.
         {hasTeacher ? ' Your report goes to your teacher.' : ''}
       </p>

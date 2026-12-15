@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Activity, Bot, Home, LayoutDashboard, MessageCircle, FlaskConical, CalendarDays, Shield, GraduationCap } from 'lucide-react';
+import { Activity, Home, LayoutDashboard, MessageCircle, FlaskConical, CalendarDays, Shield, GraduationCap } from 'lucide-react';
+import { KolbiNavIcon } from './KolbiAvatar';
 import { subscribeToUnreadTotal } from '../utils/chat';
 import { subscribeToMyOffers } from '../utils/matchOffers';
 import { openOffers } from '../utils/planState';
@@ -65,8 +66,8 @@ export default function BottomNav({ user }) {
     isTeacher
       ? { icon: LayoutDashboard, label: pt('nav.dashboard'), route: '/teacher' }
       // The lighter purple, not the deep one: colour says who you are talking
-      // to, and this tab is the AI one. Every other tab leads to people.
-      : { icon: Bot, label: 'AInur', route: '/ai-chat', tourId: 'tour-ai-chat', accent: 'var(--ai)', soft: 'var(--ai-soft)' },
+      // to, and this tab is the AI mascot (Kolbi). Every other tab leads to people.
+      : { icon: KolbiNavIcon, label: 'Kolbi', route: '/ai-chat', tourId: 'tour-ai-chat', accent: 'var(--ai)', soft: 'var(--ai-soft)' },
   ];
 
   // Joining is a full-screen layer: the wizard, then instant first-match (or legacy /intro).

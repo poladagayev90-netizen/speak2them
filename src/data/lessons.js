@@ -31,7 +31,7 @@ export const lessonModules = [
     id: 'describe',
     title: 'Describe a picture',
     blurb: 'Turn one sentence into five.',
-    practice: { label: 'Describe pictures with AInur', to: '/practice' },
+    practice: { label: 'Describe pictures with Kolbi', to: '/practice' },
     lessons: [
       {
         id: 'describe-see',

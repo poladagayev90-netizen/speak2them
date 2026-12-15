@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Award, Check, Flame, Sparkles } from 'lucide-react';
+import { Award, Check, ChevronDown, ChevronUp, Flame, Sparkles } from 'lucide-react';
 import {
   PRACTICE_MODES,
   computeDailyProgress,
@@ -14,14 +14,16 @@ import { resolveFirstRunLang } from '../../utils/firstRunLang';
 import './gamification.css';
 
 /**
- * Wave 5 (#9b): Objective Speaking XP, 7-tier Plum Rank progress, 3-minute daily
- * streak goal ring, and 6-mode discovery checklist. Zero fake rankings or bots.
+ * Wave 6 Decluttered XP & 3-Min Daily Goal Card:
+ * Clean 2-stat visual summary (Weekly Rank + 3-Min Daily Goal) with readable
+ * >=13px typography, zero noisy footnotes, and collapsible mode discovery pills.
  */
 export default function XpProgressCard({ user, compact = false }) {
   const uid = user?.uid || '';
   const lang = resolveFirstRunLang(user?.guideLanguage);
   const gt = (key, vars) => gamText(lang, key, vars);
   const [drillDoc, setDrillDoc] = useState(() => readLocalXpDoc(uid));
+  const [showModes, setShowModes] = useState(false);
 
   useEffect(() => {
     if (!uid) return undefined;
@@ -40,7 +42,7 @@ export default function XpProgressCard({ user, compact = false }) {
       <div className="g5-xp-top">
         <div className="g5-xp-left">
           <span className="g5-kicker">
-            <Award size={13} strokeWidth={2.2} aria-hidden="true" />
+            <Award size={14} strokeWidth={2.2} aria-hidden="true" />
             <span>{gt('xp.kicker')}</span>
           </span>
           <span className="g5-xp-tier">{gt(`xp.tier.${tier.id}`)}</span>
@@ -60,41 +62,49 @@ export default function XpProgressCard({ user, compact = false }) {
       {/* 3-Minute Daily Goal */}
       <div>
         <div className="g5-daily-row">
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-            <Flame size={14} strokeWidth={2.2} style={{ color: 'var(--ai)' }} aria-hidden="true" />
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <Flame size={15} strokeWidth={2.2} style={{ color: 'var(--ai)' }} aria-hidden="true" />
             {daily.complete ? gt('xp.dailyDone') : gt('xp.dailyLabel')}
           </span>
           <span style={{ color: 'var(--ai)', fontVariantNumeric: 'tabular-nums' }}>
             {gt('xp.dailyProgress', { done: daily.doneMinutes })}
           </span>
         </div>
-        <div className="g5-bar g5-bar--ai" style={{ marginTop: 6 }} aria-hidden="true">
+        <div className="g5-bar g5-bar--ai" style={{ marginTop: 8 }} aria-hidden="true">
           <span style={{ width: `${Math.max(daily.doneMinutes > 0 ? 10 : 0, daily.pct)}%` }} />
         </div>
       </div>
 
-      {/* 6-Mode Discovery Checklist */}
+      {/* Collapsible 6-Mode Discovery Checklist — keeps mobile Hub uncluttered */}
       {!compact && (
-        <div>
-          <p className="g5-xp-sub" style={{ marginBottom: 8, display: 'flex', alignItems: 'center', gap: 5 }}>
-            <Sparkles size={12} strokeWidth={2.2} aria-hidden="true" />
-            {gt('xp.modesTitle', { done: modesTried.length, total: PRACTICE_MODES.length })}
-          </p>
-          <div className="g5-modes">
-            {PRACTICE_MODES.map((m) => {
-              const done = modesTried.includes(m);
-              return (
-                <span key={m} className={`g5-mode-chip${done ? ' is-done' : ''}`}>
-                  {done && <Check size={11} strokeWidth={3} aria-hidden="true" />}
-                  {gt(`xp.mode.${m}`)}
-                </span>
-              );
-            })}
-          </div>
+        <div className="g5-modes-wrap">
+          <button
+            type="button"
+            className="g5-modes-toggle"
+            aria-expanded={showModes}
+            onClick={() => setShowModes((v) => !v)}
+          >
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <Sparkles size={14} strokeWidth={2.2} aria-hidden="true" />
+              {gt('xp.modesTitle', { done: modesTried.length, total: PRACTICE_MODES.length })}
+            </span>
+            {showModes ? <ChevronUp size={16} aria-hidden="true" /> : <ChevronDown size={16} aria-hidden="true" />}
+          </button>
+          {showModes && (
+            <div className="g5-modes">
+              {PRACTICE_MODES.map((m) => {
+                const done = modesTried.includes(m);
+                return (
+                  <span key={m} className={`g5-mode-chip${done ? ' is-done' : ''}`}>
+                    {done && <Check size={12} strokeWidth={3} aria-hidden="true" />}
+                    {gt(`xp.mode.${m}`)}
+                  </span>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
-
-      <p className="g5-xp-sub" style={{ color: 'var(--text-muted)' }}>{gt('xp.ruleNote')}</p>
     </section>
   );
 }

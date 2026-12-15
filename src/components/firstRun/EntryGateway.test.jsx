@@ -31,7 +31,7 @@ test('shows open practice-first and partner-first choices in AZ and records gate
   render(<EntryGateway user={{ uid: 'u1', guideLanguage: 'az' }} />);
 
   expect(await screen.findByText('Necə başlamaq istəyirsən?')).toBeTruthy();
-  fireEvent.click(screen.getByRole('button', { name: 'Şəkil təsvir et' }));
+  fireEvent.click(screen.getByRole('button', { name: /1 foto \+ 1 video ilə başla/i }));
 
   expect(recordFunnelMilestone).toHaveBeenCalledWith('u1', 'gateway_choice', {
     choice: 'practice_photo',

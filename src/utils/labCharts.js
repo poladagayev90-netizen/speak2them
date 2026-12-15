@@ -66,7 +66,7 @@ export function sessionTitle(a) {
   if (!a) return '';
   if (a.source === 'ainur') {
     const act = ACTIVITY_LABEL[a.activity] || (a.activity ? String(a.activity) : '');
-    return act ? `AInur · ${act}` : 'AInur';
+    return act ? `Kolbi · ${act}` : 'Kolbi';
   }
   if (a.topicTitle) return String(a.topicTitle);
   return a.peerName ? `Call with ${a.peerName}` : 'Call';

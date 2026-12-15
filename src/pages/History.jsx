@@ -5,6 +5,7 @@ import ReactMarkdown from 'react-markdown';
 import GuidedTour from '../components/GuidedTour';
 import AnalysisHomework from '../components/AnalysisHomework';
 import SayButton from '../components/ui/SayButton';
+import WordDiff from '../components/ui/WordDiff';
 import { resolveFirstRunLang } from '../utils/firstRunLang';
 import { gamText } from '../data/gamificationCopy';
 import { toAnalysisView, analysisErrorMessage, speechGateCopy } from '../utils/analysisView';
@@ -348,9 +349,7 @@ export function AnalysisDetail({ analysis, onClose, lang, embedded = false, priv
             return (
               <div className="rep-fix" key={i}>
                 {f.tag && <span className="rep-tag">{f.tag}</span>}
-                <p className="rep-wrong"><span className="rep-mark">✗</span>{f.original}</p>
-                <p className="rep-right"><span className="rep-mark">✓</span>{f.corrected}</p>
-                {(f.reason || f.rule) && <p className="rep-why">{f.reason || f.rule}</p>}
+                <WordDiff original={f.original} better={f.corrected} why={f.reason || f.rule} />
                 {f.generic && <p className="rep-why">A general sentence with the same mistake.</p>}
                 {canHide && f.at && f.neutralExample?.original && (
                   <button

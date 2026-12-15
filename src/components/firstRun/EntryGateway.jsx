@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { Compass, Image, Sparkles, Users, Video } from 'lucide-react';
 import { Button } from '../ui';
 import Logo from '../Logo';
+import KolbiAvatar from '../KolbiAvatar';
 import useFirstRunCopy from '../../hooks/useFirstRunCopy';
 import { getFeatureFlags } from '../../utils/featureFlags';
 import { recordFunnelMilestone } from '../../utils/funnelEvents';
@@ -72,10 +73,11 @@ export default function EntryGateway({ user }) {
           <p className="gw-sub">{t('gw.sub')}</p>
         </header>
 
-        {/* Option 1: 2-minute AInur Photo / Video warm-up (90s first win → real partner) */}
+        {/* Option 1: 90s Kolbi mixed warm-up (1 photo + 1 funny/easy video → real partner) */}
         <section className="gw-card gw-card--ai" aria-labelledby="gw-opt-practice">
-          <div className="gw-card-top">
+          <div className="gw-card-top" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <span className="gw-badge gw-badge--ai">{t('gw.practice.badge')}</span>
+            <KolbiAvatar size={36} animated />
           </div>
           <h2 id="gw-opt-practice" className="gw-card-title">{t('gw.practice.title')}</h2>
           <p className="gw-card-body">{t('gw.practice.body')}</p>

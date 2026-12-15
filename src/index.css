@@ -1146,3 +1146,60 @@ code {
 @media (prefers-reduced-motion: reduce) {
   [style*="logo-bubble"] { animation: none !important; opacity: .35; }
 }
+
+/* ── Word-level correction diff (Wave 6) ───────────────────────────────
+   Lives in root index.css (like .say-btn) so lazy chunks never alter ui.css order.
+   Never strikes through unchanged words: only removed/wrong words get subtle
+   red strikethrough (--danger-solid), and only upgraded words get Plum fill. */
+.wd-diff {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.wd-line {
+  margin: 0;
+  line-height: 1.5;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.wd-diff--md .wd-line--orig { font-size: 14px; color: var(--text-secondary); }
+.wd-diff--md .wd-line--better { font-size: 15px; font-weight: 700; }
+.wd-diff--lg .wd-line--orig { font-size: 16px; color: var(--text-secondary); }
+.wd-diff--lg .wd-line--better { font-size: 18px; font-weight: 800; line-height: 1.45; }
+.wd-line--better {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+}
+.wd-arrow {
+  flex-shrink: 0;
+  margin-top: 4px;
+  color: var(--ai);
+}
+.wd-del {
+  color: var(--danger-solid);
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+  background: var(--danger-bg, rgba(220, 38, 38, 0.1));
+  border-radius: 5px;
+  padding: 0 4px;
+  font-weight: 700;
+}
+.wd-ins {
+  text-decoration: none;
+  color: var(--accent);
+  background: var(--ai-soft);
+  border-radius: 6px;
+  padding: 1px 6px;
+  font-weight: 800;
+}
+.wd-why {
+  margin: 2px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+.wd-diff--lg .wd-why {
+  font-size: 14px;
+}

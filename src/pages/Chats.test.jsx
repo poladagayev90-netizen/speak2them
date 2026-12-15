@@ -15,7 +15,7 @@ jest.mock('../utils/presence', () => ({ getPresence: () => 'offline' }));
 jest.mock('../utils/chat', () => ({
   subscribeToChats: (_uid, cb) => { mockChats = cb; return () => {}; },
   unreadFor: () => 0, chatTimeLabel: () => '',
-  isAinurId: id => id === 'ainur', AINUR_PEER: { name: 'AInur' },
+  isAinurId: id => id === 'ainur', AINUR_PEER: { name: 'Kolbi' },
 }));
 
 const rows = [{ id: 'me_sabina', participants: ['me', 'sabina'], lastMessage: 'Hello' }];

@@ -195,7 +195,7 @@ function ProgressInner({ user, learnerUid }) {
           <p className="progress-empty-title">Nothing to show yet</p>
           <p className="progress-empty-body">
             This room fills up after your first analysed session. Talk to a partner
-            or to AInur for a couple of minutes, and your grammar tracker, your
+            or to Kolbi for a couple of minutes, and your grammar tracker, your
             word count and your speaking pace start building here.
           </p>
         </div>

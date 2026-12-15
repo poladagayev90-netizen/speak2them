@@ -21,7 +21,7 @@ export default function PostCallQuizModal({ words, onClose }) {
         setErrorMsg(res.error);
         setLoading(false);
       } else if (!res || !Array.isArray(res) || res.length === 0) {
-        setErrorMsg('AInur could not build a question this time.');
+        setErrorMsg('Kolbi could not build a question this time.');
         setLoading(false);
       } else {
         setQuizData(res);

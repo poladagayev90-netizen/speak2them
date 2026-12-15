@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Check, ChevronDown, Copy, MessageCircle, UserPlus } from 'lucide-react';
+import { AtSign, Bell, Check, ChevronDown, Copy, MessageCircle, Send, UserPlus } from 'lucide-react';
 import { newcomerRows } from '../utils/newcomers';
 import { ageBandShort, isMinorBand } from '../utils/matching';
 import { academyGuideMessage, waHref } from '../utils/adminMessages';
@@ -128,13 +128,29 @@ export default function NewcomersCard({ users, onboarding, warmups, pairs, week,
                   </div>
                   <div className="nc-tools">
                     <div className="nc-tools-main">
-                      {r.whatsapp ? (
-                        <Button as="a" size="sm" variant="secondary" href={r.whatsapp} target="_blank" rel="noopener noreferrer"
-                          icon={<MessageCircle size={16} aria-hidden="true" />} aria-label={`WhatsApp ${r.name}`}>
-                          WhatsApp
+                      {r.contact?.href ? (
+                        <Button
+                          as="a"
+                          size="sm"
+                          variant="secondary"
+                          href={r.contact.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          icon={r.contact.channel === 'instagram'
+                            ? <AtSign size={15} aria-hidden="true" />
+                            : r.contact.channel === 'telegram'
+                              ? <Send size={15} aria-hidden="true" />
+                              : <MessageCircle size={16} aria-hidden="true" />}
+                          aria-label={`${r.contact.label} ${r.name}`}
+                        >
+                          {r.contact.channel === 'whatsapp' ? 'WhatsApp' : `${r.contact.label} ${r.contact.display}`}
                         </Button>
+                      ) : r.contact?.channel === 'app' ? (
+                        <span className="nc-nowa" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                          <Bell size={12} aria-hidden="true" /> App only
+                        </span>
                       ) : (
-                        <span className="nc-nowa">No WhatsApp</span>
+                        <span className="nc-nowa">No contact</span>
                       )}
                       <button type="button" className="nc-pill" onClick={() => handleCopy(`${r.uid}_welcome`, r.message)}>
                         {copiedKey === `${r.uid}_welcome` ? <Check size={12} aria-hidden="true" /> : <Copy size={12} aria-hidden="true" />}

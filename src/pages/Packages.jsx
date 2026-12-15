@@ -83,7 +83,7 @@ function Hero({ view, isNative }) {
     big = null;
     unit = null;
     line = isNative
-      ? 'Your free planned practices are used. Calls with friends and AInur stay free.'
+      ? 'Your free planned practices are used. Calls with friends and Kolbi stay free.'
       : 'Pick a package and your planned practices carry on, with a partner at your level every week.';
   }
   const share = view.kind === 'package' && view.total
@@ -248,7 +248,7 @@ export default function Packages({ user }) {
           </li>
           <li>
             <span className="pk-rule-icon"><PhoneCall size={18} aria-hidden="true" /></span>
-            <span><b>Calls with friends and AInur are always free.</b> A package is only for the practices we plan for you.</span>
+            <span><b>Calls with friends and Kolbi are always free.</b> A package is only for the practices we plan for you.</span>
           </li>
         </ul>
       </section>

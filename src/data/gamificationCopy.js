@@ -34,11 +34,11 @@ export const GAMIFICATION_COPY = {
     // Hub entries
     'hub.wave5Section': 'Sürətli Refleks & İcma',
     'hub.sayBetter.title': 'Daha təbii de (Say It Better)',
-    'hub.sayBetter.blurb': 'Öz son səhvlərini dinlə və təbii ingiliscə səsli təkrar et · +30 XP',
+    'hub.sayBetter.blurb': 'Son səhvlərini təbii şəkildə səsli təkrarla · +30 XP',
     'hub.echo.title': 'Echo Sprint · 60 san',
-    'hub.echo.blurb': 'Bugünkü mövzudan 5 canlı ifadəni eşit və anında təkrarla · +25 XP',
+    'hub.echo.blurb': '5 canlı ifadəni eşit və dərhal təkrarla · +25 XP',
     'hub.voice.title': '30 san Səsli Cavablar',
-    'hub.voice.blurb': 'Bugünkü suala qısa səsli cavab burax, real insanlardan səsli cavab al · +20 XP',
+    'hub.voice.blurb': 'Günün sualına qısa səsli cavab burax · +20 XP',
 
     // Say It Better
     'sib.title': 'Daha təbii de',
@@ -85,7 +85,7 @@ export const GAMIFICATION_COPY = {
     'echo.doneSub': 'Orta dəqiqlik: {pct}% · Ən yüksək kombo: ×{combo}',
     'echo.xpEarned': '+25 XP qazandın',
     'echo.again': 'Yenidən sprint et',
-    'echo.backHub': 'AInur-a qayıt',
+    'echo.backHub': 'Kolbi-yə qayıt',
 
     // Async Voice Board
     'vb.title': '30 san Səsli Cavablar',
@@ -134,11 +134,11 @@ export const GAMIFICATION_COPY = {
 
     'hub.wave5Section': 'Hızlı Refleks & Topluluk',
     'hub.sayBetter.title': 'Daha doğal söyle (Say It Better)',
-    'hub.sayBetter.blurb': 'Son hatalarını dinle ve doğal İngilizce sesli tekrar et · +30 XP',
+    'hub.sayBetter.blurb': 'Son hatalarını doğal İngilizce sesli tekrarla · +30 XP',
     'hub.echo.title': 'Echo Sprint · 60 sn',
-    'hub.echo.blurb': 'Bugünün konusundan 5 canlı cümleyi duy ve anında tekrarla · +25 XP',
+    'hub.echo.blurb': '5 canlı cümleyi duy ve hemen tekrarla · +25 XP',
     'hub.voice.title': '30 sn Sesli Yanıtlar',
-    'hub.voice.blurb': 'Bugünün sorusuna kısa sesli yanıt bırak, gerçek insanlardan yanıt al · +20 XP',
+    'hub.voice.blurb': 'Günün sorusuna kısa sesli yanıt bırak · +20 XP',
 
     'sib.title': 'Daha doğal söyle',
     'sib.back': 'Geri',
@@ -183,7 +183,7 @@ export const GAMIFICATION_COPY = {
     'echo.doneSub': 'Ortalama doğruluk: %{pct} · En yüksek kombo: ×{combo}',
     'echo.xpEarned': '+25 XP kazandın',
     'echo.again': 'Tekrar sprint yap',
-    'echo.backHub': 'AInur’a dön',
+    'echo.backHub': 'Kolbi’ye dön',
 
     'vb.title': '30 sn Sesli Yanıtlar',
     'vb.promptKicker': 'Bugünün sesli sorusu · {topic}',
@@ -231,11 +231,11 @@ export const GAMIFICATION_COPY = {
 
     'hub.wave5Section': 'Быстрый рефлекс и сообщество',
     'hub.sayBetter.title': 'Скажи лучше (Say It Better)',
-    'hub.sayBetter.blurb': 'Послушай свои недавние ошибки и повтори их естественно вслух · +30 XP',
+    'hub.sayBetter.blurb': 'Повтори свои фразы естественно вслух · +30 XP',
     'hub.echo.title': 'Echo Sprint · 60 сек',
-    'hub.echo.blurb': 'Услышь 5 живых фраз по теме дня и сразу повтори вслух · +25 XP',
+    'hub.echo.blurb': '5 живых фраз: послушай и сразу повтори · +25 XP',
     'hub.voice.title': 'Голосовые ответы (30 сек)',
-    'hub.voice.blurb': 'Оставь короткий голосовой ответ и получи реальный ответ от участников · +20 XP',
+    'hub.voice.blurb': 'Короткий голосовой ответ на вопрос дня · +20 XP',
 
     'sib.title': 'Скажи лучше',
     'sib.back': 'Назад',
@@ -280,7 +280,7 @@ export const GAMIFICATION_COPY = {
     'echo.doneSub': 'Средняя точность: {pct}% · Макс. комбо: ×{combo}',
     'echo.xpEarned': '+25 XP начислено',
     'echo.again': 'Повторить спринт',
-    'echo.backHub': 'Вернуться к AInur',
+    'echo.backHub': 'Вернуться к Kolbi',
 
     'vb.title': 'Голосовые ответы (30 сек)',
     'vb.promptKicker': 'Голосовой вопрос дня · {topic}',
@@ -328,11 +328,11 @@ export const GAMIFICATION_COPY = {
 
     'hub.wave5Section': 'Quick Reflex & Community',
     'hub.sayBetter.title': 'Say It Better',
-    'hub.sayBetter.blurb': 'Hear your own recent mistakes recast naturally and re-say them aloud · +30 XP',
+    'hub.sayBetter.blurb': 'Re-say your recent phrases naturally aloud · +30 XP',
     'hub.echo.title': 'Echo Sprint · 60s',
-    'hub.echo.blurb': 'Hear 5 natural phrases from today’s topic and echo them right back · +25 XP',
+    'hub.echo.blurb': 'Hear 5 natural phrases and echo right back · +25 XP',
     'hub.voice.title': '30s Voice Replies',
-    'hub.voice.blurb': 'Drop a short voice answer to today’s prompt and get real human replies · +20 XP',
+    'hub.voice.blurb': 'Drop a short voice answer to today’s prompt · +20 XP',
 
     'sib.title': 'Say It Better',
     'sib.back': 'Back',
@@ -377,7 +377,7 @@ export const GAMIFICATION_COPY = {
     'echo.doneSub': 'Average match: {pct}% · Best combo: ×{combo}',
     'echo.xpEarned': '+25 XP earned',
     'echo.again': 'Run another sprint',
-    'echo.backHub': 'Back to AInur',
+    'echo.backHub': 'Back to Kolbi',
 
     'vb.title': '30s Voice Replies',
     'vb.promptKicker': 'Today’s voice prompt · {topic}',

@@ -6,6 +6,7 @@ import { db } from '../firebase';
 import { chatIdFor, markChatRead, AINUR_UID } from '../utils/chat';
 import AnalysisMessage from '../components/AnalysisMessage';
 import MessageTimestamp from '../components/MessageTimestamp';
+import KolbiAvatar from '../components/KolbiAvatar';
 
 // The AInur thread.
 //
@@ -67,12 +68,8 @@ export default function AinurChat({ user }) {
         >
           <ChevronLeft size={22} strokeWidth={1.75} />
         </button>
-        <img
-          src="/ainur_plum.png"
-          alt=""
-          style={{ width: 34, height: 34, borderRadius: '50%' }}
-        />
-        <div className="home-logo" style={{ margin: 0 }}>AInur</div>
+        <KolbiAvatar size={34} />
+        <div className="home-logo" style={{ margin: 0 }}>Kolbi</div>
       </div>
 
       <div className="home-body" style={{ paddingBottom: '90px' }}>
@@ -82,7 +79,7 @@ export default function AinurChat({ user }) {
           <div className="empty-state">
             <p>No reports yet.</p>
             <p style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-muted)' }}>
-              Finish a practice session and AInur sends your report here.
+              Finish a practice session and Kolbi sends your report here.
             </p>
           </div>
         ) : (
@@ -117,7 +114,7 @@ export default function AinurChat({ user }) {
               fontSize: '14px', fontWeight: 700,
             }}
           >
-            Practise with AInur
+            Practise with Kolbi
           </button>
         </div>
       </div>

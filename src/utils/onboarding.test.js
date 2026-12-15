@@ -1,4 +1,7 @@
-import { normalizeWhatsApp, isWhatsApp, whatsAppLink, dialCodeFor, needsOnboarding, ONBOARDING_VERSION } from './onboarding';
+import {
+  normalizeWhatsApp, isWhatsApp, whatsAppLink, dialCodeFor, needsOnboarding, ONBOARDING_VERSION,
+  normalizeInstagram, normalizeTelegram, contactInfo, hasContact,
+} from './onboarding';
 
 describe('normalizeWhatsApp', () => {
   it('adds the chosen code and drops the local leading zero', () => {
@@ -50,5 +53,45 @@ describe('WhatsApp helpers', () => {
     expect(needsOnboarding({ uid: 'u', onboardingVersion: 2 })).toBe(true);
     expect(needsOnboarding({ uid: 'u', onboardingVersion: 3 })).toBe(false);
     expect(needsOnboarding({ uid: 'u', role: 'teacher', onboardingVersion: 0 })).toBe(false);
+  });
+});
+
+describe('Multi-channel contact helpers (Wave 6)', () => {
+  it('normalizes Instagram handles from @user or URLs and rejects invalid ones', () => {
+    expect(normalizeInstagram('@ayxan.az')).toBe('ayxan.az');
+    expect(normalizeInstagram('https://instagram.com/ayxan_99/')).toBe('ayxan_99');
+    expect(normalizeInstagram('bad..dots')).toBe('');
+    expect(normalizeInstagram('has space')).toBe('');
+  });
+
+  it('normalizes Telegram handles from @user or t.me URLs', () => {
+    expect(normalizeTelegram('@ayxan_az')).toBe('ayxan_az');
+    expect(normalizeTelegram('https://t.me/ayxan_baku')).toBe('ayxan_baku');
+    expect(normalizeTelegram('abc')).toBe('');
+    expect(normalizeTelegram('1starts_num')).toBe('');
+  });
+
+  it('resolves contactInfo cleanly across whatsapp, instagram, telegram, app, and legacy docs', () => {
+    const ig = contactInfo({ contactChannel: 'instagram', contactHandle: '@ayxan.az' });
+    expect(ig).toEqual({
+      channel: 'instagram',
+      label: 'Instagram',
+      display: '@ayxan.az',
+      href: 'https://instagram.com/ayxan.az',
+    });
+    const tg = contactInfo({ contactChannel: 'telegram', contactHandle: 'ayxan_az' });
+    expect(tg).toEqual({
+      channel: 'telegram',
+      label: 'Telegram',
+      display: '@ayxan_az',
+      href: 'https://t.me/ayxan_az',
+    });
+    const appOnly = contactInfo({ contactChannel: 'app' });
+    expect(appOnly.channel).toBe('app');
+    expect(appOnly.href).toBeNull();
+    expect(hasContact({ contactChannel: 'app' })).toBe(true);
+    expect(hasContact({ contactChannel: 'instagram', contactHandle: 'ayxan.az' })).toBe(true);
+    expect(hasContact({ whatsapp: '+994501234567' })).toBe(true);
+    expect(hasContact({})).toBe(false);
   });
 });

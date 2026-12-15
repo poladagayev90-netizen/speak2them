@@ -41,9 +41,9 @@ const list = [
   { id: 'a', overallScore: 60, scores: { grammar: 50 } },
 ];
 
-test('titles name the partner, AInur activity, or topic', () => {
+test('titles name the partner, Kolbi activity, or topic', () => {
   expect(sessionTitle(list[1])).toBe('Call with Nisa');
-  expect(sessionTitle(list[2])).toBe('AInur · Debate');
+  expect(sessionTitle(list[2])).toBe('Kolbi · Debate');
   expect(sessionTitle({ topicTitle: 'Job and interviews', peerName: 'Nisa' })).toBe('Job and interviews');
 });
 

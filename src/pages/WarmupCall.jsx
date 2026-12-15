@@ -237,7 +237,7 @@ export default function WarmupCall({ user }) {
         >
           <img src={AVATAR} alt="" />
         </div>
-        <h2 className="call-peer-name">AInur</h2>
+        <h2 className="call-peer-name">Kolbi</h2>
         <p className="call-status-text wu-status" aria-live="polite">
           {live ? (
             <>

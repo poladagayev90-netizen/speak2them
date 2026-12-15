@@ -91,4 +91,23 @@ export function callVideosForTopic(day, deck) {
   return videosForTopic(day);
 }
 
+// Curated funny, visually obvious, Play-Store-safe clips for the 90-second
+// Entry Gateway warm-up (1 photo + 1 funny/easy video, Wave 6).
+export const GATEWAY_FUNNY_VIDEO_IDS = [
+  'petting-hen',
+  'dancing-lemur',
+  'bear-water-hose',
+  'wedding-dance-slip',
+  'kitten-under-sofa',
+  'coffee-cup-pour',
+];
+
+export function gatewayFunnyVideo(day = 1) {
+  const pool = GATEWAY_FUNNY_VIDEO_IDS.map((id) => byId.get(id)).filter((v) => v && isAppClip(v));
+  const list = pool.length ? pool : APP_DECK;
+  if (!list.length) return null;
+  const idx = Math.abs(Number(day) || 1) % list.length;
+  return list[idx];
+}
+
 export default videosForTopic;

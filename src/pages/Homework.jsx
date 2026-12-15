@@ -241,14 +241,14 @@ export default function Homework({ user }) {
         {cur.key === 'mine' && <MineStep personal={personal} />}
         {cur.key === 'speak' && (
           <>
-            <p className="hw-lead">Answer these out loud — with AInur, or with a partner on a call.</p>
+            <p className="hw-lead">Answer these out loud — with Kolbi, or with a partner on a call.</p>
             <ol className="hw-questions">
               {(topic.questions?.easy || []).slice(0, 3).concat((topic.questions?.hard || []).slice(0, 2)).map((q, i) => (
                 <li key={i}>{q}</li>
               ))}
             </ol>
             <div className="hw-actions">
-              <Button variant="ai" full onClick={() => navigate('/practice')}>Practise with AInur</Button>
+              <Button variant="ai" full onClick={() => navigate('/practice')}>Practise with Kolbi</Button>
               <Button variant="secondary" full onClick={() => navigate('/chats')}>Call a partner</Button>
             </div>
           </>

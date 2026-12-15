@@ -42,9 +42,8 @@ export function warmupOffer({ user, record, config, loading = false, admin = fal
   return dismissed ? 'panel' : 'card';
 }
 
-// AInur on a Plum lavender ground. The original asset's peach fill is baked
-// into the picture and clashed with the call screen (Polad 2026-11-07).
-export const WARMUP_AVATAR = '/ainur_plum.png';
+// Kolbi canonical Plum flask mascot avatar (Wave 6 full rebrand).
+export const WARMUP_AVATAR = '/kolbi_avatar.svg';
 
 async function post(path, body) {
   const idToken = await auth.currentUser.getIdToken();

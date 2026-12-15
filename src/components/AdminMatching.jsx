@@ -3,11 +3,11 @@ import {
   arrayUnion, collection, doc, onSnapshot, query, serverTimestamp, setDoc, where,
 } from 'firebase/firestore';
 import {
-  ArrowLeftRight, CalendarCheck, CalendarClock, Check, ChevronDown, Clock, Copy, MessageCircle, Plus, RotateCcw, Search, Send, Sparkles, Trash2, UserPlus, Users, X,
+  ArrowLeftRight, AtSign, CalendarCheck, CalendarClock, Check, ChevronDown, Clock, Copy, MessageCircle, Plus, RotateCcw, Search, Send, Sparkles, Trash2, UserPlus, Users, X,
 } from 'lucide-react';
 import { db } from '../firebase';
 import { ADMIN_UID } from '../constants';
-import { LEVELS, whatsAppLink } from '../utils/onboarding';
+import { LEVELS, contactInfo } from '../utils/onboarding';
 import { toBakuIntervals, overlapAll, offsetVsBaku, formatMinutes, cityOf } from '../utils/timezone';
 import { proposeMatch, cancelOffer, subscribeToWeekPlan, weekPlanAction } from '../utils/matchOffers';
 import { cancelSlotMatch } from '../utils/teacher';
@@ -664,7 +664,7 @@ function PeoplePanel({ week, people, personById, pairs, selected, onToggle, onAd
 
 function PersonRow({ p, week, pairs, autoMode, on, expanded, onToggle, onExpand, onAdd, adding, personById, now }) {
   const [tplOpen, setTplOpen] = useState(false);
-  const wa = whatsAppLink(p.whatsapp, p.name);
+  const contact = contactInfo(p, p.name);
   // The nearest pair still ahead. weekPairs also returns this week's past
   // `confirmed` bookings (only `done` becomes `held`), and a «Match» message
   // about a call that already happened would be a false claim.
@@ -705,9 +705,20 @@ function PersonRow({ p, week, pairs, autoMode, on, expanded, onToggle, onExpand,
         </span>
       </label>
       <span className="mt-person-tools">
-        {wa && (
-          <a className="aa-icon-btn" href={wa} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp ${p.name}`}>
-            <MessageCircle size={16} aria-hidden="true" />
+        {contact.href && (
+          <a
+            className="aa-icon-btn"
+            href={contact.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={`${contact.label}: ${contact.display}`}
+            aria-label={`${contact.label} ${p.name}`}
+          >
+            {contact.channel === 'instagram'
+              ? <AtSign size={16} aria-hidden="true" />
+              : contact.channel === 'telegram'
+                ? <Send size={16} aria-hidden="true" />
+                : <MessageCircle size={16} aria-hidden="true" />}
           </a>
         )}
         <button

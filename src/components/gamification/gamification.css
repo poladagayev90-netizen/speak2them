@@ -103,20 +103,21 @@
   color: var(--text-primary);
 }
 .g5-xp-val {
-  font-size: var(--fs-sm);
-  font-weight: 700;
+  font-size: 16px;
+  font-weight: 800;
   color: var(--accent);
   font-variant-numeric: tabular-nums;
 }
 .g5-xp-sub {
   margin: 0;
-  font-size: var(--fs-xs);
+  font-size: 13px;
   font-weight: 600;
   color: var(--text-secondary);
+  line-height: 1.4;
 }
 .g5-bar {
   width: 100%;
-  height: 8px;
+  height: 10px;
   border-radius: var(--r-pill, 999px);
   background: var(--bg-secondary);
   overflow: hidden;
@@ -136,25 +137,47 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--s-2);
-  font-size: var(--fs-xs);
+  font-size: 14px;
   font-weight: 700;
   color: var(--text-primary);
+}
+.g5-modes-wrap {
+  padding-top: var(--s-2);
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.g5-modes-toggle {
+  width: 100%;
+  border: 0;
+  padding: 2px 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
 }
 .g5-modes {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }
 .g5-mode-chip {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 4px 9px;
+  gap: 5px;
+  padding: 6px 12px;
   border-radius: var(--r-pill, 999px);
   border: 1px solid var(--border);
   background: var(--bg-secondary);
-  color: var(--text-muted);
-  font-size: 11px;
+  color: var(--text-secondary);
+  font-size: 13px;
   font-weight: 700;
 }
 .g5-mode-chip.is-done {

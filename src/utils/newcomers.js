@@ -9,6 +9,7 @@
 import { attentionOf, NEW_WINDOW_MS, nextLearnerSlots } from './matching';
 import { FIRST_RUN_LANGS } from './firstRunLang';
 import { newcomerGridMessage, waHref } from './adminMessages';
+import { contactInfo, hasContact } from './onboarding';
 
 const toMs = (t) => (t && typeof t.toMillis === 'function' ? t.toMillis() : Number(t) || 0);
 
@@ -30,7 +31,7 @@ export function newcomerSteps({ user = {}, ob = null, warmedUp = false, booked =
   const done = {
     registered: true,
     wizard: !!ob,
-    whatsapp: !!String(ob?.whatsapp || '').trim(),
+    whatsapp: !!String(ob?.whatsapp || '').trim() || hasContact(ob),
     warmup: !!warmedUp,
     booked: calls > 0 || !!user.upcomingCall || !!booked,
     practised: calls > 0,
@@ -96,6 +97,7 @@ export function newcomerRows({
       lang,
       slots,
       rawWhatsapp: ob?.whatsapp || '',
+      contact: contactInfo(ob, name, message),
       message,
       whatsapp: newcomerWhatsApp(ob?.whatsapp, message),
     });

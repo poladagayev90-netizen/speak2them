@@ -7,7 +7,7 @@ import { getTodayContent } from '../data/weeklyContent';
 import { ainurText, ainurPromptFor } from '../data/ainurCopy';
 import { resolveFirstRunLang } from '../utils/firstRunLang';
 import { fetchTopicImages } from '../utils/fetchTopicImages';
-import { videosForTopic, VIDEOS_ENABLED } from '../utils/fetchTopicVideos';
+import { videosForTopic, VIDEOS_ENABLED, gatewayFunnyVideo } from '../utils/fetchTopicVideos';
 import { plainTopic } from '../utils/topicLabel';
 import { recordFunnelMilestone } from '../utils/funnelEvents';
 import { awardDrillXp } from '../utils/speakingXp';
@@ -20,6 +20,7 @@ import { cue, cueStep, wordWon } from '../utils/cue';
 import AiDescribeStage from '../components/ai/AiDescribeStage';
 import DescribeResultView from '../components/ai/DescribeResultView';
 import MicButton from '../components/ai/MicButton';
+import KolbiAvatar from '../components/KolbiAvatar';
 import Button from '../components/ui/Button';
 import '../components/ai/ai.css';
 
@@ -77,6 +78,7 @@ export default function AiActivity({ user }) {
   const [advancing, setAdvancing] = useState(false);
   const [fresh, setFresh] = useState(false);
   const [justHit, setJustHit] = useState([]);
+  const [hasTappedMic, setHasTappedMic] = useState(false);
 
   const content = useMemo(() => getTodayContent(), []);
   const sessionIdRef = useRef(`${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`);
@@ -95,9 +97,10 @@ export default function AiActivity({ user }) {
   const stateRef = useRef({});
 
   const image = images[picIndex];
+  const itemIsVideo = isVideo || Boolean(image?._isVideo);
   const isLastPicture = picIndex >= Math.max(0, images.length - 1);
   const isLastTurn = isFree ? false : turnIndex >= ANSWERS_PER_PICTURE - 1;
-  stateRef.current = { image, picIndex, turnIndex, isLastTurn, isLastPicture, isFree, hits, lang };
+  stateRef.current = { image, itemIsVideo, picIndex, turnIndex, isLastTurn, isLastPicture, isFree, hits, lang };
 
   // Wave 2 (#7.2): pseudo-live captions from the SAME MediaRecorder stream (3.5s chunks).
   const handleInterimAudio = useCallback(async (blob) => {
@@ -162,7 +165,7 @@ export default function AiActivity({ user }) {
           itemId: st.isFree ? 'free' : st.image.id,
           itemIndex: st.isFree ? 0 : st.picIndex,
           keywords: st.isFree ? [] : (st.image.keywords || []).map((k) => (k && k.word ? k.word : k)),
-          medium: isVideo ? 'video' : '',
+          medium: st.itemIsVideo ? 'video' : '',
           hitsSoFar: st.isFree ? [] : st.hits,
           turnIndex: st.turnIndex,
           plannedTurns: st.isFree ? FREE_TURNS : ANSWERS_PER_PICTURE,
@@ -224,7 +227,7 @@ export default function AiActivity({ user }) {
       setTurnIndex((t) => t + 1);
     }
     return { ...data, hold: true };
-  }, [content.day, user, isVideo]);
+  }, [content.day, user]);
 
   const { status, active, level, elapsedMs, error, start, stop, submit, resume, interrupt } =
     useAinurSession({
@@ -277,17 +280,27 @@ export default function AiActivity({ user }) {
       return undefined;
     }
     fetchTopicImages(content.day, content.imageKeywords, content.manualImageUrls).then((list) => {
-      if (!cancelled) setImages((list || []).slice(0, sessionItems));
+      if (cancelled) return;
+      const photos = (list || []).slice(0, sessionItems);
+      // Wave 6: Gateway warm-up is a mixed 2-card deck: 1 photo + 1 funny/easy video (~90s).
+      if (isGateway && VIDEOS_ENABLED) {
+        const funClip = gatewayFunnyVideo(content.day);
+        if (funClip && photos.length > 0) {
+          setImages([photos[0], { ...funClip, _isVideo: true }]);
+          return;
+        }
+      }
+      setImages(photos);
     });
     return () => { cancelled = true; };
-  }, [content, isFree, isVideo, sessionItems]);
+  }, [content, isFree, isVideo, isGateway, sessionItems]);
 
-  // Wave 2 (#7.1): native 4-language female static audio prompt (zero Deepgram on Describing!).
+  // Wave 2 (#7.1): native 4-language static audio prompt (zero runtime TTS).
   const currentPrompt = useMemo(
     () => (isFree
       ? { text: freeOpener(plainTopic(content.topic)), audioUrl: null }
-      : ainurPromptFor(lang, picIndex, isVideo)),
-    [isFree, content.topic, lang, picIndex, isVideo],
+      : ainurPromptFor(lang, picIndex, itemIsVideo)),
+    [isFree, content.topic, lang, picIndex, itemIsVideo],
   );
   const opener = currentPrompt.text;
   const ready = isFree || !!image;
@@ -351,15 +364,16 @@ export default function AiActivity({ user }) {
     if (isFree || !active || !image) return;
     if (askedForRef.current === picIndex) return;
     askedForRef.current = picIndex;
-    const promptObj = ainurPromptFor(lang, picIndex, isVideo);
+    const promptObj = ainurPromptFor(lang, picIndex, itemIsVideo);
     if (promptObj.audioUrl) {
       ask(promptObj, resume);
     } else {
       resume();
     }
-  }, [picIndex, active, image, isFree, isVideo, lang, ask, resume]);
+  }, [picIndex, active, image, isFree, itemIsVideo, lang, ask, resume]);
 
   const onTap = useCallback(() => {
+    setHasTappedMic(true);
     if (intro) {
       introRef.current = false;
       setIntro(false);
@@ -573,9 +587,11 @@ export default function AiActivity({ user }) {
           onClick={() => { introRef.current = false; stopSpeaking(); stop(); navigate('/'); }}
           icon={<ChevronLeft size={22} strokeWidth={1.75} />}
         />
-        <img src="/ainur_plum.png" alt="" className="ai-avatar" />
+        <KolbiAvatar size={30} mood={status === 'listening' ? 'listening' : 'happy'} />
         <h1 className="ai-activity-title">
-          {isFree ? at('act.title.free') : isVideo ? at('act.title.video') : at('act.title.photo')}
+          {isFree ? at('act.title.free')
+            : isGateway && !isVideo ? at('act.title.warmup')
+              : itemIsVideo ? at('act.title.video') : at('act.title.photo')}
         </h1>
         {isFree ? (
           <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--text-muted)', fontVariantNumeric: 'tabular-nums' }}>
@@ -597,9 +613,9 @@ export default function AiActivity({ user }) {
         {isFree ? (
           <>
             <div className="ai-bubble">
-              <img src="/ainur_plum.png" alt="" className="ai-avatar" />
+              <KolbiAvatar size={36} />
               <div className="ai-bubble-body">
-                <p className="ai-bubble-name">AInur</p>
+                <p className="ai-bubble-name">Kolbi</p>
                 <p className="ai-bubble-text">{opener}</p>
               </div>
             </div>
@@ -607,9 +623,9 @@ export default function AiActivity({ user }) {
               <React.Fragment key={i}>
                 <p className="ai-heard">“{x.you}”</p>
                 <div className="ai-bubble">
-                  <img src="/ainur_plum.png" alt="" className="ai-avatar" />
+                  <KolbiAvatar size={36} />
                   <div className="ai-bubble-body">
-                    <p className="ai-bubble-name">AInur</p>
+                    <p className="ai-bubble-name">Kolbi</p>
                     <p className="ai-bubble-text">{x.ainur}</p>
                   </div>
                 </div>
@@ -617,9 +633,9 @@ export default function AiActivity({ user }) {
             ))}
             {status === 'sending' && (
               <div className="ai-bubble">
-                <img src="/ainur_plum.png" alt="" className="ai-avatar ai-avatar--pulse" />
+                <KolbiAvatar size={36} pulse />
                 <div className="ai-bubble-body">
-                  <p className="ai-bubble-name">AInur</p>
+                  <p className="ai-bubble-name">Kolbi</p>
                   <p className="ai-bubble-text">{at('act.moment')}</p>
                 </div>
               </div>
@@ -633,14 +649,14 @@ export default function AiActivity({ user }) {
           <>
             {(reply || opener || status === 'sending') && (
               <div className={`ai-bubble${fresh ? ' ai-bubble--new' : ''}`}>
-                <img
-                  src="/ainur_plum.png"
-                  alt=""
-                  className={`ai-avatar${status === 'sending' ? ' ai-avatar--pulse' : ''}`}
+                <KolbiAvatar
+                  size={34}
+                  pulse={status === 'sending'}
+                  mood={status === 'listening' ? 'listening' : 'happy'}
                 />
                 <div className="ai-bubble-body">
                   <div className="ai-bubble-head">
-                    <p className="ai-bubble-name">AInur</p>
+                    <p className="ai-bubble-name">Kolbi</p>
                     <span className="ai-step">
                       {intro ? at('act.step.asking')
                         : status === 'sending' ? at('act.step.sending')
@@ -658,7 +674,7 @@ export default function AiActivity({ user }) {
             {advancing && (
               <div className="ai-advancing" role="status">
                 <span className="ai-advancing-text">
-                  {isVideo ? at('act.advancing.video') : at('act.advancing.photo')}
+                  {itemIsVideo ? at('act.advancing.video') : at('act.advancing.photo')}
                 </span>
                 <span className="ai-advancing-bar" aria-hidden="true" />
               </div>
@@ -666,7 +682,7 @@ export default function AiActivity({ user }) {
 
             <AiDescribeStage
               image={image}
-              isVideo={isVideo}
+              isVideo={itemIsVideo}
               hits={hits}
               justHit={justHit}
               heard={heard}
@@ -681,27 +697,32 @@ export default function AiActivity({ user }) {
         )}
       </div>
 
-      <div className="ai-activity-foot">
+      <div className="ai-activity-foot ai-activity-foot--dock">
         {(error || turnError) && (
-          <p style={{
-            margin: '0 0 var(--s-3)', textAlign: 'center',
-            fontSize: 'var(--fs-sm)', color: 'var(--danger)',
-          }}>
+          <p className="ai-foot-err">
             {error || turnError}
           </p>
         )}
-        <MicButton
-          status={status}
-          active={active}
-          intro={intro}
-          level={level}
-          elapsedMs={elapsedMs}
-          onTap={onTap}
-          disabled={!ready}
-          lang={lang}
-        />
-        <div style={{ marginTop: 'var(--s-3)' }}>
-          <Button variant="ghost" size="sm" full onClick={finish} disabled={finishing}>
+        <div className="ai-dock-row">
+          <MicButton
+            status={status}
+            active={active}
+            intro={intro}
+            level={level}
+            elapsedMs={elapsedMs}
+            onTap={onTap}
+            disabled={!ready}
+            lang={lang}
+            showFirstCue={!hasTappedMic && !isFree}
+            compact
+          />
+          <Button
+            variant="secondary"
+            size="sm"
+            className="ai-dock-finish"
+            onClick={finish}
+            disabled={finishing}
+          >
             {isFree || (isLastPicture && isLastTurn) ? at('act.finish') : at('act.finishEarly')}
           </Button>
         </div>

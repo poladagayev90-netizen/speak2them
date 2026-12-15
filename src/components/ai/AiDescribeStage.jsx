@@ -37,7 +37,6 @@ export default function AiDescribeStage({
   const [dragX, setDragX] = useState(0);
   const videoRef = useRef(null);
   const touchRef = useRef(null);
-  const [ratio, setRatio] = useState(null);
   const at = (key, vars) => ainurText(lang, key, vars);
   const glossaryLang = lang === 'tr' ? 'tr' : 'az';
 
@@ -45,7 +44,6 @@ export default function AiDescribeStage({
     setFailed(false);
     setDead(false);
     setShown(new Set());
-    setRatio(null);
     setDragX(0);
   }, [image?.id]);
 
@@ -92,10 +90,7 @@ export default function AiDescribeStage({
     <>
       <div
         className={`ai-photo${isVideo ? ' ai-photo--video' : ''}`}
-        style={{
-          ...(isVideo && ratio ? { aspectRatio: String(ratio) } : {}),
-          ...(dragX ? { transform: `translateX(${dragX * 0.45}px)`, transition: 'none' } : {}),
-        }}
+        style={dragX ? { transform: `translateX(${dragX * 0.45}px)`, transition: 'none' } : undefined}
         onTouchStart={onTouchStart}
         onTouchMove={onTouchMove}
         onTouchEnd={onTouchEnd}
@@ -120,10 +115,6 @@ export default function AiDescribeStage({
                 autoPlay
                 preload="auto"
                 aria-label={image.alt || at('act.title.video')}
-                onLoadedMetadata={(e) => {
-                  const { videoWidth: w, videoHeight: h } = e.currentTarget;
-                  if (w && h) setRatio(w / h);
-                }}
                 onError={() => setDead(true)}
               />
               <button

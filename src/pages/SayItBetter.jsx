@@ -20,6 +20,7 @@ import { awardDrillXp } from '../utils/speakingXp';
 import { recordFunnelMilestone } from '../utils/funnelEvents';
 import { sfxDrillHit, sfxXpBurst } from '../utils/sfx';
 import Button from '../components/ui/Button';
+import WordDiff from '../components/ui/WordDiff';
 import '../components/gamification/gamification.css';
 
 function blobToBase64(blob) {
@@ -246,8 +247,8 @@ export default function SayItBetter({ user }) {
               </span>
 
               <div>
-                <p className="g5-xp-sub" style={{ marginBottom: 4 }}>{gt('sib.youSaid')}</p>
-                <p className="g5-orig">{current.original}</p>
+                <p className="g5-xp-sub" style={{ marginBottom: 6 }}>{gt('sib.youSaid')}</p>
+                <WordDiff original={current.original} better={current.better} showBetter={false} size="md" />
               </div>
 
               <div>

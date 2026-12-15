@@ -6,6 +6,7 @@ import { doc, onSnapshot } from 'firebase/firestore';
 import { toAnalysisView, analysisErrorMessage, speechGateCopy } from '../utils/analysisView';
 import { resolveFirstRunLang } from '../utils/firstRunLang';
 import { gamText } from '../data/gamificationCopy';
+import WordDiff from './ui/WordDiff';
 
 const shellStyle = {
   position: 'fixed', inset: 0,
@@ -253,7 +254,7 @@ const scoreColor = (s) => (s >= 80 ? 'var(--accent)' : s >= 60 ? 'var(--ai)' : '
 
   if (status !== 'done' && status !== 'failed') {
     const statusText = status === 'processing'
-      ? 'AInur is reviewing your speaking…'
+      ? 'Kolbi is reviewing your speaking…'
       : 'Your speaking analysis is queued';
     return (
       <InsightsShell centered onClose={onClose} extras={extras}>
@@ -352,16 +353,7 @@ const scoreColor = (s) => (s >= 80 ? 'var(--accent)' : s >= 60 ? 'var(--ai)' : '
           <>
             {view.feedback.map((fix, i) => (
               <div key={i} style={card}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4, flexWrap: 'wrap' }}>
-                  <span style={{ background: 'var(--danger-bg)', color: 'var(--danger-fg)', borderRadius: 6, padding: '2px 8px', fontSize: 13, fontWeight: 600 }}>
-                    {fix.original}
-                  </span>
-                  <span style={{ color: 'var(--text-secondary)' }}>→</span>
-                  <span style={{ background: 'var(--success-bg)', color: 'var(--success-fg)', borderRadius: 6, padding: '2px 8px', fontSize: 13, fontWeight: 600 }}>
-                    {fix.corrected}
-                  </span>
-                </div>
-                {fix.reason && <p style={{ color: 'var(--text-secondary)', fontSize: 12, fontWeight: 600, margin: 0 }}>{fix.reason}</p>}
+                <WordDiff original={fix.original} better={fix.corrected} why={fix.reason} />
               </div>
             ))}
             <button

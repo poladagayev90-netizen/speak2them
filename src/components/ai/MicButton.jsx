@@ -9,7 +9,16 @@ const fmt = (ms) => {
 };
 
 export default function MicButton({
-  status, active, intro = false, level = 0, elapsedMs = 0, onTap, disabled, lang = 'en',
+  status,
+  active,
+  intro = false,
+  level = 0,
+  elapsedMs = 0,
+  onTap,
+  disabled,
+  lang = 'en',
+  showFirstCue = false,
+  compact = false,
 }) {
   const listening = !intro && status === 'listening';
   const busy = !intro && (status === 'sending' || status === 'held');
@@ -31,27 +40,36 @@ export default function MicButton({
 
   const mode = speaking ? 'speaking' : !active ? 'idle' : listening ? 'rec' : busy ? 'busy' : 'idle';
   const glow = Math.min(level, 0.6);
+  const cueVisible = showFirstCue && !active && !intro && !disabled;
 
   return (
-    <div className="ai-mic-wrap">
-      <button
-        type="button"
-        className={`ai-mic ai-mic--${mode}`}
-        style={listening ? { boxShadow: `0 0 0 ${6 + glow * 26}px var(--ai-soft)` } : undefined}
-        onClick={onTap}
-        disabled={disabled}
-        aria-label={label}
-      >
-        <Icon size={30} strokeWidth={2} className={busy ? 'ai-spin' : undefined} />
-      </button>
-      <span className="ai-mic-label">
-        {listening && elapsedMs > 0 ? at('mic.listeningTimer', { time: fmt(elapsedMs) }) : label}
-      </span>
-      {active && !intro && (
-        <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--text-muted)' }}>
-          {at('mic.autoHint')}
+    <div className={`ai-mic-wrap${compact ? ' ai-mic-wrap--compact' : ''}`}>
+      <div className="ai-mic-anchor">
+        {cueVisible && (
+          <div className="ai-mic-cue" role="status">
+            <span>{at('mic.firstCue')}</span>
+            <i aria-hidden="true" />
+          </div>
+        )}
+        <button
+          type="button"
+          className={`ai-mic ai-mic--${mode}${cueVisible ? ' ai-mic--first-cue' : ''}${compact ? ' ai-mic--compact' : ''}`}
+          style={listening ? { boxShadow: `0 0 0 ${5 + glow * 20}px var(--ai-soft)` } : undefined}
+          onClick={onTap}
+          disabled={disabled}
+          aria-label={label}
+        >
+          <Icon size={compact ? 25 : 30} strokeWidth={2} className={busy ? 'ai-spin' : undefined} />
+        </button>
+      </div>
+      <div className="ai-mic-text">
+        <span className="ai-mic-label">
+          {listening && elapsedMs > 0 ? at('mic.listeningTimer', { time: fmt(elapsedMs) }) : label}
         </span>
-      )}
+        {active && !intro && (
+          <span className="ai-mic-sub">{at('mic.autoHint')}</span>
+        )}
+      </div>
     </div>
   );
 }

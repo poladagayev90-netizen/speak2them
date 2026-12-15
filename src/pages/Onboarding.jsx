@@ -2,8 +2,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import {
-  ArrowLeft, ArrowRight, Check, CalendarDays, CalendarCheck, Globe2, GraduationCap,
-  MessagesSquare, Target, UserRound, Clock, Pencil, Handshake, Phone, MessageCircle, Bell,
+  ArrowLeft, ArrowRight, AtSign, Check, CalendarDays, CalendarCheck, Globe2, GraduationCap,
+  MessagesSquare, Target, UserRound, Clock, Pencil, Handshake, Phone, MessageCircle, Bell, Send,
 } from 'lucide-react';
 import { auth, db } from '../firebase';
 import { Button } from '../components/ui';
@@ -17,7 +17,7 @@ import { usePopularTimes } from '../hooks/useMyPlan';
 import { popularBlocks } from '../utils/myWeek';
 import {
   ONBOARDING_VERSION, GOALS, LEVELS, AGE_BANDS, COUNTRIES, TOPICS, WEEKLY_TARGETS, labelOf,
-  PHONE_CODES, dialCodeFor, normalizeWhatsApp,
+  PHONE_CODES, dialCodeFor, normalizeWhatsApp, CONTACT_CHANNELS, normalizeInstagram, normalizeTelegram,
 } from '../utils/onboarding';
 import { PROFILE_MODES, paintCell } from '../utils/weekProfile';
 import { needsIntro } from '../utils/intro';
@@ -140,6 +140,8 @@ export default function Onboarding({ user }) {
   // Set once the three-kind grid has been on screen: saving then stamps
   // weekProfileAt, which retires Today's «Tell us your usual week» card.
   const [profileSeen, setProfileSeen] = useState(false);
+  const [contactChannel, setContactChannel] = useState('whatsapp');
+  const [contactHandleRaw, setContactHandleRaw] = useState('');
   const [phoneCode, setPhoneCode] = useState('994');
   const [phoneRaw, setPhoneRaw] = useState('');
   const [weeklyTarget, setWeeklyTarget] = useState(0);
@@ -190,6 +192,16 @@ export default function Onboarding({ user }) {
       setCells(draft ? new Set(draft.cells || []) : rangesToCells(prev?.availability));
       setMaybeCells(draft ? new Set(draft.maybeCells || []) : rangesToCells(prev?.maybeAvailability));
       setNeverCells(draft ? new Set(draft.neverCells || []) : rangesToCells(prev?.busyAvailability));
+      if (draft && draft.contactChannel && CONTACT_CHANNELS.includes(draft.contactChannel)) {
+        setContactChannel(draft.contactChannel);
+        setContactHandleRaw(draft.contactHandleRaw || '');
+      } else if (prev?.contactChannel && CONTACT_CHANNELS.includes(prev.contactChannel)) {
+        setContactChannel(prev.contactChannel);
+        setContactHandleRaw(prev.contactHandle || '');
+      } else {
+        setContactChannel('whatsapp');
+        setContactHandleRaw('');
+      }
       if (draft && draft.phoneRaw != null) {
         setPhoneCode(draft.phoneCode || '994');
         setPhoneRaw(draft.phoneRaw);
@@ -239,15 +251,29 @@ export default function Onboarding({ user }) {
       sessionStorage.setItem(draftKey(uid), JSON.stringify({
         step, goal, level, ageBand, gender, country, timeZone, cells: [...cells], weeklyTarget, topics,
         maybeCells: [...maybeCells], neverCells: [...neverCells], phoneCode, phoneRaw,
+        contactChannel, contactHandleRaw,
       }));
     } catch { /* private mode */ }
-  }, [loading, uid, step, goal, level, ageBand, gender, country, timeZone, cells, weeklyTarget, topics, maybeCells, neverCells, phoneCode, phoneRaw]);
+  }, [loading, uid, step, goal, level, ageBand, gender, country, timeZone, cells, weeklyTarget, topics, maybeCells, neverCells, phoneCode, phoneRaw, contactChannel, contactHandleRaw]);
 
   const ranges = useMemo(() => cellsToRanges(cells), [cells]);
   const maybeRanges = useMemo(() => cellsToRanges(maybeCells), [maybeCells]);
   const neverRanges = useMemo(() => cellsToRanges(neverCells), [neverCells]);
   const dayCount = useMemo(() => new Set(ranges.map((r) => r.day)).size, [ranges]);
   const whatsapp = normalizeWhatsApp(phoneRaw, phoneCode);
+  const igHandle = normalizeInstagram(contactHandleRaw);
+  const tgHandle = normalizeTelegram(contactHandleRaw);
+  const contactValid = contactChannel === 'app'
+    || (contactChannel === 'whatsapp' && !!whatsapp)
+    || (contactChannel === 'instagram' && !!igHandle)
+    || (contactChannel === 'telegram' && !!tgHandle);
+  const contactSummary = contactChannel === 'whatsapp'
+    ? (whatsapp ? `WhatsApp · ${whatsapp}` : '—')
+    : contactChannel === 'instagram'
+      ? (igHandle ? `Instagram · @${igHandle}` : '—')
+      : contactChannel === 'telegram'
+        ? (tgHandle ? `Telegram · @${tgHandle}` : '—')
+        : t('ob.contact.appLabel');
 
   // A target larger than the number of days you are free cannot be kept, so
   // it cannot be chosen. This is the "picked five days, came on none" problem
@@ -265,7 +291,7 @@ export default function Onboarding({ user }) {
     age: !!ageBand && (!SHOW_GENDER_STEP || !!gender),
     place: !!country && !!timeZone,
     charter: true,
-    phone: !!whatsapp,
+    phone: contactValid,
     notify: true,
     availability: cells.size > 0,
     target: weeklyTarget > 0,
@@ -350,14 +376,18 @@ export default function Onboarding({ user }) {
 
   const submit = async () => {
     if (!uid) { navigate('/login'); return; }
-    // The number is required (version 3). Someone who came in through
-    // another step's edit link and has none yet is sent to that step.
-    if (!whatsapp) { jumpTo('phone'); setError(t('ob.phone.required')); return; }
+    // A reachable contact preference is required (Wave 6: WhatsApp, Instagram, Telegram, or App only).
+    if (!contactValid) { jumpTo('phone'); setError(t('ob.phone.required')); return; }
     setSaving(true);
     setError('');
     try {
       const ref = doc(db, 'onboarding', uid);
       const existing = await getDoc(ref);
+      const normalizedHandle = contactChannel === 'instagram'
+        ? igHandle
+        : contactChannel === 'telegram'
+          ? tgHandle
+          : '';
       const payload = {
         uid,
         goal,
@@ -370,7 +400,9 @@ export default function Onboarding({ user }) {
         maybeAvailability: maybeRanges,
         busyAvailability: neverRanges,
         ...(profileSeen ? { weekProfileAt: serverTimestamp() } : {}),
-        whatsapp,
+        contactChannel,
+        contactHandle: normalizedHandle,
+        ...(contactChannel === 'whatsapp' && whatsapp ? { whatsapp } : {}),
         weeklyTarget,
         topics,
         version: ONBOARDING_VERSION,
@@ -557,25 +589,107 @@ export default function Onboarding({ user }) {
             title={t('ob.phone.title')}
             sub={t('ob.phone.sub')}
           >
-            <div className="ob-phone">
-              <select className="ob-select ob-phone-code" value={phoneCode} onChange={(e) => setPhoneCode(e.target.value)} aria-label="Country code">
-                {PHONE_CODES.map((c) => <option key={c.code} value={c.code}>{c.label}</option>)}
-              </select>
-              <input
-                className="ob-select ob-phone-num"
-                type="tel"
-                inputMode="tel"
-                autoComplete="tel"
-                placeholder="50 123 45 67"
-                value={phoneRaw}
-                onChange={(e) => { setPhoneRaw(e.target.value); setError(''); }}
-                aria-label="WhatsApp number"
-                aria-invalid={phoneRaw.trim() !== '' && !whatsapp}
-              />
+            <div className="ob-channels" role="radiogroup" aria-label={t('ob.phone.title')}>
+              {[
+                { key: 'whatsapp', label: t('ob.contact.whatsapp'), Icon: MessageCircle },
+                { key: 'instagram', label: t('ob.contact.instagram'), Icon: AtSign },
+                { key: 'telegram', label: t('ob.contact.telegram'), Icon: Send },
+                { key: 'app', label: t('ob.contact.app'), Icon: Bell },
+              ].map(({ key, label, Icon }) => {
+                const active = contactChannel === key;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    className={`ob-channel${active ? ' is-on' : ''}`}
+                    onClick={() => { setContactChannel(key); setError(''); }}
+                  >
+                    <Icon size={17} strokeWidth={2.2} aria-hidden="true" />
+                    <span>{label}</span>
+                  </button>
+                );
+              })}
             </div>
-            <p className="ob-summary-line">
-              {whatsapp ? t('ob.phone.ok', { n: whatsapp }) : phoneRaw.trim() ? t('ob.phone.short') : t('ob.phone.hint')}
-            </p>
+
+            {contactChannel === 'whatsapp' && (
+              <>
+                <div className="ob-phone">
+                  <select className="ob-select ob-phone-code" value={phoneCode} onChange={(e) => setPhoneCode(e.target.value)} aria-label="Country code">
+                    {PHONE_CODES.map((c) => <option key={c.code} value={c.code}>{c.label}</option>)}
+                  </select>
+                  <input
+                    className="ob-select ob-phone-num"
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    placeholder="50 123 45 67"
+                    value={phoneRaw}
+                    onChange={(e) => { setPhoneRaw(e.target.value); setError(''); }}
+                    aria-label="WhatsApp number"
+                    aria-invalid={phoneRaw.trim() !== '' && !whatsapp}
+                  />
+                </div>
+                <p className="ob-summary-line">
+                  {whatsapp ? t('ob.phone.ok', { n: whatsapp }) : phoneRaw.trim() ? t('ob.phone.short') : t('ob.phone.hint')}
+                </p>
+              </>
+            )}
+
+            {contactChannel === 'instagram' && (
+              <>
+                <div className={`ob-handle-wrap${contactHandleRaw.trim() && !igHandle ? ' is-invalid' : ''}`}>
+                  <span className="ob-handle-at" aria-hidden="true">@</span>
+                  <input
+                    className="ob-handle-input"
+                    type="text"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    placeholder={t('ob.contact.igPlaceholder').replace(/^@/, '')}
+                    value={contactHandleRaw.replace(/^@+/, '')}
+                    onChange={(e) => { setContactHandleRaw(e.target.value); setError(''); }}
+                    aria-label="Instagram username"
+                    aria-invalid={contactHandleRaw.trim() !== '' && !igHandle}
+                  />
+                </div>
+                <p className="ob-summary-line">
+                  {igHandle ? t('ob.contact.igOk', { h: igHandle }) : contactHandleRaw.trim() ? t('ob.contact.igInvalid') : t('ob.contact.igHint')}
+                </p>
+              </>
+            )}
+
+            {contactChannel === 'telegram' && (
+              <>
+                <div className={`ob-handle-wrap${contactHandleRaw.trim() && !tgHandle ? ' is-invalid' : ''}`}>
+                  <span className="ob-handle-at" aria-hidden="true">@</span>
+                  <input
+                    className="ob-handle-input"
+                    type="text"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    placeholder={t('ob.contact.tgPlaceholder').replace(/^@/, '')}
+                    value={contactHandleRaw.replace(/^@+/, '')}
+                    onChange={(e) => { setContactHandleRaw(e.target.value); setError(''); }}
+                    aria-label="Telegram username"
+                    aria-invalid={contactHandleRaw.trim() !== '' && !tgHandle}
+                  />
+                </div>
+                <p className="ob-summary-line">
+                  {tgHandle ? t('ob.contact.tgOk', { h: tgHandle }) : contactHandleRaw.trim() ? t('ob.contact.tgInvalid') : t('ob.contact.tgHint')}
+                </p>
+              </>
+            )}
+
+            {contactChannel === 'app' && (
+              <div className="ob-contact-app-box">
+                <Bell size={18} strokeWidth={2.2} style={{ color: 'var(--accent)', flexShrink: 0, marginTop: 2 }} aria-hidden="true" />
+                <span>{t('ob.contact.appNote')}</span>
+              </div>
+            )}
+
             {error && <p className="ob-error" role="alert">{error}</p>}
           </Question>
         )}
@@ -687,7 +801,7 @@ export default function Onboarding({ user }) {
               <Row editLabel={t('ob.edit')} label={t('row.level')} value={levelName(level)} onEdit={() => editFromReview('level')} />
               <Row editLabel={t('ob.edit')} label={t('row.age')} value={ageLabel(ageBand)} onEdit={() => editFromReview('age')} />
               <Row editLabel={t('ob.edit')} label={t('row.location')} value={`${country ? t(`country.${country}`) : '—'} · ${cityOf(timeZone)}`} onEdit={() => editFromReview('place')} />
-              <Row editLabel={t('ob.edit')} label={t('row.whatsapp')} value={whatsapp || '—'} onEdit={() => editFromReview('phone')} />
+              <Row editLabel={t('ob.edit')} label={t('row.whatsapp')} value={contactSummary} onEdit={() => editFromReview('phone')} />
               <Row
                 editLabel={t('ob.edit')}
                 label={t('row.free')}

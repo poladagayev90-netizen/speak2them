@@ -1,12 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { collection, doc, onSnapshot, serverTimestamp, updateDoc } from 'firebase/firestore';
-import { ChevronDown, ChevronUp, Clock, Users, CalendarClock, X, MessageCircle } from 'lucide-react';
+import { AtSign, Bell, ChevronDown, ChevronUp, Clock, Users, CalendarClock, X, MessageCircle, Send } from 'lucide-react';
 import { db } from '../firebase';
 import {
   WEEK_DAYS, toBakuIntervals, overlapAll, intervalsByDay, formatMinutes,
   formatLocalNow, formatOffsetVsBaku, offsetVsBaku, cityOf, totalHours,
 } from '../utils/timezone';
-import { AGE_BANDS, GOALS, LEVELS, labelOf, whatsAppLink } from '../utils/onboarding';
+import { AGE_BANDS, GOALS, LEVELS, labelOf, contactInfo } from '../utils/onboarding';
 import { ProposePanel } from './AdminOffers';
 import { stableOrder } from '../utils/stableOrder';
 import WarmupInsight from './WarmupInsight';
@@ -266,17 +266,27 @@ export default function AdminApplicants({ users }) {
 // One learner's onboarding answers — also opened from Admin → Matching rows.
 // `p`: the onboarding doc + name, email, availability, baku (Baku intervals).
 export function ApplicantDetail({ p }) {
+  const contact = contactInfo(p, p.name);
   return (
     <div className="aa-detail">
       <p className="aa-line"><span className="aa-muted">Goal</span> {labelOf(GOALS, p.goal)}</p>
       <p className="aa-line"><span className="aa-muted">Topics</span> {(p.topics || []).join(', ') || '—'}</p>
       {p.email && <p className="aa-line"><span className="aa-muted">Email</span> {p.email}</p>}
       <p className="aa-line">
-        <span className="aa-muted">WhatsApp</span>{' '}
-        {p.whatsapp ? (
-          <a className="adm-btn adm-btn--soft adm-btn--link" href={whatsAppLink(p.whatsapp, p.name)} target="_blank" rel="noopener noreferrer">
-            <MessageCircle size={14} aria-hidden="true" /> {p.whatsapp}
+        <span className="aa-muted">{contact.label || 'Contact'}</span>{' '}
+        {contact.href ? (
+          <a className="adm-btn adm-btn--soft adm-btn--link" href={contact.href} target="_blank" rel="noopener noreferrer">
+            {contact.channel === 'instagram'
+              ? <AtSign size={14} aria-hidden="true" />
+              : contact.channel === 'telegram'
+                ? <Send size={14} aria-hidden="true" />
+                : <MessageCircle size={14} aria-hidden="true" />}
+            {' '}{contact.display}
           </a>
+        ) : contact.channel === 'app' ? (
+          <span className="aa-badge aa-badge--soft" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+            <Bell size={12} aria-hidden="true" /> App notifications only
+          </span>
         ) : 'not added yet'}
       </p>
       <p className="aa-line">
