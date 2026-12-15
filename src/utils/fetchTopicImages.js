@@ -35,3 +35,9 @@ export async function fetchTopicImages(day, imageKeywords, manualImageUrls = [])
 
   return describeImages;
 }
+
+// Curated default onboarding photo for Entry Gateway warm-up (Wave 6.2):
+// warm everyday family dinner scene with super accessible A1/A2 keywords.
+export function gatewayOnboardingPhoto() {
+  return describeImages.find((img) => img.id === 'dinner') || describeImages[0] || null;
+}

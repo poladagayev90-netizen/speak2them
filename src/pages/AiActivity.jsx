@@ -6,7 +6,7 @@ import { FUNCTIONS_BASE } from '../constants';
 import { getTodayContent } from '../data/weeklyContent';
 import { ainurText, ainurPromptFor } from '../data/ainurCopy';
 import { resolveFirstRunLang } from '../utils/firstRunLang';
-import { fetchTopicImages } from '../utils/fetchTopicImages';
+import { fetchTopicImages, gatewayOnboardingPhoto } from '../utils/fetchTopicImages';
 import { videosForTopic, VIDEOS_ENABLED, gatewayFunnyVideo } from '../utils/fetchTopicVideos';
 import { plainTopic } from '../utils/topicLabel';
 import { recordFunnelMilestone } from '../utils/funnelEvents';
@@ -275,21 +275,28 @@ export default function AiActivity({ user }) {
   useEffect(() => {
     if (isFree) return undefined;
     let cancelled = false;
+    // Wave 6.2: Dedicated curated onboarding pair (easy real photo + real Pexels video).
+    if (isGateway && !isVideo) {
+      const onboardPhoto = gatewayOnboardingPhoto();
+      const onboardVideo = VIDEOS_ENABLED ? gatewayFunnyVideo() : null;
+      if (onboardPhoto && onboardVideo) {
+        setImages([onboardPhoto, { ...onboardVideo, _isVideo: true }]);
+        return undefined;
+      }
+    }
     if (isVideo) {
+      if (isGateway) {
+        const onboardVideo = gatewayFunnyVideo();
+        const rest = videosForTopic(content.day, sessionItems).filter((v) => v.id !== onboardVideo?.id);
+        setImages([onboardVideo, ...rest].filter(Boolean).slice(0, sessionItems));
+        return undefined;
+      }
       setImages(videosForTopic(content.day, sessionItems));
       return undefined;
     }
     fetchTopicImages(content.day, content.imageKeywords, content.manualImageUrls).then((list) => {
       if (cancelled) return;
       const photos = (list || []).slice(0, sessionItems);
-      // Wave 6: Gateway warm-up is a mixed 2-card deck: 1 photo + 1 funny/easy video (~90s).
-      if (isGateway && VIDEOS_ENABLED) {
-        const funClip = gatewayFunnyVideo(content.day);
-        if (funClip && photos.length > 0) {
-          setImages([photos[0], { ...funClip, _isVideo: true }]);
-          return;
-        }
-      }
       setImages(photos);
     });
     return () => { cancelled = true; };

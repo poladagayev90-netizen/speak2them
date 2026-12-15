@@ -91,23 +91,22 @@ export function callVideosForTopic(day, deck) {
   return videosForTopic(day);
 }
 
-// Curated funny, visually obvious, Play-Store-safe clips for the 90-second
-// Entry Gateway warm-up (1 photo + 1 funny/easy video, Wave 6).
+// Curated real-camera (Pexels CC0, licensed: true — zero AI clips) easy
+// onboarding videos for the Entry Gateway warm-up (Wave 6.2).
+// Always defaults to `dog-park-chase` (two happy dogs running on sunny grass)
+// so every newcomer starts with a clear, friendly, easy-to-describe real scene.
 export const GATEWAY_FUNNY_VIDEO_IDS = [
-  'petting-hen',
-  'dancing-lemur',
-  'bear-water-hose',
-  'wedding-dance-slip',
+  'dog-park-chase',
+  'kitchen-pan-toss',
+  'friends-reunion-hug',
   'kitten-under-sofa',
   'coffee-cup-pour',
 ];
 
-export function gatewayFunnyVideo(day = 1) {
-  const pool = GATEWAY_FUNNY_VIDEO_IDS.map((id) => byId.get(id)).filter((v) => v && isAppClip(v));
-  const list = pool.length ? pool : APP_DECK;
-  if (!list.length) return null;
-  const idx = Math.abs(Number(day) || 1) % list.length;
-  return list[idx];
+export function gatewayFunnyVideo() {
+  const pool = GATEWAY_FUNNY_VIDEO_IDS.map((id) => byId.get(id)).filter((v) => v && v.licensed === true);
+  if (pool.length) return pool[0];
+  return APP_DECK.find((v) => v.licensed === true) || APP_DECK[0] || null;
 }
 
 export default videosForTopic;

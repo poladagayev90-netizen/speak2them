@@ -211,7 +211,7 @@ export default function AiDescribeStage({
               return (
                 <span
                   key={word}
-                  className={`ai-word${hit ? ' ai-word--hit' : ''}${freshSet.has(lower) ? ' ai-word--won' : ''}`}
+                  className={`ai-word${hit ? ' ai-word--hit' : ' ai-word--attn'}${freshSet.has(lower) ? ' ai-word--won' : ''}`}
                   role={translation ? 'button' : undefined}
                   tabIndex={translation ? 0 : undefined}
                   aria-label={translation ? `${word} — ${at('stage.wordsHint')}` : undefined}

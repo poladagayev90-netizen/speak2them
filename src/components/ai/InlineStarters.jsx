@@ -56,8 +56,12 @@ export default function InlineStarters({
       </div>
 
       <div className="ai-starters-chips">
-        {current.phrases.map((phrase) => (
-          <span key={phrase} className="ai-starter-chip">
+        {current.phrases.slice(0, 2).map((phrase, idx) => (
+          <span
+            key={phrase}
+            className="ai-starter-chip ai-starter-chip--attn"
+            style={{ '--chip-delay': `${idx * 1.4}s` }}
+          >
             {phrase}
           </span>
         ))}
