@@ -445,8 +445,18 @@ export default function AiActivity({ user }) {
   }, [finishing, isGateway, isVideo, lang, navigate, stop, user?.uid]);
 
   const goFindPartner = useCallback(() => {
+    if (isGateway && user?.uid) {
+      recordFunnelMilestone(user.uid, 'gateway_choice', { choice: 'partner_after_warmup', lang }).catch(() => {});
+    }
     navigate('/first-match', { replace: true, state: { timeZone: gatewayTimeZone, fromGateway: true } });
-  }, [navigate, gatewayTimeZone]);
+  }, [navigate, gatewayTimeZone, isGateway, user?.uid, lang]);
+
+  const goContinueInApp = useCallback(() => {
+    if (isGateway && user?.uid) {
+      recordFunnelMilestone(user.uid, 'gateway_choice', { choice: 'continue_in_app', lang }).catch(() => {});
+    }
+    navigate('/', { replace: true });
+  }, [navigate, isGateway, user?.uid, lang]);
 
   // Wave 2 (#7.8): Swipe left (or Next tap) advances cleanly to the next photo/video.
   const handleSwipeNext = useCallback(() => {
@@ -517,7 +527,7 @@ export default function AiActivity({ user }) {
               onFindPartner={isGateway ? goFindPartner : null}
               onOpenReport={() => navigate('/history', { state: { analysisId: resultData.analysisId } })}
               onPracticeAgain={restartSession}
-              onBackToday={() => navigate('/')}
+              onBackToday={isGateway ? goContinueInApp : () => navigate('/')}
             />
           ) : (
             <div className="ai-done">
@@ -576,8 +586,8 @@ export default function AiActivity({ user }) {
                   {at('res.gateway.cta')}
                 </Button>
               )}
-              <Button variant="secondary" size="md" full onClick={() => navigate('/')}>
-                {at('done.backToday')}
+              <Button variant="secondary" size="md" full onClick={isGateway ? goContinueInApp : () => navigate('/')}>
+                {isGateway ? at('res.gateway.later') : at('done.backToday')}
               </Button>
             </div>
           )}
@@ -589,11 +599,13 @@ export default function AiActivity({ user }) {
   return (
     <div className="ai-activity">
       <div className="ai-activity-head">
-        <Button
-          variant="ghost" size="sm" iconOnly aria-label={at('act.back')}
-          onClick={() => { introRef.current = false; stopSpeaking(); stop(); navigate('/'); }}
-          icon={<ChevronLeft size={22} strokeWidth={1.75} />}
-        />
+        {!isGateway && (
+          <Button
+            variant="ghost" size="sm" iconOnly aria-label={at('act.back')}
+            onClick={() => { introRef.current = false; stopSpeaking(); stop(); navigate('/'); }}
+            icon={<ChevronLeft size={22} strokeWidth={1.75} />}
+          />
+        )}
         <KolbiAvatar size={30} mood={status === 'listening' ? 'listening' : 'happy'} />
         <h1 className="ai-activity-title">
           {isFree ? at('act.title.free')
@@ -697,7 +709,7 @@ export default function AiActivity({ user }) {
               listening={!intro && status === 'listening'}
               level={level}
               lang={lang}
-              canAdvance={!isLastPicture || spokeRef.current}
+              canAdvance={isGateway ? Boolean(heard) : (!isLastPicture || spokeRef.current)}
               onSwipeNext={handleSwipeNext}
             />
           </>
@@ -723,15 +735,17 @@ export default function AiActivity({ user }) {
             showFirstCue={!hasTappedMic && !isFree}
             compact
           />
-          <Button
-            variant="secondary"
-            size="sm"
-            className="ai-dock-finish"
-            onClick={finish}
-            disabled={finishing}
-          >
-            {isFree || (isLastPicture && isLastTurn) ? at('act.finish') : at('act.finishEarly')}
-          </Button>
+          {(!isGateway || (isLastPicture && spokeRef.current)) && (
+            <Button
+              variant="secondary"
+              size="sm"
+              className="ai-dock-finish"
+              onClick={finish}
+              disabled={finishing}
+            >
+              {isFree || (isLastPicture && isLastTurn) ? at('act.finish') : at('act.finishEarly')}
+            </Button>
+          )}
         </div>
       </div>
     </div>

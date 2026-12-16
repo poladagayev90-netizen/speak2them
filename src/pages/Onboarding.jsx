@@ -428,14 +428,15 @@ export default function Onboarding({ user }) {
       }, { merge: true });
       try { sessionStorage.removeItem(draftKey(uid)); } catch { /* ignore */ }
       recordFunnelMilestone(uid, 'onboarding_completed', { level, goal, lang });
-      // Wave 3 (#6, #8): Newcomers enter the open Entry Gateway ("2-min practice
-      // first OR real partner now?"), kill-switchable via config/flags.entryGatewayEnabled.
+      // Wave 6.3: Mandatory post-onboarding 1 photo + 1 video warm-up with Kolbi,
+      // followed by the Morph Slide-Show analysis and "Ready for a real practice?".
+      // Still kill-switchable via config/flags.entryGatewayEnabled.
       if (location.state?.returnTo) {
         navigate(location.state.returnTo, { replace: true });
       } else if (needsIntro(user)) {
         const flags = await getFeatureFlags();
-        const dest = flags.entryGatewayEnabled === false ? '/first-match' : '/gateway';
-        navigate(dest, { replace: true, state: { timeZone } });
+        const dest = flags.entryGatewayEnabled === false ? '/first-match' : '/practice?gateway=1';
+        navigate(dest, { replace: true, state: { timeZone, fromOnboarding: true } });
       } else {
         navigate('/', { replace: true });
       }

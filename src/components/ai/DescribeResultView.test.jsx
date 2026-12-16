@@ -77,12 +77,14 @@ test('navigates all 5 morph slide-show slides with word-level diff and full-repo
   const ins = document.querySelectorAll('ins.wd-ins');
   expect(Array.from(ins).map((el) => el.textContent).join(' ')).toBe('closely');
 
-  // Slide 5: Benchmark & Gateway partner CTA
+  // Slide 5: Benchmark & "Real bir praktikaya hazırsan?" decision
   fireEvent.click(screen.getByRole('button', { name: /Davam et/i }));
   expect(screen.getByText('Səviyyə müqayisəsi')).toBeTruthy();
-  const partnerBtns = screen.getAllByRole('button', { name: /Real partnyor tap/i });
+  expect(screen.getByText('Real bir praktikaya hazırsan?')).toBeTruthy();
+  const partnerBtns = screen.getAllByRole('button', { name: /Hə, real partnyor tap/i });
   fireEvent.click(partnerBtns[0]);
   expect(onFindPartner).toHaveBeenCalledTimes(1);
+  expect(screen.getByRole('button', { name: /Tətbiqdə praktikaya davam et/i })).toBeTruthy();
 
   // 1-tap Full Report toggle shows full overview
   fireEvent.click(screen.getByRole('button', { name: /Tam hesabat/i }));

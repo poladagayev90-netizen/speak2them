@@ -353,21 +353,28 @@ export default function DescribeResultView({
             <Button variant="primary" size="lg" full icon={<Users size={17} aria-hidden="true" />} onClick={onFindPartner}>
               {at('res.gateway.cta')}
             </Button>
+            <Button variant="secondary" size="md" full onClick={onBackToday}>
+              {at('res.gateway.later')}
+            </Button>
           </section>
         )}
 
         <div className="ai-res-actions">
           {analysisId && onOpenReport && (
-            <Button variant={onFindPartner ? 'secondary' : 'ai'} size={onFindPartner ? 'md' : 'lg'} full onClick={onOpenReport}>
+            <Button variant={onFindPartner ? 'ghost' : 'ai'} size={onFindPartner ? 'sm' : 'lg'} full onClick={onOpenReport}>
               {at('done.fullReport')}
             </Button>
           )}
-          <Button variant="secondary" size="md" full icon={<RotateCcw size={16} aria-hidden="true" />} onClick={onPracticeAgain}>
-            {at('done.practiceAgain')}
-          </Button>
-          <Button variant="ghost" size="sm" full onClick={onBackToday}>
-            {at('done.backToday')}
-          </Button>
+          {!onFindPartner && (
+            <>
+              <Button variant="secondary" size="md" full icon={<RotateCcw size={16} aria-hidden="true" />} onClick={onPracticeAgain}>
+                {at('done.practiceAgain')}
+              </Button>
+              <Button variant="ghost" size="sm" full onClick={onBackToday}>
+                {at('done.backToday')}
+              </Button>
+            </>
+          )}
         </div>
       </div>
     );
@@ -587,29 +594,37 @@ export default function DescribeResultView({
               </div>
             )}
 
-            {onFindPartner && (
+            {onFindPartner ? (
               <div className="ai-ss-gateway-box">
                 <p className="ai-ss-gateway-title">{at('res.gateway.title')}</p>
                 <p className="ai-ss-gateway-sub">{at('res.gateway.sub')}</p>
                 <Button variant="primary" size="lg" full icon={<Users size={18} aria-hidden="true" />} onClick={onFindPartner}>
                   {at('res.gateway.cta')}
                 </Button>
+                <Button variant="secondary" size="md" full onClick={onBackToday}>
+                  {at('res.gateway.later')}
+                </Button>
+              </div>
+            ) : (
+              <div className="ai-res-actions">
+                {analysisId && onOpenReport && (
+                  <Button variant="ai" size="lg" full onClick={onOpenReport}>
+                    {at('done.fullReport')}
+                  </Button>
+                )}
+                <Button variant="secondary" size="md" full icon={<RotateCcw size={16} aria-hidden="true" />} onClick={onPracticeAgain}>
+                  {at('done.practiceAgain')}
+                </Button>
+                <Button variant="ghost" size="sm" full onClick={onBackToday}>
+                  {at('done.backToday')}
+                </Button>
               </div>
             )}
-
-            <div className="ai-res-actions">
-              {analysisId && onOpenReport && (
-                <Button variant={onFindPartner ? 'secondary' : 'ai'} size={onFindPartner ? 'md' : 'lg'} full onClick={onOpenReport}>
-                  {at('done.fullReport')}
-                </Button>
-              )}
-              <Button variant="secondary" size="md" full icon={<RotateCcw size={16} aria-hidden="true" />} onClick={onPracticeAgain}>
-                {at('done.practiceAgain')}
+            {onFindPartner && analysisId && onOpenReport && (
+              <Button variant="ghost" size="sm" full onClick={onOpenReport}>
+                {at('done.fullReport')}
               </Button>
-              <Button variant="ghost" size="sm" full onClick={onBackToday}>
-                {at('done.backToday')}
-              </Button>
-            </div>
+            )}
           </section>
         )}
       </div>

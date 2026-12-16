@@ -148,14 +148,20 @@ export default function NextPracticeCard({ uid, headline, now, limit, noPractice
 
   if (h.kind === 'checkin') return <CheckinCard uid={uid} h={h} onboarding={onboarding} clock={clock} navigate={navigate} limitLine={limitLine} lang={lang} />;
   if (h.kind === 'no_match' && (h.reason === 'no_overlap' || h.reason === 'no_partner_left') && onboarding) {
-    return <NoMatchCard uid={uid} h={h} onboarding={onboarding} clock={clock} navigate={navigate} limitLine={limitLine} lang={lang} />;
+    return <NoMatchCard uid={uid} h={h} onboarding={onboarding} clock={clock} navigate={navigate} limitLine={limitLine} lang={lang} hasPartners={hasPartners} />;
   }
 
   // «Message someone you have practised with» only for someone who has —
-  // a newcomer's Partners tab is empty, so the line and the button were a
-  // dead end on their very first Today (pre-release walk 2026-10-17).
+  // a newcomer's Partners tab is empty, so instead give them a 1-tap «Find a real
+  // partner» CTA right on Today's daily card (Wave 6.3).
   const sooner = hasPartners ? ` ${t('sooner')}` : '';
-  const partnersAction = hasPartners ? { label: t('partners'), onClick: () => navigate('/chats') } : null;
+  const partnersAction = hasPartners
+    ? { label: t('partners'), onClick: () => navigate('/chats') }
+    : (!noPractices ? {
+      label: t('findPartnerNow'),
+      icon: <UsersRound size={17} aria-hidden="true" />,
+      onClick: () => navigate('/first-match', { state: { timeZone: onboarding?.timeZone || '' } }),
+    } : null);
   const lookingDays = Array.isArray(h.dayList) && h.dayList.length ? practiceDayNames(lang, h.dayList) : '';
 
   const simple = {
@@ -238,6 +244,7 @@ export default function NextPracticeCard({ uid, headline, now, limit, noPractice
         <div className="pl-actions">
           <Button
             variant="primary"
+            icon={simple.action.icon}
             onClick={simple.action.onClick}
             disabled={busy}
           >
@@ -286,7 +293,7 @@ function CheckinCard({ uid, h, onboarding, clock, navigate, limitLine, lang }) {
 
 // Nobody fits: offer the busiest time they are not free at yet, in their own
 // clock, as one tap (appConfig/popularTimes — counts only, no names).
-function NoMatchCard({ uid, h, onboarding, clock, navigate, limitLine, lang }) {
+function NoMatchCard({ uid, h, onboarding, clock, navigate, limitLine, lang, hasPartners = true }) {
   const t = (key, vars) => practiceText(lang, key, vars);
   const cells = usePopularTimes();
   const [busy, setBusy] = useState(false);
@@ -312,8 +319,17 @@ function NoMatchCard({ uid, h, onboarding, clock, navigate, limitLine, lang }) {
         </div>
       </div>
       <div className="pl-actions">
-        {tip && !added && <Button onClick={add} disabled={busy}>{busy ? t('noMatch.adding') : t('noMatch.add', { label: tipLabel(lang, tip) })}</Button>}
-        <Button variant={tip && !added ? 'ghost' : 'primary'} onClick={() => navigate('/onboarding', { state: { jumpTo: 'availability', returnTo: '/' } })}>
+        {!hasPartners && (
+          <Button
+            variant="primary"
+            icon={<UsersRound size={17} aria-hidden="true" />}
+            onClick={() => navigate('/first-match', { state: { timeZone: onboarding?.timeZone || '' } })}
+          >
+            {t('findPartnerNow')}
+          </Button>
+        )}
+        {tip && !added && <Button variant={hasPartners ? 'primary' : 'secondary'} onClick={add} disabled={busy}>{busy ? t('noMatch.adding') : t('noMatch.add', { label: tipLabel(lang, tip) })}</Button>}
+        <Button variant={(tip && !added) || !hasPartners ? 'ghost' : 'primary'} onClick={() => navigate('/onboarding', { state: { jumpTo: 'availability', returnTo: '/' } })}>
           {t('noMatch.action')}
         </Button>
       </div>
