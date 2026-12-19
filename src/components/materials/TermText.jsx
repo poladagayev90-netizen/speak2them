@@ -38,7 +38,7 @@ export function LangSwitch({ compact = false }) {
   const [lang, setLang] = useMeaningLang();
   return (
     <div className={`mt-lang${compact ? ' mt-lang--compact' : ''}`} role="group" aria-label="Translate into">
-      {[['az', 'AZ'], ['tr', 'TR'], ['en', 'EN']].map(([v, label]) => (
+      {[['az', 'AZ'], ['tr', 'TR'], ['ru', 'RU'], ['en', 'EN']].map(([v, label]) => (
         <button key={v} type="button" aria-pressed={lang === v} className={lang === v ? 'is-on' : ''} onClick={() => setLang(v)}>{label}</button>
       ))}
     </div>

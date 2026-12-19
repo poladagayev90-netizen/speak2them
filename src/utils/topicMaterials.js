@@ -68,7 +68,7 @@ export function levelTerms(words) {
     const key = phrase.toLowerCase().replace(/[.!?…]+$/, '').trim();
     if (!key || seen.has(key)) return;
     seen.add(key);
-    out.push({ phrase, key, kind: w.kind || 'word', meaningAZ: w.az, meaningTR: w.tr, meaning: w.en, example: w.example });
+    out.push({ phrase, key, kind: w.kind || 'word', meaningAZ: w.az, meaningTR: w.tr, meaningRU: w.ru, meaning: w.en, example: w.example });
   });
   return out.sort((a, b) => b.key.length - a.key.length);
 }
@@ -103,12 +103,13 @@ export function nextLineAt(lines, t) {
 // podcast dock appears only for an episode where some line has one, so the
 // data can be added episode by episode without touching the component.
 export function lineTranslation(line, lang) {
-  if (!line || (lang !== 'az' && lang !== 'tr')) return '';
+  if (!line || (lang !== 'az' && lang !== 'tr' && lang !== 'ru')) return '';
   return String(line[lang] || '').trim();
 }
 
-export function hasLineTranslations(lines) {
-  return (lines || []).some((l) => lineTranslation(l, 'az') || lineTranslation(l, 'tr'));
+export function hasLineTranslations(lines, lang) {
+  if (lang) return (lines || []).some((l) => Boolean(lineTranslation(l, lang)));
+  return (lines || []).some((l) => lineTranslation(l, 'az') || lineTranslation(l, 'tr') || lineTranslation(l, 'ru'));
 }
 
 // The scene picture for line `idx` (scenes carry the line they start `from`).
@@ -139,7 +140,7 @@ export function buildTerms(topic, extra = []) {
   };
   (topic?.vocabulary || []).forEach((v) => add(v.word, { ...v, kind: 'word' }));
   (topic?.idioms || []).forEach((v) => add(v.phrase, { ...v, kind: 'idiom' }));
-  extra.forEach((w) => add(w.phrase, { meaningAZ: w.az ?? w.meaningAZ, meaningTR: w.tr ?? w.meaningTR, meaning: w.en ?? w.meaning, kind: 'phrase' }));
+  extra.forEach((w) => add(w.phrase, { meaningAZ: w.az ?? w.meaningAZ, meaningTR: w.tr ?? w.meaningTR, meaningRU: w.ru ?? w.meaningRU, meaning: w.en ?? w.meaning, kind: 'phrase' }));
   return out.sort((a, b) => b.key.length - a.key.length);
 }
 

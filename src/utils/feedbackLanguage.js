@@ -92,6 +92,7 @@ export function setFeedbackLanguage(code) {
 // missing translation must show the other language rather than an empty line.
 export function localMeaning(item, lang = getFeedbackLanguage()) {
   if (!item) return '';
-  const first = lang === 'tr' ? item.meaningTR : item.meaningAZ;
-  return first || item.meaningAZ || item.meaningTR || '';
+  if (lang === 'ru') return item.meaningRU || item.ru || item.meaningAZ || item.az || item.meaningTR || item.tr || '';
+  const first = lang === 'tr' ? (item.meaningTR || item.tr) : (item.meaningAZ || item.az);
+  return first || item.meaningAZ || item.az || item.meaningTR || item.tr || '';
 }

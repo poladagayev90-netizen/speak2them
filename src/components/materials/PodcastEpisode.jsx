@@ -74,9 +74,9 @@ export default function PodcastEpisode({ podcast, topic }) {
   // from `picFrom` (the line its story starts) — or from the chapter start.
   const pic = idx < 0 ? null : chapters.reduce((p, c) => ((c.picFrom ?? c.from) <= idx ? c : p), null);
   const hostNames = Object.keys(podcast.hosts || {});
-  // Translate appears only when this episode carries line translations
-  // (lines[i].az / .tr) — none do yet; see lineTranslation().
-  const canTranslate = useMemo(() => hasLineTranslations(lines), [lines]);
+  // Translate appears only when this episode carries line translations for the
+  // currently selected language (lines[i].az / .tr / .ru); see lineTranslation().
+  const canTranslate = useMemo(() => hasLineTranslations(lines, lang), [lines, lang]);
   const keyWords = terms.filter((x) => x.kind !== 'phrase');
   // In list order, not the highlighter's longest-first order.
   const wordGroups = levelWords ? WORD_GROUPS.map(([label, kinds]) => [
