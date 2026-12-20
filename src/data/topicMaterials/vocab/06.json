@@ -1,0 +1,104 @@
+{
+  "A1": {
+    "core": [
+      { "word": "nature", "en": "Trees, rivers, animals and the natural world", "az": "təbiət", "tr": "doğa", "ru": "природа", "example": "I love spending time in nature." },
+      { "word": "tree", "en": "A tall plant with a wooden trunk and leaves", "az": "ağac", "tr": "ağaç", "ru": "дерево", "example": "There is a big tree in the park." },
+      { "word": "water", "en": "The clear liquid in rivers, rain and seas", "az": "su", "tr": "su", "ru": "вода", "example": "Save water when you brush your teeth." },
+      { "word": "air", "en": "What we breathe all around us", "az": "hava", "tr": "hava", "ru": "воздух", "example": "The air is fresh in the mountains." },
+      { "word": "clean", "en": "Not dirty", "az": "təmiz", "tr": "temiz", "ru": "чистый", "example": "Keep the street clean." },
+      { "word": "rubbish", "en": "Things you throw away", "az": "zibil, tullantı", "tr": "çöp", "ru": "мусор", "example": "Put the rubbish in the bin." },
+      { "word": "park", "en": "A green place with trees in a city", "az": "park", "tr": "park", "ru": "парк", "example": "We walk in the park every Sunday." },
+      { "word": "animal", "en": "A living creature like a dog, bird or fish", "az": "heyvan", "tr": "hayvan", "ru": "животное", "example": "We must protect wild animals." }
+    ],
+    "phrasal": [
+      { "word": "throw away", "en": "Put something in the rubbish bin", "az": "tullamaq", "tr": "çöpe atmak", "ru": "выбрасывать", "example": "Don't throw away that bottle." },
+      { "word": "turn off", "en": "Stop a light or machine to save power", "az": "söndürmək", "tr": "kapatmak", "ru": "выключать", "example": "Turn off the lights when you leave." },
+      { "word": "pick up", "en": "Lift something from the ground", "az": "yerdən götürmək", "tr": "yerden almak", "ru": "поднимать", "example": "Please pick up your bag." }
+    ],
+    "idioms": [
+      { "word": "Save water!", "en": "Use less water every day", "az": "Suya qənaət et!", "tr": "Suyu tasarruflu kullan!", "ru": "Экономь воду!", "example": "Take a short shower — save water!" },
+      { "word": "Keep it clean.", "en": "Do not leave rubbish behind", "az": "Təmiz saxla.", "tr": "Temiz tut.", "ru": "Соблюдай чистоту.", "example": "It's a lovely beach — keep it clean." },
+      { "word": "It's too hot!", "en": "Saying the weather is very warm", "az": "Çox istidir!", "tr": "Çok sıcak!", "ru": "Слишком жарко!", "example": "It's too hot in July." }
+    ],
+    "extended": [
+      { "word": "forest", "az": "meşə", "tr": "orman", "ru": "лес" },
+      { "word": "river", "az": "çay", "tr": "nehir", "ru": "река" },
+      { "word": "sun", "az": "günəş", "tr": "güneş", "ru": "солнце" },
+      { "word": "wind", "az": "külək", "tr": "rüzgâr", "ru": "ветер" },
+      { "word": "rain", "az": "yağış", "tr": "yağmur", "ru": "дождь" },
+      { "word": "flower", "az": "çiçək", "tr": "çiçek", "ru": "цветок" },
+      { "word": "plastic", "az": "plastik", "tr": "plastik", "ru": "пластик" },
+      { "word": "bottle", "az": "butulka", "tr": "şişe", "ru": "бутылка" },
+      { "word": "earth", "az": "Yer kürəsi", "tr": "Dünya", "ru": "Земля" },
+      { "word": "green", "az": "yaşıl", "tr": "yeşil", "ru": "зелёный" }
+    ]
+  },
+  "A2": {
+    "core": [
+      { "word": "recycle", "en": "Turn used paper, glass or plastic into new things", "az": "təkrar emal etmək", "tr": "geri dönüştürmek", "ru": "перерабатывать", "example": "We recycle glass and paper at home." },
+      { "word": "pollution", "en": "Dirty or harmful things in the air, water or land", "az": "çirklənmə", "tr": "kirlilik", "ru": "загрязнение", "example": "Air pollution is worse in winter." },
+      { "word": "weather", "en": "Sun, rain, wind and temperature each day", "az": "hava şəraiti", "tr": "hava durumu", "ru": "погода", "example": "The weather is windy in Baku." },
+      { "word": "energy", "en": "Power for lights, heat and machines", "az": "enerji", "tr": "enerji", "ru": "энергия", "example": "We use less energy in summer." },
+      { "word": "planet", "en": "A large round world like Earth", "az": "planet", "tr": "gezegen", "ru": "планета", "example": "We only have one planet." },
+      { "word": "climate", "en": "The usual weather of a place over many years", "az": "iqlim", "tr": "iklim", "ru": "климат", "example": "The climate is getting warmer." },
+      { "word": "waste", "en": "Using more than you need, or unwanted rubbish", "az": "israf, tullantı", "tr": "israf, atık", "ru": "отходы, пустая трата", "example": "Food waste is a big problem." },
+      { "word": "protect", "en": "Keep someone or something safe", "az": "qorumaq", "tr": "korumak", "ru": "защищать", "example": "We should protect the sea." }
+    ],
+    "phrasal": [
+      { "word": "cut down", "en": "Chop down a tree, or reduce something", "az": "kəsmək, azaltmaq", "tr": "kesmek, azaltmak", "ru": "срубать, сокращать", "example": "Don't cut down those old trees." },
+      { "word": "clean up", "en": "Make a dirty place completely clean", "az": "təmizləmək", "tr": "temizlemek", "ru": "убирать, очищать", "example": "Volunteers cleaned up the beach." },
+      { "word": "use up", "en": "Finish all of something", "az": "hamısını işlədib qurtarmaq", "tr": "tüketmek, bitirmek", "ru": "израсходовать", "example": "Don't use up all the hot water." }
+    ],
+    "idioms": [
+      { "word": "every little helps", "en": "Even small actions make a difference", "az": "hər kiçik addım faydalıdır", "tr": "her küçük katkı işe yarar", "ru": "каждая мелочь важна", "example": "Bring your own bag — every little helps." },
+      { "word": "go green", "en": "Start living in an eco-friendly way", "az": "ekoloji təmiz yaşamaq", "tr": "çevre dostu yaşamak", "ru": "перейти на экологичный образ жизни", "example": "Our café decided to go green." },
+      { "word": "take action", "en": "Do something instead of just talking", "az": "hərəkətə keçmək", "tr": "harekete geçmek", "ru": "действовать", "example": "It's time to take action on plastic." }
+    ],
+    "extended": [
+      { "word": "bin", "az": "zibil qutusu", "tr": "çöp kutusu", "ru": "мусорное ведро" },
+      { "word": "glass", "az": "şüşə", "tr": "cam", "ru": "стекло" },
+      { "word": "paper", "az": "kağız", "tr": "kâğıt", "ru": "бумага" },
+      { "word": "ocean", "az": "okean", "tr": "okyanus", "ru": "океан" },
+      { "word": "solar", "az": "günəş (enerjisi)", "tr": "güneş (enerjisi)", "ru": "солнечный" },
+      { "word": "wild", "az": "vəhşi", "tr": "vahşi", "ru": "дикий" },
+      { "word": "smoke", "az": "tüstü", "tr": "duman", "ru": "дым" },
+      { "word": "bicycle", "az": "velosiped", "tr": "bisiklet", "ru": "велосипед" },
+      { "word": "plant", "az": "bitki, əkmək", "tr": "bitki, dikmek", "ru": "растение, сажать" },
+      { "word": "traffic", "az": "nəqliyyat, tıxac", "tr": "trafik", "ru": "трафик, пробки" }
+    ]
+  },
+  "B1": {
+    "core": [
+      { "word": "sustainability", "en": "Using resources without harming the future", "az": "davamlılıq", "tr": "sürdürülebilirlik", "ru": "устойчивое развитие", "example": "Sustainability matters for every company." },
+      { "word": "carbon footprint", "en": "The CO2 produced by a person or activity", "az": "karbon izi", "tr": "karbon ayak izi", "ru": "углеродный след", "example": "Taking the train lowers your carbon footprint." },
+      { "word": "renewable energy", "en": "Power from natural sources that don't run out", "az": "bərpa olunan enerji", "tr": "yenilenebilir enerji", "ru": "возобновляемая энергия", "example": "Wind and sun provide renewable energy." },
+      { "word": "deforestation", "en": "Cutting down large areas of forest", "az": "meşələrin qırılması", "tr": "ormansızlaşma", "ru": "вырубка лесов", "example": "Deforestation threatens wildlife." },
+      { "word": "biodiversity", "en": "The rich variety of plants and animals", "az": "biomüxtəliflik", "tr": "biyoçeşitlilik", "ru": "биоразнообразие", "example": "Rainforests are full of biodiversity." },
+      { "word": "single-use", "en": "Thrown away after being used only once", "az": "birdəfəlik", "tr": "tek kullanımlık", "ru": "одноразовый", "example": "Avoid single-use plastic cups." },
+      { "word": "eco-friendly", "en": "Not harmful to the environment", "az": "ekoloji cəhətdən təmiz", "tr": "çevre dostu", "ru": "экологичный", "example": "This shop uses eco-friendly bags." },
+      { "word": "emissions", "en": "Gases sent into the air by cars or factories", "az": "emissiya, qaz tullantıları", "tr": "emisyon, salım", "ru": "выбросы", "example": "Cities are trying to cut emissions." }
+    ],
+    "phrasal": [
+      { "word": "die out", "en": "Disappear completely as a species", "az": "nəsli kəsilmək", "tr": "nesli tükenmek", "ru": "вымереть", "example": "Many rare birds could die out." },
+      { "word": "run out of", "en": "Use all of a natural resource", "az": "tükənmək", "tr": "tükenmek", "ru": "исчерпать", "example": "We can't run out of clean water." },
+      { "word": "switch to", "en": "Change from one thing to another", "az": "keçmək (alternativə)", "tr": "geçiş yapmak", "ru": "перейти на", "example": "Our office switched to LED lights." }
+    ],
+    "idioms": [
+      { "word": "drop in the ocean", "en": "A tiny effort compared to the big problem", "az": "okeanda bir damla", "tr": "okyanusta bir damla", "ru": "капля в море", "example": "Recycling one bottle feels like a drop in the ocean." },
+      { "word": "turn over a new leaf", "en": "Start behaving in a better way", "az": "yeni səhifə açmaq", "tr": "yeni bir sayfa açmak", "ru": "начать с чистого листа", "example": "He turned over a new leaf and stopped buying plastic." },
+      { "word": "the tide is turning", "en": "A situation is starting to change", "az": "vəziyyət dəyişməyə başlayır", "tr": "rüzgâr tersine dönüyor", "ru": "ситуация меняется", "example": "More people care now — the tide is turning." }
+    ],
+    "extended": [
+      { "word": "compost", "az": "kompost", "tr": "kompost", "ru": "компост" },
+      { "word": "drought", "az": "quraqlıq", "tr": "kuraklık", "ru": "засуха" },
+      { "word": "flood", "az": "daşqın, sel", "tr": "sel", "ru": "наводнение" },
+      { "word": "greenhouse gas", "az": "istixana qazı", "tr": "sera gazı", "ru": "парниковый газ" },
+      { "word": "solar panel", "az": "günəş paneli", "tr": "güneş paneli", "ru": "солнечная панель" },
+      { "word": "packaging", "az": "qablaşdırma", "tr": "ambalaj", "ru": "упаковка" },
+      { "word": "reusable", "az": "təkrar istifadə olunan", "tr": "yeniden kullanılabilir", "ru": "многоразовый" },
+      { "word": "habitat", "az": "yaşayış mühiti", "tr": "yaşam alanı", "ru": "среда обитания" },
+      { "word": "fossil fuel", "az": "qalıq yanacaq", "tr": "fosil yakıt", "ru": "ископаемое топливо" },
+      { "word": "public transport", "az": "ictimai nəqliyyat", "tr": "toplu taşıma", "ru": "общественный транспорт" }
+    ]
+  }
+}

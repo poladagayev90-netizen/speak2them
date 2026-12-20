@@ -1,0 +1,104 @@
+{
+  "A1": {
+    "core": [
+      { "word": "photo", "en": "A picture taken with a camera or phone", "az": "şəkil, foto", "tr": "fotoğraf", "ru": "фото", "example": "I posted a photo from Baku." },
+      { "word": "like", "en": "Tap a heart to show you enjoy a post", "az": "bəyənmək", "tr": "beğenmek", "ru": "лайкать, нравиться", "example": "My post got fifty likes." },
+      { "word": "post", "en": "Put a photo or message online", "az": "paylaşmaq, post", "tr": "paylaşmak, gönderi", "ru": "публиковать, пост", "example": "She posts every morning." },
+      { "word": "comment", "en": "Words you write under someone's post", "az": "şərh", "tr": "yorum", "ru": "комментарий", "example": "Read the comments below." },
+      { "word": "follow", "en": "Subscribe to see someone's posts", "az": "izləmək", "tr": "takip etmek", "ru": "подписываться", "example": "Follow us on Instagram." },
+      { "word": "share", "en": "Send a post to your friends", "az": "bölüşmək, göndərmək", "tr": "paylaşmak", "ru": "делиться", "example": "Share this video with a friend." },
+      { "word": "friend", "en": "A person you know and like", "az": "dost", "tr": "arkadaş", "ru": "друг", "example": "I met my friend online." },
+      { "word": "page", "en": "Someone's profile or account online", "az": "səhifə", "tr": "sayfa", "ru": "страница", "example": "Check out our new page." }
+    ],
+    "phrasal": [
+      { "word": "log in", "en": "Enter your account", "az": "daxil olmaq", "tr": "giriş yapmak", "ru": "войти", "example": "Log in to see your messages." },
+      { "word": "scroll down", "en": "Move down the feed with your finger", "az": "aşağı sürüşdürmək", "tr": "aşağı kaydırmak", "ru": "листать вниз", "example": "Scroll down for more photos." },
+      { "word": "put down", "en": "Stop holding your phone", "az": "yerə qoymaq", "tr": "bırakmak", "ru": "положить", "example": "Put down your phone and sleep." }
+    ],
+    "idioms": [
+      { "word": "Send me a message.", "en": "Asking someone to text you", "az": "Mənə mesaj yaz.", "tr": "Bana mesaj at.", "ru": "Напиши мне.", "example": "Send me a message when you arrive." },
+      { "word": "Look at this!", "en": "Showing something funny or interesting", "az": "Buna bax!", "tr": "Şuna bak!", "ru": "Посмотри на это!", "example": "Hey, look at this cat video!" },
+      { "word": "Nice photo!", "en": "A friendly compliment online", "az": "Qəşəng şəkildir!", "tr": "Güzel fotoğraf!", "ru": "Классное фото!", "example": "Nice photo! Where is this?" }
+    ],
+    "extended": [
+      { "word": "profile", "az": "profil", "tr": "profil", "ru": "профиль" },
+      { "word": "story", "az": "hekayə (story)", "tr": "hikâye", "ru": "сторис" },
+      { "word": "video", "az": "video", "tr": "video", "ru": "видео" },
+      { "word": "chat", "az": "söhbət (çat)", "tr": "sohbet", "ru": "чат" },
+      { "word": "group", "az": "qrup", "tr": "grup", "ru": "группа" },
+      { "word": "link", "az": "link", "tr": "bağlantı", "ru": "ссылка" },
+      { "word": "view", "az": "baxış", "tr": "görüntülenme", "ru": "просмотр" },
+      { "word": "online", "az": "onlayn", "tr": "çevrimiçi", "ru": "онлайн" },
+      { "word": "offline", "az": "oflayn", "tr": "çevrimdışı", "ru": "офлайн" },
+      { "word": "bio", "az": "bio (haqqında)", "tr": "biyografi", "ru": "био" }
+    ]
+  },
+  "A2": {
+    "core": [
+      { "word": "follower", "en": "A person who follows your account", "az": "izləyici", "tr": "takipçi", "ru": "подписчик", "example": "She has ten thousand followers." },
+      { "word": "notification", "en": "A small alert on your phone", "az": "bildiriş", "tr": "bildirim", "ru": "уведомление", "example": "I turned off all notifications." },
+      { "word": "content", "en": "Videos, photos and posts people create", "az": "kontent, məzmun", "tr": "içerik", "ru": "контент", "example": "He makes funny English content." },
+      { "word": "block", "en": "Stop someone from seeing or messaging you", "az": "bloklamaq", "tr": "engellemek", "ru": "заблокировать", "example": "Just block rude accounts." },
+      { "word": "trend", "en": "Something popular right now", "az": "trend", "tr": "trend, akım", "ru": "тренд", "example": "That dance is a new trend." },
+      { "word": "caption", "en": "Short text under a photo or video", "az": "alt yazı, qeyd", "tr": "açıklama yazısı", "ru": "подпись к посту", "example": "Write a short caption." },
+      { "word": "upload", "en": "Send a photo or video to the internet", "az": "yükləmək (paylaşmaq)", "tr": "yüklemek", "ru": "загрузить (в сеть)", "example": "I uploaded a new reel." },
+      { "word": "account", "en": "Your personal page on an app", "az": "hesab", "tr": "hesap", "ru": "аккаунт", "example": "Make your account private." }
+    ],
+    "phrasal": [
+      { "word": "take down", "en": "Delete a post from the internet", "az": "silmək, götürmək", "tr": "kaldırmak", "ru": "удалить (пост)", "example": "He took down the old video." },
+      { "word": "sign up", "en": "Create a new account", "az": "qeydiyyatdan keçmək", "tr": "kayıt olmak", "ru": "зарегистрироваться", "example": "Sign up with your email." },
+      { "word": "find out", "en": "Learn news or a fact", "az": "öyrənmək", "tr": "öğrenmek", "ru": "узнать", "example": "I found out about the event online." }
+    ],
+    "idioms": [
+      { "word": "check your phone", "en": "Look at your phone for messages", "az": "telefonu yoxlamaq", "tr": "telefona bakmak", "ru": "проверить телефон", "example": "I check my phone too often." },
+      { "word": "go live", "en": "Start a live video stream", "az": "canlı yayım açmaq", "tr": "canlı yayın açmak", "ru": "выйти в прямой эфир", "example": "We're going live at eight." },
+      { "word": "keep in touch", "en": "Continue messaging or calling", "az": "əlaqədə qalmaq", "tr": "iletişimde kalmak", "ru": "поддерживать связь", "example": "Let's keep in touch after the trip." }
+    ],
+    "extended": [
+      { "word": "hashtag", "az": "heşteq", "tr": "etiket (hashtag)", "ru": "хештег" },
+      { "word": "selfie", "az": "selfi", "tr": "özçekim (selfie)", "ru": "селфи" },
+      { "word": "filter", "az": "filtr", "tr": "filtre", "ru": "фильтр" },
+      { "word": "privacy", "az": "məxfilik", "tr": "gizlilik", "ru": "приватность" },
+      { "word": "emoji", "az": "emoji", "tr": "emoji", "ru": "эмодзи" },
+      { "word": "meme", "az": "mem", "tr": "mizah görseli (meme)", "ru": "мем" },
+      { "word": "private", "az": "qapalı, şəxsi", "tr": "gizli, özel", "ru": "закрытый, личный" },
+      { "word": "public", "az": "açıq, ictimai", "tr": "herkese açık", "ru": "публичный" },
+      { "word": "reply", "az": "cavab vermək", "tr": "yanıt vermek", "ru": "ответить" },
+      { "word": "tag", "az": "işarələmək (tag)", "tr": "etiketlemek", "ru": "отметить" }
+    ]
+  },
+  "B1": {
+    "core": [
+      { "word": "viral", "en": "Spreading very fast online to millions of people", "az": "viral, sürətlə yayılan", "tr": "viral", "ru": "вирусный", "example": "The cat video went viral overnight." },
+      { "word": "influencer", "en": "Someone with many followers who shapes opinions", "az": "inflüenser", "tr": "etkileyici (influencer)", "ru": "инфлюенсер, блогер", "example": "Brands work with local influencers." },
+      { "word": "engagement", "en": "Likes, comments and shares on a post", "az": "etkiləşim, aktivlik", "tr": "etkileşim", "ru": "вовлечённость", "example": "Short videos get more engagement." },
+      { "word": "feed", "en": "The list of posts you scroll through", "az": "lent (feed)", "tr": "akış", "ru": "лента новостей", "example": "My feed is full of travel photos." },
+      { "word": "troll", "en": "A person who leaves rude comments to upset others", "az": "troll", "tr": "trol", "ru": "тролль", "example": "Ignore the trolls and move on." },
+      { "word": "screen time", "en": "Total hours you spend on your phone", "az": "ekran vaxtı", "tr": "ekran süresi", "ru": "экранное время", "example": "I cut my screen time in half." },
+      { "word": "algorithm", "en": "The system that chooses what appears in your feed", "az": "alqoritm", "tr": "algoritma", "ru": "алгоритм", "example": "The algorithm favours watch time." },
+      { "word": "anxious", "en": "Feeling worried or stressed", "az": "narahat, təşvişli", "tr": "endişeli, kaygılı", "ru": "тревожный", "example": "Low views can make creators anxious." }
+    ],
+    "phrasal": [
+      { "word": "stir up", "en": "Cause strong anger or arguments", "az": "qızışdırmaq", "tr": "kışkırtmak", "ru": "разжигать", "example": "That comment only stirred up anger." },
+      { "word": "scroll past", "en": "Move quickly past a post without stopping", "az": "baxmadan keçmək", "tr": "bakmadan geçmek", "ru": "пролистнуть", "example": "People scroll past slow intros." },
+      { "word": "mute", "en": "Hide someone's posts without unfollowing", "az": "səssizə almaq", "tr": "sessize almak", "ru": "скрыть из ленты", "example": "I muted noisy group chats." }
+    ],
+    "idioms": [
+      { "word": "in the spotlight", "en": "Receiving a lot of public attention", "az": "diqqət mərkəzində", "tr": "ilgi odağında", "ru": "в центре внимания", "example": "Suddenly she was in the spotlight." },
+      { "word": "jump on the bandwagon", "en": "Copy a popular trend just because others do", "az": "hamı kimi trendə qoşulmaq", "tr": "herkesin peşine takılmak", "ru": "следовать за толпой", "example": "Everyone jumped on the same trend." },
+      { "word": "go viral", "en": "Become hugely popular online very fast", "az": "viral olmaq", "tr": "viral olmak", "ru": "стать вирусным", "example": "Her baking reel went viral in a day." }
+    ],
+    "extended": [
+      { "word": "reach", "az": "əhatə (reach)", "tr": "erişim", "ru": "охват" },
+      { "word": "audience", "az": "auditoriya", "tr": "kitle", "ru": "аудитория" },
+      { "word": "sponsored", "az": "sponsorlu", "tr": "sponsorlu", "ru": "спонсорский" },
+      { "word": "backlash", "az": "kəskin əks reaksiya", "tr": "tepki yağmuru", "ru": "негативная реакция" },
+      { "word": "clickbait", "az": "klikbeyt", "tr": "tık tuzağı", "ru": "кликбейт" },
+      { "word": "livestream", "az": "canlı yayım", "tr": "canlı yayın", "ru": "прямой эфир" },
+      { "word": "creator", "az": "kontent yaradıcısı", "tr": "içerik üreticisi", "ru": "креатор, автор" },
+      { "word": "detox", "az": "rəqəmsal detoks", "tr": "dijital detoks", "ru": "детокс" },
+      { "word": "fake news", "az": "saxta xəbər", "tr": "yalan haber", "ru": "фейковые новости" },
+      { "word": "verification", "az": "təsdiqləmə", "tr": "doğrulama", "ru": "верификация" }
+    ]
+  }
+}

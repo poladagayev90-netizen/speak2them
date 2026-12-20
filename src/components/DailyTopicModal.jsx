@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { X, Maximize2, Minimize2, Expand, Shrink, BookOpen, MessageCircle, Lightbulb, Brain, ChevronRight, ImageIcon, Images, Video as VideoIcon, Headphones, BookOpenText, CalendarDays } from 'lucide-react';
+import { X, Maximize2, Minimize2, Expand, Shrink, BookOpen, MessageCircle, Lightbulb, Brain, Gamepad2, ChevronRight, ImageIcon, Images, Video as VideoIcon, Headphones, BookOpenText, CalendarDays } from 'lucide-react';
 import { getContentByIndex, getTodayContent, weeklyContent } from '../data/weeklyContent';
 import { localMeaning } from '../utils/feedbackLanguage';
 import { plainTopic } from '../utils/topicLabel';
@@ -13,6 +13,7 @@ import SpeakingCards from './SpeakingCards';
 import PodcastLevels from './materials/PodcastLevels';
 import ReadingView from './materials/ReadingView';
 import WordsPanel from './materials/WordsPanel';
+import GamesPanel from './materials/GamesPanel';
 import { readingLevelFor } from '../utils/topicMaterials';
 import { hasMaterials, loadMaterials } from '../utils/topicMaterialsLoader';
 import './materials/materials.css';
@@ -393,6 +394,12 @@ export default function DailyTopicModal({ open, onClose, user, topicIndex = null
             <Brain size={16} /> Quiz
           </button>
           <button
+            className={`dt-tab ${activeSection === 'games' ? 'active' : ''}`}
+            onClick={() => setActiveSection('games')}
+          >
+            <Gamepad2 size={16} /> Games
+          </button>
+          <button
             className={`dt-tab dt-tab--describe ${activeSection === 'pictures' || activeSection === 'videos' ? 'active' : ''}`}
             onClick={openDescribe}
           >
@@ -481,6 +488,10 @@ export default function DailyTopicModal({ open, onClose, user, topicIndex = null
             <div className="dt-section dt-section--narrow">
               <DailyQuiz content={content} onFinish={() => setActiveSection('vocabulary')} />
             </div>
+          )}
+
+          {activeSection === 'games' && (
+            <GamesPanel content={content} userLevel={user?.level} />
           )}
 
           {(activeSection === 'pictures' || activeSection === 'videos') && VIDEOS_ENABLED && (

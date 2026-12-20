@@ -1,0 +1,104 @@
+{
+  "A1": {
+    "core": [
+      { "word": "film", "en": "A story shown in a cinema or on TV", "az": "film", "tr": "film", "ru": "фильм", "example": "We watched a funny film." },
+      { "word": "cinema", "en": "The big building where you watch films", "az": "kinoteatr", "tr": "sinema", "ru": "кинотеатр", "example": "Let's go to the cinema tonight." },
+      { "word": "actor", "en": "A person who plays a role in a film", "az": "aktyor", "tr": "oyuncu", "ru": "актёр", "example": "He is my favourite actor." },
+      { "word": "watch", "en": "Look at a screen for some time", "az": "izləmək", "tr": "izlemek", "ru": "смотреть", "example": "I watch TV after dinner." },
+      { "word": "story", "en": "What happens in a film or book", "az": "hekayə", "tr": "hikâye", "ru": "история", "example": "The story is very interesting." },
+      { "word": "funny", "en": "Making you laugh", "az": "gülməli", "tr": "komik", "ru": "смешной", "example": "That show is so funny!" },
+      { "word": "music", "en": "Sounds and songs in a film", "az": "musiqi", "tr": "müzik", "ru": "музыка", "example": "I love the music in this film." },
+      { "word": "ticket", "en": "A pass to enter the cinema", "az": "bilet", "tr": "bilet", "ru": "билет", "example": "I bought two cinema tickets." }
+    ],
+    "phrasal": [
+      { "word": "turn on", "en": "Start the TV", "az": "yandırmaq, açmaq", "tr": "açmak", "ru": "включить", "example": "Turn on the TV — it's starting." },
+      { "word": "sit back", "en": "Relax in your chair", "az": "rahat əyləşmək", "tr": "arkasına yaslanmak", "ru": "откинуться в кресле", "example": "Sit back and enjoy the film." },
+      { "word": "find out", "en": "Learn what happens next", "az": "öyrənmək", "tr": "öğrenmek", "ru": "узнать", "example": "Watch to find out the ending." }
+    ],
+    "idioms": [
+      { "word": "What are you watching?", "en": "Asking what film or show is on", "az": "Nəyə baxırsan?", "tr": "Ne izliyorsun?", "ru": "Что ты смотришь?", "example": "Hey, what are you watching tonight?" },
+      { "word": "It's so good!", "en": "Saying you really like the film", "az": "Çox yaxşıdır!", "tr": "Çok güzel!", "ru": "Очень крутой!", "example": "You must see it — it's so good!" },
+      { "word": "No spoilers!", "en": "Asking someone not to tell the ending", "az": "Spoyler vermə!", "tr": "Spoiler verme!", "ru": "Без спойлеров!", "example": "Wait — no spoilers, please!" }
+    ],
+    "extended": [
+      { "word": "TV", "az": "televizor", "tr": "televizyon", "ru": "телевизор" },
+      { "word": "comedy", "az": "komediya", "tr": "komedi", "ru": "комедия" },
+      { "word": "drama", "az": "drama", "tr": "dram", "ru": "драма" },
+      { "word": "popcorn", "az": "popkorn", "tr": "patlamış mısır", "ru": "попкорн" },
+      { "word": "star", "az": "ulduz", "tr": "yıldız", "ru": "звезда" },
+      { "word": "hero", "az": "qəhrəman", "tr": "kahraman", "ru": "герой" },
+      { "word": "sad", "az": "kədərli", "tr": "üzücü", "ru": "грустный" },
+      { "word": "long", "az": "uzun", "tr": "uzun", "ru": "длинный" },
+      { "word": "short", "az": "qısa", "tr": "kısa", "ru": "короткий" },
+      { "word": "end", "az": "sonluq", "tr": "son", "ru": "конец" }
+    ]
+  },
+  "A2": {
+    "core": [
+      { "word": "series", "en": "A TV show with many episodes", "az": "serial", "tr": "dizi", "ru": "сериал", "example": "I started a new series last night." },
+      { "word": "episode", "en": "One single part of a TV series", "az": "bölüm, seriya", "tr": "bölüm", "ru": "серия, эпизод", "example": "Let's watch one more episode." },
+      { "word": "season", "en": "A group of episodes released together", "az": "mövsüm", "tr": "sezon", "ru": "сезон", "example": "Season two comes out in May." },
+      { "word": "character", "en": "A person in a film, book or series", "az": "personaj, obraz", "tr": "karakter", "ru": "персонаж", "example": "The taxi driver is my favourite character." },
+      { "word": "director", "en": "The person who makes the film", "az": "rejissor", "tr": "yönetmen", "ru": "режиссёр", "example": "That director makes amazing films." },
+      { "word": "scene", "en": "One short part of a film", "az": "səhnə", "tr": "sahne", "ru": "сцена", "example": "The airport scene made me cry." },
+      { "word": "subtitles", "en": "Written words at the bottom of the screen", "az": "altyazı", "tr": "altyazı", "ru": "субтитры", "example": "Watch with English subtitles." },
+      { "word": "ending", "en": "The final part of a story", "az": "sonluq, final", "tr": "final, son", "ru": "концовка, финал", "example": "The ending was a big surprise." }
+    ],
+    "phrasal": [
+      { "word": "come out", "en": "Be released in cinemas or online", "az": "çıxmaq, yayımlanmaq", "tr": "çıkmak, yayınlanmak", "ru": "выйти (на экраны)", "example": "The new film comes out on Friday." },
+      { "word": "turn up", "en": "Make the sound louder", "az": "səsi qaldırmaq", "tr": "sesi açmak", "ru": "сделать погромче", "example": "Turn up the volume, please." },
+      { "word": "end up", "en": "Finish by doing something unplanned", "az": "nəticədə etmək", "tr": "sonunda yapmak", "ru": "в итоге", "example": "I ended up watching eight episodes." }
+    ],
+    "idioms": [
+      { "word": "worth watching", "en": "Good enough to spend time on", "az": "baxmağa dəyər", "tr": "izlemeye değer", "ru": "стоит посмотреть", "example": "The first season is definitely worth watching." },
+      { "word": "give it a shot", "en": "Try watching or doing something", "az": "bir sınamaq", "tr": "bir şans vermek", "ru": "дать шанс, попробовать", "example": "It's short — give it a shot!" },
+      { "word": "in a row", "en": "One right after another without stopping", "az": "ard-arda", "tr": "üst üste", "ru": "подряд", "example": "We watched three episodes in a row." }
+    ],
+    "extended": [
+      { "word": "genre", "az": "janr", "tr": "tür", "ru": "жанр" },
+      { "word": "action", "az": "ekşn", "tr": "aksiyon", "ru": "боевик" },
+      { "word": "horror", "az": "qorxu filmi", "tr": "korku", "ru": "ужасы" },
+      { "word": "romance", "az": "romantik film", "tr": "romantik", "ru": "мелодрама" },
+      { "word": "trailer", "az": "treyler", "tr": "fragman", "ru": "трейлер" },
+      { "word": "review", "az": "rəy, icmal", "tr": "inceleme", "ru": "обзор, отзыв" },
+      { "word": "rating", "az": "reytinq", "tr": "puan", "ru": "рейтинг" },
+      { "word": "documentary", "az": "sənədli film", "tr": "belgesel", "ru": "документальный фильм" },
+      { "word": "animation", "az": "animasiya", "tr": "animasyon", "ru": "анимация" },
+      { "word": "boring", "az": "sıxıcı", "tr": "sıkıcı", "ru": "скучный" }
+    ]
+  },
+  "B1": {
+    "core": [
+      { "word": "binge-watch", "en": "Watch many episodes of a show in one sitting", "az": "ard-arda izləmək", "tr": "art arda izlemek", "ru": "смотреть запоем", "example": "I binge-watched the whole season." },
+      { "word": "cliffhanger", "en": "An exciting ending that makes you want the next part", "az": "maraqlı yerdə kəsilən sonluq", "tr": "merakta bırakan son", "ru": "интригующий финал", "example": "Every episode ended on a cliffhanger." },
+      { "word": "plot", "en": "The main chain of events in a story", "az": "süjet", "tr": "olay örgüsü", "ru": "сюжет", "example": "The plot was clever and fast." },
+      { "word": "soundtrack", "en": "The music written for a film or series", "az": "saundtrek", "tr": "film müziği", "ru": "саундтрек", "example": "I still listen to the soundtrack." },
+      { "word": "spoiler", "en": "Information that ruins the surprise of a story", "az": "spoyler", "tr": "spoiler (sürpriz bozan)", "ru": "спойлер", "example": "I hate spoilers before watching." },
+      { "word": "cast", "en": "All the actors in a film or series", "az": "aktyor heyəti", "tr": "oyuncu kadrosu", "ru": "актёрский состав", "example": "The cast did an incredible job." },
+      { "word": "sequel", "en": "A second film that continues the first story", "az": "davam filmi (sikvel)", "tr": "devam filmi", "ru": "сиквел, продолжение", "example": "The sequel wasn't as good." },
+      { "word": "recommend", "en": "Suggest a film because you think others will like it", "az": "tövsiyə etmək", "tr": "önermek", "ru": "рекомендовать", "example": "Which series do you recommend?" }
+    ],
+    "phrasal": [
+      { "word": "act out", "en": "Perform a scene or story", "az": "səhnələşdirmək", "tr": "canlandırmak", "ru": "разыгрывать", "example": "The kids acted out their favourite scene." },
+      { "word": "live up to", "en": "Be as good as people promised", "az": "gözləntiləri doğrultmaq", "tr": "beklentiyi karşılamak", "ru": "оправдать ожидания", "example": "The final season lived up to the hype." },
+      { "word": "turn off", "en": "Stop watching because it is boring", "az": "söndürmək", "tr": "kapatmak", "ru": "выключить", "example": "It was so slow we turned it off." }
+    ],
+    "idioms": [
+      { "word": "on the edge of your seat", "en": "Very excited and nervous while watching", "az": "həyəcandan yerində dura bilməmək", "tr": "heyecandan yerinde duramamak", "ru": "в напряжённом ожидании", "example": "The thriller kept me on the edge of my seat." },
+      { "word": "steal the show", "en": "Be the best or funniest part unexpectedly", "az": "bütün diqqəti özünə çəkmək", "tr": "tüm ilgiyi toplamak", "ru": "затмить всех", "example": "The old taxi driver stole the show." },
+      { "word": "plot twist", "en": "A sudden, surprising change in the story", "az": "süjetdə qəfil dönüş", "tr": "ters köşe", "ru": "поворот сюжета", "example": "Nobody saw that plot twist coming." }
+    ],
+    "extended": [
+      { "word": "screenplay", "az": "ssenari", "tr": "senaryo", "ru": "сценарий" },
+      { "word": "cinematography", "az": "operator işi", "tr": "görüntü yönetmenliği", "ru": "операторская работа" },
+      { "word": "dubbing", "az": "dublyaj", "tr": "dublaj", "ru": "дубляж" },
+      { "word": "credits", "az": "titrlər", "tr": "jenerik", "ru": "титры" },
+      { "word": "villain", "az": "mənfi qəhrəman", "tr": "kötü karakter", "ru": "злодей" },
+      { "word": "premiere", "az": "premyera", "tr": "galası, prömiyer", "ru": "премьера" },
+      { "word": "thriller", "az": "triller", "tr": "gerilim", "ru": "триллер" },
+      { "word": "sci-fi", "az": "elmi fantastika", "tr": "bilim kurgu", "ru": "научная фантастика" },
+      { "word": "box office", "az": "kassa gəliri", "tr": "gişe", "ru": "кассовые сборы" },
+      { "word": "masterpiece", "az": "şah əsər", "tr": "başyapıt", "ru": "шедевр" }
+    ]
+  }
+}

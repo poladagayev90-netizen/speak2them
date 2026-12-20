@@ -1,0 +1,104 @@
+{
+  "A1": {
+    "core": [
+      { "word": "money", "en": "Coins and notes used to buy things", "az": "pul", "tr": "para", "ru": "деньги", "example": "I need money for the bus." },
+      { "word": "buy", "en": "Get something by paying money", "az": "almaq", "tr": "satın almak", "ru": "покупать", "example": "I want to buy a new book." },
+      { "word": "sell", "en": "Give something for money", "az": "satmaq", "tr": "satmak", "ru": "продавать", "example": "They sell fresh fruit here." },
+      { "word": "price", "en": "How much something costs", "az": "qiymət", "tr": "fiyat", "ru": "цена", "example": "The price is ten manats." },
+      { "word": "cheap", "en": "Not costing much money", "az": "ucuz", "tr": "ucuz", "ru": "дешёвый", "example": "This café is very cheap." },
+      { "word": "expensive", "en": "Costing a lot of money", "az": "bahalı", "tr": "pahalı", "ru": "дорогой", "example": "That phone is too expensive." },
+      { "word": "bank", "en": "A place that keeps money safe", "az": "bank", "tr": "banka", "ru": "банк", "example": "The bank closes at five." },
+      { "word": "pay", "en": "Give money for something", "az": "ödəmək", "tr": "ödemek", "ru": "платить", "example": "Can I pay by card?" }
+    ],
+    "phrasal": [
+      { "word": "pay for", "en": "Give money for something you buy", "az": "ödəniş etmək", "tr": "parasını ödemek", "ru": "оплачивать", "example": "I'll pay for the coffee." },
+      { "word": "save up", "en": "Keep money for something later", "az": "pul yığmaq", "tr": "para biriktirmek", "ru": "копить деньги", "example": "I'm saving up for a bike." },
+      { "word": "give back", "en": "Return money you borrowed", "az": "geri qaytarmaq", "tr": "geri vermek", "ru": "возвращать", "example": "I will give back your money tomorrow." }
+    ],
+    "idioms": [
+      { "word": "How much is this?", "en": "Asking the price of something", "az": "Bu neçəyədir?", "tr": "Bu ne kadar?", "ru": "Сколько это стоит?", "example": "Excuse me, how much is this?" },
+      { "word": "That's cheap!", "en": "Saying the price is very low", "az": "Çox ucuzdur!", "tr": "Çok ucuz!", "ru": "Это дёшево!", "example": "Two manats for tea? That's cheap!" },
+      { "word": "Keep the change.", "en": "Letting someone keep extra coins", "az": "Qalığı saxlayın.", "tr": "Para üstü kalsın.", "ru": "Сдачи не надо.", "example": "Thanks — keep the change." }
+    ],
+    "extended": [
+      { "word": "cash", "az": "nağd pul", "tr": "nakit", "ru": "наличные" },
+      { "word": "card", "az": "bank kartı", "tr": "kart", "ru": "карта" },
+      { "word": "coin", "az": "qəpik, sikkə", "tr": "bozuk para", "ru": "монета" },
+      { "word": "note", "az": "kağız pul", "tr": "kâğıt para", "ru": "купюра" },
+      { "word": "wallet", "az": "pulqabı", "tr": "cüzdan", "ru": "кошелёк" },
+      { "word": "free", "az": "pulsuz", "tr": "ücretsiz", "ru": "бесплатный" },
+      { "word": "rich", "az": "varlı", "tr": "zengin", "ru": "богатый" },
+      { "word": "poor", "az": "kasıb", "tr": "fakir", "ru": "бедный" },
+      { "word": "spend", "az": "xərcləmək", "tr": "harcamak", "ru": "тратить" },
+      { "word": "shop", "az": "mağaza", "tr": "dükkân", "ru": "магазин" }
+    ]
+  },
+  "A2": {
+    "core": [
+      { "word": "budget", "en": "A plan for how you spend and save money", "az": "büdcə", "tr": "bütçe", "ru": "бюджет", "example": "I make a simple monthly budget." },
+      { "word": "save", "en": "Keep money instead of spending it", "az": "qənaət etmək, yığmaq", "tr": "biriktirmek", "ru": "экономить, копить", "example": "Save a little every month." },
+      { "word": "borrow", "en": "Take money for a short time and pay it back", "az": "borc almaq", "tr": "ödünç almak", "ru": "одалживать (брать)", "example": "Can I borrow ten manats?" },
+      { "word": "lend", "en": "Give money to someone for a short time", "az": "borc vermək", "tr": "ödünç vermek", "ru": "давать в долг", "example": "I can lend you some cash." },
+      { "word": "bill", "en": "A paper showing how much you must pay", "az": "hesab, çek", "tr": "fatura, hesap", "ru": "счёт", "example": "I paid the electricity bill." },
+      { "word": "rent", "en": "Money you pay to live in a flat", "az": "kirayə", "tr": "kira", "ru": "аренда", "example": "Rent is due on Friday." },
+      { "word": "afford", "en": "Have enough money to buy something", "az": "pulu çatmaq", "tr": "gücü yetmek", "ru": "позволить себе", "example": "I can't afford a taxi today." },
+      { "word": "earn", "en": "Get money by working", "az": "qazanmaq", "tr": "kazanmak", "ru": "зарабатывать", "example": "She earns a good salary." }
+    ],
+    "phrasal": [
+      { "word": "pay back", "en": "Return money that you borrowed", "az": "borcu qaytarmaq", "tr": "geri ödemek", "ru": "вернуть долг", "example": "I'll pay you back on Monday." },
+      { "word": "cut back", "en": "Spend less money", "az": "xərcləri azaltmaq", "tr": "harcamaları kısmak", "ru": "сократить расходы", "example": "We need to cut back on taxis." },
+      { "word": "run out of", "en": "Have no money left", "az": "pulu qurtarmaq", "tr": "parası bitmek", "ru": "остаться без", "example": "I ran out of money by the 15th." }
+    ],
+    "idioms": [
+      { "word": "save money", "en": "Spend less so you keep more", "az": "pula qənaət etmək", "tr": "para biriktirmek", "ru": "экономить деньги", "example": "Cooking at home helps save money." },
+      { "word": "split the bill", "en": "Each person pays their part", "az": "hesabı bölmək", "tr": "hesabı bölüşmek", "ru": "разделить счёт", "example": "Let's split the bill equally." },
+      { "word": "waste of money", "en": "Something not worth the price", "az": "pul israfı", "tr": "para israfı", "ru": "пустая трата денег", "example": "That broken toy was a waste of money." }
+    ],
+    "extended": [
+      { "word": "cost", "az": "qiymət, başa gəlmək", "tr": "mal olmak", "ru": "стоить" },
+      { "word": "account", "az": "bank hesabı", "tr": "hesap", "ru": "счёт в банке" },
+      { "word": "salary", "az": "maaş", "tr": "maaş", "ru": "зарплата" },
+      { "word": "discount", "az": "endirim", "tr": "indirim", "ru": "скидка" },
+      { "word": "receipt", "az": "çek", "tr": "fiş", "ru": "чек" },
+      { "word": "tax", "az": "vergi", "tr": "vergi", "ru": "налог" },
+      { "word": "tip", "az": "bəxşiş", "tr": "bahşiş", "ru": "чаевые" },
+      { "word": "fee", "az": "xidmət haqqı", "tr": "ücret", "ru": "комиссия, плата" },
+      { "word": "transfer", "az": "köçürmə", "tr": "havale, transfer", "ru": "перевод" },
+      { "word": "exchange", "az": "valyuta mübadiləsi", "tr": "döviz bozdurma", "ru": "обмен" }
+    ]
+  },
+  "B1": {
+    "core": [
+      { "word": "savings", "en": "Money you keep in a bank for the future", "az": "yığımlar", "tr": "birikim", "ru": "сбережения", "example": "Always put savings first." },
+      { "word": "debt", "en": "Money that you owe to someone or a bank", "az": "borc", "tr": "borç", "ru": "долг", "example": "Paying off debt feels great." },
+      { "word": "loan", "en": "Money a bank lends you to pay back over time", "az": "kredit", "tr": "kredi", "ru": "кредит, заём", "example": "I got a small student loan." },
+      { "word": "inflation", "en": "When prices keep rising every year", "az": "inflyasiya", "tr": "enflasyon", "ru": "инфляция", "example": "Inflation makes groceries pricier." },
+      { "word": "investment", "en": "Putting money somewhere so it grows", "az": "investisiya, sərmayə", "tr": "yatırım", "ru": "инвестиция", "example": "Education is the best investment." },
+      { "word": "expenses", "en": "Regular things you spend money on", "az": "xərclər", "tr": "giderler", "ru": "расходы", "example": "Write down your monthly expenses." },
+      { "word": "income", "en": "All the money you receive regularly", "az": "gəlir", "tr": "gelir", "ru": "доход", "example": "Track your income and spending." },
+      { "word": "profit", "en": "Extra money left after paying costs", "az": "mənfəət, qazanc", "tr": "kâr", "ru": "прибыль", "example": "The shop made a small profit." }
+    ],
+    "phrasal": [
+      { "word": "pay off", "en": "Finish paying all of a debt", "az": "tam ödəyib bitirmək", "tr": "tamamen ödemek", "ru": "погасить (долг)", "example": "She paid off her loan in two years." },
+      { "word": "put aside", "en": "Save a little money regularly", "az": "kənara qoymaq", "tr": "kenara koymak", "ru": "откладывать", "example": "Put aside ten percent each month." },
+      { "word": "live on", "en": "Manage with a certain amount of money", "az": "ilə dolanmaq", "tr": "ile geçinmek", "ru": "жить на (сумму)", "example": "He lived on toast for two weeks." }
+    ],
+    "idioms": [
+      { "word": "tighten your belt", "en": "Spend less money carefully", "az": "kəməri sıxmaq, qənaət etmək", "tr": "kemer sıkmak", "ru": "затянуть пояс", "example": "Prices are up, so we tightened our belt." },
+      { "word": "on a shoestring", "en": "With very little money", "az": "çox az büdcə ilə", "tr": "çok kısıtlı bütçeyle", "ru": "на минимальном бюджете", "example": "We travelled through Georgia on a shoestring." },
+      { "word": "break the bank", "en": "Cost way too much money", "az": "həddindən artıq baha başa gəlmək", "tr": "cebi yakmak", "ru": "ударить по карману", "example": "A good book won't break the bank." }
+    ],
+    "extended": [
+      { "word": "currency", "az": "valyuta", "tr": "para birimi", "ru": "валюта" },
+      { "word": "interest rate", "az": "faiz dərəcəsi", "tr": "faiz oranı", "ru": "процентная ставка" },
+      { "word": "mortgage", "az": "ipoteka", "tr": "konut kredisi", "ru": "ипотека" },
+      { "word": "insurance", "az": "sığorta", "tr": "sigorta", "ru": "страховка" },
+      { "word": "refund", "az": "geri ödəmə", "tr": "para iadesi", "ru": "возврат средств" },
+      { "word": "worth", "az": "dəyər", "tr": "değer", "ru": "стоимость" },
+      { "word": "financial", "az": "maliyyə", "tr": "mali, finansal", "ru": "финансовый" },
+      { "word": "deposit", "az": "depozit", "tr": "depozito, mevduat", "ru": "депозит" },
+      { "word": "rip-off", "az": "haqsız baha qiymət", "tr": "kazık", "ru": "обдираловка" },
+      { "word": "emergency fund", "az": "ehtiyat fondu", "tr": "acil durum fonu", "ru": "подушка безопасности" }
+    ]
+  }
+}

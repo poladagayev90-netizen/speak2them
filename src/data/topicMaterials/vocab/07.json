@@ -1,0 +1,104 @@
+{
+  "A1": {
+    "core": [
+      { "word": "job", "en": "Work you do to earn money", "az": "iş", "tr": "iş, meslek", "ru": "работа", "example": "I like my new job." },
+      { "word": "work", "en": "Do tasks at an office, shop or home", "az": "işləmək", "tr": "çalışmak", "ru": "работать", "example": "She works in a bank." },
+      { "word": "office", "en": "A room or building where people work at desks", "az": "ofis", "tr": "ofis", "ru": "офис", "example": "My office is in the city centre." },
+      { "word": "boss", "en": "The person in charge of your work", "az": "rəhbər, müdir", "tr": "patron, müdür", "ru": "начальник", "example": "My boss is very friendly." },
+      { "word": "team", "en": "A group of people who work together", "az": "komanda", "tr": "ekip, takım", "ru": "команда", "example": "I have a great team." },
+      { "word": "busy", "en": "Having a lot of things to do", "az": "məşğul", "tr": "meşgul", "ru": "занятой", "example": "Monday is always a busy day." },
+      { "word": "money", "en": "What you earn when you work", "az": "pul", "tr": "para", "ru": "деньги", "example": "He earns good money." },
+      { "word": "meeting", "en": "When people come together to talk about work", "az": "görüş, iclas", "tr": "toplantı", "ru": "встреча, совещание", "example": "We have a meeting at ten." }
+    ],
+    "phrasal": [
+      { "word": "get up", "en": "Wake up and leave bed for work", "az": "durmaq", "tr": "kalkmak", "ru": "вставать", "example": "I get up at seven for work." },
+      { "word": "come in", "en": "Arrive at the office", "az": "içəri gəlmək, işə gəlmək", "tr": "içeri girmek, işe gelmek", "ru": "приходить", "example": "Come in and sit down." },
+      { "word": "go home", "en": "Leave work and return home", "az": "evə getmək", "tr": "eve gitmek", "ru": "идти домой", "example": "I go home at six." }
+    ],
+    "idioms": [
+      { "word": "What do you do?", "en": "Asking someone about their job", "az": "Nə işlə məşğulsan?", "tr": "Ne iş yapıyorsun?", "ru": "Кем ты работаешь?", "example": "Nice to meet you. What do you do?" },
+      { "word": "I'm on my way.", "en": "Saying you are travelling there now", "az": "Yoldayam.", "tr": "Yoldayım.", "ru": "Я уже в пути.", "example": "Sorry, I'm on my way to the office." },
+      { "word": "Good work!", "en": "Praising someone for a good job", "az": "Əla iş!", "tr": "Harika iş!", "ru": "Хорошая работа!", "example": "Thanks for the report — good work!" }
+    ],
+    "extended": [
+      { "word": "company", "az": "şirkət", "tr": "şirket", "ru": "компания" },
+      { "word": "desk", "az": "iş masası", "tr": "masa", "ru": "письменный стол" },
+      { "word": "email", "az": "e-poçt", "tr": "e-posta", "ru": "электронная почта" },
+      { "word": "driver", "az": "sürücü", "tr": "şoför", "ru": "водитель" },
+      { "word": "nurse", "az": "tibb bacısı", "tr": "hemşire", "ru": "медсестра" },
+      { "word": "engineer", "az": "mühəndis", "tr": "mühendis", "ru": "инженер" },
+      { "word": "hour", "az": "saat", "tr": "saat", "ru": "час" },
+      { "word": "lunch", "az": "nahar", "tr": "öğle yemeği", "ru": "обед" },
+      { "word": "phone", "az": "telefon", "tr": "telefon", "ru": "телефон" },
+      { "word": "weekend", "az": "həftəsonu", "tr": "hafta sonu", "ru": "выходные" }
+    ]
+  },
+  "A2": {
+    "core": [
+      { "word": "career", "en": "The jobs you do over your working life", "az": "karyera", "tr": "kariyer", "ru": "карьера", "example": "She wants a career in design." },
+      { "word": "salary", "en": "The money you get every month for work", "az": "maaş", "tr": "maaş", "ru": "зарплата", "example": "My salary arrives on the first." },
+      { "word": "colleague", "en": "A person you work with", "az": "iş yoldaşı, həmkar", "tr": "iş arkadaşı", "ru": "коллега", "example": "My colleagues are very helpful." },
+      { "word": "interview", "en": "A meeting where you talk to get a job", "az": "müsahibə", "tr": "mülakat, görüşme", "ru": "собеседование", "example": "I have a job interview tomorrow." },
+      { "word": "experience", "en": "Knowledge you get from doing a job", "az": "təcrübə", "tr": "deneyim", "ru": "опыт", "example": "She has three years of experience." },
+      { "word": "project", "en": "A planned piece of work with a goal", "az": "layihə", "tr": "proje", "ru": "проект", "example": "We finished the project on time." },
+      { "word": "schedule", "en": "A plan of times and tasks", "az": "cədvəl", "tr": "program, takvim", "ru": "график, расписание", "example": "My schedule is full this week." },
+      { "word": "manager", "en": "Someone who leads a team or department", "az": "menecer, rəhbər", "tr": "yönetici", "ru": "руководитель, менеджер", "example": "Ask your manager for a day off." }
+    ],
+    "phrasal": [
+      { "word": "apply for", "en": "Ask officially for a job", "az": "müraciət etmək", "tr": "başvurmak", "ru": "подавать заявку", "example": "I applied for three jobs today." },
+      { "word": "fill in", "en": "Write information on a form", "az": "doldurmaq", "tr": "doldurmak", "ru": "заполнять", "example": "Fill in your name and email." },
+      { "word": "take over", "en": "Start doing someone else's job or task", "az": "təhvil almaq", "tr": "devralmak", "ru": "взять на себя", "example": "She will take over while I'm away." }
+    ],
+    "idioms": [
+      { "word": "work from home", "en": "Do your job from your house", "az": "evdən işləmək", "tr": "evden çalışmak", "ru": "работать из дома", "example": "I work from home on Fridays." },
+      { "word": "day off", "en": "A day when you do not have to work", "az": "istirahət günü", "tr": "izin günü", "ru": "выходной день", "example": "I took a day off yesterday." },
+      { "word": "on time", "en": "Not late", "az": "vaxtında", "tr": "zamanında", "ru": "вовремя", "example": "Please arrive on time for the call." }
+    ],
+    "extended": [
+      { "word": "CV", "az": "CV, tərcümeyi-hal", "tr": "özgeçmiş (CV)", "ru": "резюме" },
+      { "word": "task", "az": "tapşırıq", "tr": "görev", "ru": "задача" },
+      { "word": "client", "az": "müştəri", "tr": "müşteri", "ru": "клиент" },
+      { "word": "part-time", "az": "yarımştat", "tr": "yarı zamanlı", "ru": "неполный рабочий день" },
+      { "word": "full-time", "az": "tamştat", "tr": "tam zamanlı", "ru": "полный рабочий день" },
+      { "word": "report", "az": "hesabat", "tr": "rapor", "ru": "отчёт" },
+      { "word": "break", "az": "fasilə", "tr": "mola", "ru": "перерыв" },
+      { "word": "contract", "az": "müqavilə", "tr": "sözleşme", "ru": "контракт" },
+      { "word": "overtime", "az": "əlavə iş saatı", "tr": "fazla mesai", "ru": "сверхурочная работа" },
+      { "word": "skill", "az": "bacarıq", "tr": "beceri", "ru": "навык" }
+    ]
+  },
+  "B1": {
+    "core": [
+      { "word": "promotion", "en": "Moving up to a higher, better job", "az": "vəzifə artımı", "tr": "terfi", "ru": "повышение", "example": "She got a promotion last month." },
+      { "word": "workload", "en": "The amount of work you have to do", "az": "iş yükü", "tr": "iş yükü", "ru": "рабочая нагрузка", "example": "My workload is crazy this week." },
+      { "word": "remote work", "en": "Doing your job online from anywhere", "az": "uzaqdan (distant) iş", "tr": "uzaktan çalışma", "ru": "удалённая работа", "example": "Remote work saves hours of traffic." },
+      { "word": "entrepreneur", "en": "A person who starts their own business", "az": "sahibkar", "tr": "girişimci", "ru": "предприниматель", "example": "Nigar became an entrepreneur at 26." },
+      { "word": "networking", "en": "Meeting people who can help your career", "az": "əlaqələr qurmaq (netvörkinq)", "tr": "ağ kurma (networking)", "ru": "нетворкинг, деловые связи", "example": "Networking helps you find great roles." },
+      { "word": "resign", "en": "Officially leave your job", "az": "işdən çıxmaq, istefa vermək", "tr": "istifa etmek", "ru": "уволиться по собственному желанию", "example": "He decided to resign and study." },
+      { "word": "deadline", "en": "The final date a task must be finished", "az": "son tarix", "tr": "son teslim tarihi", "ru": "дедлайн, крайний срок", "example": "We never miss a deadline." },
+      { "word": "leadership", "en": "The ability to guide and inspire a team", "az": "liderlik", "tr": "liderlik", "ru": "лидерство", "example": "Good leadership builds trust." }
+    ],
+    "phrasal": [
+      { "word": "take on", "en": "Accept new work or responsibility", "az": "üzərinə götürmək", "tr": "üstlenmek", "ru": "браться за (задачу)", "example": "Don't take on too many projects." },
+      { "word": "turn down", "en": "Politely say no to an offer", "az": "rədd etmək", "tr": "reddetmek", "ru": "отклонить (предложение)", "example": "He turned down the job offer." },
+      { "word": "lay off", "en": "Stop employing workers to save money", "az": "ixtisar etmək", "tr": "işten çıkarmak", "ru": "сократить (сотрудников)", "example": "The company laid off ten people." }
+    ],
+    "idioms": [
+      { "word": "go the extra mile", "en": "Do more than people expect from you", "az": "gözləniləndən daha çox etmək", "tr": "beklenenden fazlasını yapmak", "ru": "сделать больше, чем требуется", "example": "She always goes the extra mile for clients." },
+      { "word": "back to the drawing board", "en": "Start again with a new plan", "az": "sıfırdan başlamaq", "tr": "başa dönüp yeniden planlamak", "ru": "начать всё сначала", "example": "The plan failed — back to the drawing board." },
+      { "word": "climb the ladder", "en": "Advance step by step in your career", "az": "karyera pillələrini qalxmaq", "tr": "kariyer basamaklarını tırmanmak", "ru": "подниматься по карьерной лестнице", "example": "He worked hard to climb the ladder." }
+    ],
+    "extended": [
+      { "word": "freelance", "az": "frilans", "tr": "serbest çalışan", "ru": "фриланс" },
+      { "word": "startup", "az": "startap", "tr": "girişim (startup)", "ru": "стартап" },
+      { "word": "pension", "az": "pensiya", "tr": "emeklilik maaşı", "ru": "пенсия" },
+      { "word": "bonus", "az": "bonus, mükafat", "tr": "ikramiye, bonus", "ru": "бонус, премия" },
+      { "word": "feedback", "az": "rəy", "tr": "geri bildirim", "ru": "обратная связь" },
+      { "word": "productivity", "az": "məhsuldarlıq", "tr": "verimlilik", "ru": "продуктивность" },
+      { "word": "department", "az": "şöbə", "tr": "departman", "ru": "отдел" },
+      { "word": "candidate", "az": "namizəd", "tr": "aday", "ru": "кандидат" },
+      { "word": "ambition", "az": "ambisiya", "tr": "hırs, hedef", "ru": "амбиции" },
+      { "word": "shift", "az": "növbə (iş)", "tr": "vardiya", "ru": "смена" }
+    ]
+  }
+}
