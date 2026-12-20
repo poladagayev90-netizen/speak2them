@@ -1,0 +1,104 @@
+{
+  "A1": {
+    "core": [
+      { "word": "phone", "en": "A device you use to call and message people", "az": "telefon", "tr": "telefon", "ru": "телефон", "example": "My phone is on the table." },
+      { "word": "computer", "en": "A machine for work, study and the internet", "az": "kompüter", "tr": "bilgisayar", "ru": "компьютер", "example": "I use my computer every day." },
+      { "word": "screen", "en": "The flat glass part of a phone or TV", "az": "ekran", "tr": "ekran", "ru": "экран", "example": "The screen is very bright." },
+      { "word": "internet", "en": "The network that connects computers worldwide", "az": "internet", "tr": "internet", "ru": "интернет", "example": "The internet is fast today." },
+      { "word": "message", "en": "Short words you send on a phone", "az": "mesaj", "tr": "mesaj", "ru": "сообщение", "example": "Send me a message later." },
+      { "word": "video", "en": "Moving pictures with sound", "az": "video", "tr": "video", "ru": "видео", "example": "I watch short videos at night." },
+      { "word": "email", "en": "A letter sent on the internet", "az": "e-poçt", "tr": "e-posta", "ru": "электронное письмо", "example": "Check your email in the morning." },
+      { "word": "website", "en": "A page you open on the internet", "az": "vebsayt", "tr": "web sitesi", "ru": "сайт", "example": "This website is easy to use." }
+    ],
+    "phrasal": [
+      { "word": "turn on", "en": "Start a machine, light or phone", "az": "yandırmaq, açmaq", "tr": "açmak (cihaz)", "ru": "включать", "example": "Turn on the computer, please." },
+      { "word": "turn off", "en": "Stop a machine, light or phone", "az": "söndürmək", "tr": "kapatmak (cihaz)", "ru": "выключать", "example": "Turn off your phone in class." },
+      { "word": "log in", "en": "Enter your account with a password", "az": "daxil olmaq", "tr": "giriş yapmak", "ru": "войти в аккаунт", "example": "I cannot log in today." }
+    ],
+    "idioms": [
+      { "word": "It's not working.", "en": "Saying a device or app is broken", "az": "İşləmir.", "tr": "Çalışmıyor.", "ru": "Не работает.", "example": "Help! My laptop is not working." },
+      { "word": "What's the Wi-Fi password?", "en": "Asking for internet access", "az": "Wi-Fi parolu nədir?", "tr": "Wi-Fi şifresi nedir?", "ru": "Какой пароль от Wi-Fi?", "example": "Excuse me, what's the Wi-Fi password?" },
+      { "word": "Can you help me?", "en": "Asking someone to assist you", "az": "Kömək edə bilərsən?", "tr": "Bana yardım edebilir misin?", "ru": "Ты можешь мне помочь?", "example": "I'm stuck. Can you help me?" }
+    ],
+    "extended": [
+      { "word": "laptop", "az": "noutbuk", "tr": "dizüstü bilgisayar", "ru": "ноутбук" },
+      { "word": "charger", "az": "şarj cihazı", "tr": "şarj aleti", "ru": "зарядка" },
+      { "word": "button", "az": "düymə", "tr": "düğme", "ru": "кнопка" },
+      { "word": "mouse", "az": "siçan", "tr": "fare", "ru": "мышь" },
+      { "word": "keyboard", "az": "klaviatura", "tr": "klavye", "ru": "клавиатура" },
+      { "word": "camera", "az": "kamera", "tr": "kamera", "ru": "камера" },
+      { "word": "battery", "az": "batareya", "tr": "batarya, pil", "ru": "батарея" },
+      { "word": "app", "az": "tətbiq", "tr": "uygulama", "ru": "приложение" },
+      { "word": "call", "az": "zəng etmək", "tr": "aramak", "ru": "звонить" },
+      { "word": "photo", "az": "şəkil", "tr": "fotoğraf", "ru": "фото" }
+    ]
+  },
+  "A2": {
+    "core": [
+      { "word": "app", "en": "A program on a phone or tablet", "az": "tətbiq", "tr": "uygulama", "ru": "приложение", "example": "I downloaded a new English app." },
+      { "word": "password", "en": "A secret word that protects an account", "az": "parol, şifrə", "tr": "şifre", "ru": "пароль", "example": "Use a strong password." },
+      { "word": "update", "en": "A newer version of software", "az": "yeniləmə", "tr": "güncelleme", "ru": "обновление", "example": "The update fixed the bug." },
+      { "word": "download", "en": "Copy a file or app from the internet", "az": "yükləmək", "tr": "indirmek", "ru": "скачивать", "example": "You can download the file for free." },
+      { "word": "device", "en": "A piece of electronic equipment", "az": "cihaz", "tr": "cihaz", "ru": "устройство", "example": "Turn off all devices before sleep." },
+      { "word": "search", "en": "Try to find information online", "az": "axtarmaq", "tr": "aramak", "ru": "искать", "example": "Let me search for it online." },
+      { "word": "file", "en": "A document, photo or video saved on a computer", "az": "fayl", "tr": "dosya", "ru": "файл", "example": "I sent you the PDF file." },
+      { "word": "charge", "en": "Put electricity into a phone battery", "az": "şarj etmək", "tr": "şarj etmek", "ru": "заряжать", "example": "I need to charge my phone." }
+    ],
+    "phrasal": [
+      { "word": "set up", "en": "Install and make a device or account ready", "az": "quraşdırmaq", "tr": "kurmak", "ru": "настраивать", "example": "I set up my new laptop in ten minutes." },
+      { "word": "plug in", "en": "Connect a device to electricity", "az": "elektrikə qoşmaq", "tr": "fişe takmak", "ru": "подключать к розетке", "example": "Plug in the charger — it's at 5%." },
+      { "word": "scroll down", "en": "Move down a screen with your finger", "az": "aşağı sürüşdürmək", "tr": "aşağı kaydırmak", "ru": "листать вниз", "example": "Scroll down to see the comments." }
+    ],
+    "idioms": [
+      { "word": "My battery is dead.", "en": "My phone has no power left", "az": "Batareyam bitib.", "tr": "Şarjım bitti.", "ru": "У меня сел телефон.", "example": "Sorry I didn't call — my battery is dead." },
+      { "word": "I'll text you.", "en": "I will send you a message later", "az": "Sənə yazacam.", "tr": "Sana yazarım.", "ru": "Я тебе напишу.", "example": "See you later — I'll text you." },
+      { "word": "No signal.", "en": "There is no phone or internet connection", "az": "Şəbəkə yoxdur.", "tr": "Sinyal yok, çekmiyor.", "ru": "Нет связи.", "example": "In the mountains, there's no signal." }
+    ],
+    "extended": [
+      { "word": "headphones", "az": "qulaqlıq", "tr": "kulaklık", "ru": "наушники" },
+      { "word": "tablet", "az": "planşet", "tr": "tablet", "ru": "планшет" },
+      { "word": "printer", "az": "printer", "tr": "yazıcı", "ru": "принтер" },
+      { "word": "link", "az": "keçid (link)", "tr": "bağlantı (link)", "ru": "ссылка" },
+      { "word": "account", "az": "hesab", "tr": "hesap", "ru": "аккаунт" },
+      { "word": "settings", "az": "parametrlər", "tr": "ayarlar", "ru": "настройки" },
+      { "word": "folder", "az": "qovluq", "tr": "klasör", "ru": "папка" },
+      { "word": "volume", "az": "səs səviyyəsi", "tr": "ses seviyesi", "ru": "громкость" },
+      { "word": "notification", "az": "bildiriş", "tr": "bildirim", "ru": "уведомление" },
+      { "word": "memory", "az": "yaddaş", "tr": "hafıza", "ru": "память" }
+    ]
+  },
+  "B1": {
+    "core": [
+      { "word": "algorithm", "en": "Rules a computer uses to choose or solve things", "az": "alqoritm", "tr": "algoritma", "ru": "алгоритм", "example": "The algorithm decides what you see." },
+      { "word": "cybersecurity", "en": "Protecting computers and data from attacks", "az": "kibertəhlükəsizlik", "tr": "siber güvenlik", "ru": "кибербезопасность", "example": "Cybersecurity matters for every business." },
+      { "word": "cloud storage", "en": "Saving files on internet servers", "az": "bulud yaddaşı", "tr": "bulut depolama", "ru": "облачное хранилище", "example": "I keep my photos in cloud storage." },
+      { "word": "automation", "en": "Using machines or software instead of manual work", "az": "avtomatlaşdırma", "tr": "otomasyon", "ru": "автоматизация", "example": "Automation saves hours every week." },
+      { "word": "crash", "en": "When a device or program suddenly stops", "az": "çökmək, donmaq", "tr": "çökmek, kilitlenmek", "ru": "зависнуть, вылететь", "example": "My laptop crashed before I saved." },
+      { "word": "artificial intelligence", "en": "Computers that perform tasks like humans", "az": "süni intellekt", "tr": "yapay zekâ", "ru": "искусственный интеллект", "example": "AI is changing how we learn languages." },
+      { "word": "privacy", "en": "Keeping personal data safe from others", "az": "məxfilik", "tr": "gizlilik", "ru": "конфиденциальность", "example": "Always check your privacy settings." },
+      { "word": "software", "en": "Programs that run on a computer", "az": "proqram təminatı", "tr": "yazılım", "ru": "программное обеспечение", "example": "Keep your software up to date." }
+    ],
+    "phrasal": [
+      { "word": "back up", "en": "Make an extra copy of your files", "az": "ehtiyat nüsxə çıxarmaq", "tr": "yedeklemek", "ru": "делать резервную копию", "example": "Back up your work every Friday." },
+      { "word": "log out", "en": "Exit your account safely", "az": "çıxış etmək", "tr": "çıkış yapmak", "ru": "выйти из аккаунта", "example": "Log out on a shared computer." },
+      { "word": "break down", "en": "Stop working completely", "az": "xarab olmaq", "tr": "bozulmak", "ru": "сломаться", "example": "The printer broke down again." }
+    ],
+    "idioms": [
+      { "word": "cutting edge", "en": "The most modern and advanced", "az": "ən müasir, qabaqcıl", "tr": "en son teknoloji, öncü", "ru": "передовой, самый современный", "example": "They use cutting-edge tools." },
+      { "word": "pull the plug", "en": "To stop a project or service completely", "az": "tamamilə dayandırmaq", "tr": "fişini çekmek, durdurmak", "ru": "прикрыть проект, остановить", "example": "They pulled the plug on the old app." },
+      { "word": "get up to speed", "en": "Learn the latest information quickly", "az": "ən son məlumatı öyrənmək", "tr": "güncel bilgileri edinmek", "ru": "войти в курс дела", "example": "Let me get you up to speed on the update." }
+    ],
+    "extended": [
+      { "word": "bug", "az": "xəta (bug)", "tr": "yazılım hatası", "ru": "ошибка, баг" },
+      { "word": "feature", "az": "funksiya", "tr": "özellik", "ru": "функция" },
+      { "word": "subscription", "az": "abunəlik", "tr": "abonelik", "ru": "подписка" },
+      { "word": "wireless", "az": "simsiz", "tr": "kablosuz", "ru": "беспроводной" },
+      { "word": "database", "az": "məlumat bazası", "tr": "veri tabanı", "ru": "база данных" },
+      { "word": "hacker", "az": "haker", "tr": "bilgisayar korsanı", "ru": "хакер" },
+      { "word": "digital", "az": "rəqəmsal", "tr": "dijital", "ru": "цифровой" },
+      { "word": "server", "az": "server", "tr": "sunucu", "ru": "сервер" },
+      { "word": "smart home", "az": "ağıllı ev", "tr": "akıllı ev", "ru": "умный дом" },
+      { "word": "screen time", "az": "ekran vaxtı", "tr": "ekran süresi", "ru": "экранное время" }
+    ]
+  }
+}

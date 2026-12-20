@@ -1,0 +1,104 @@
+{
+  "A1": {
+    "core": [
+      { "word": "food", "en": "Things that people eat", "az": "yemək, qida", "tr": "yemek, yiyecek", "ru": "еда", "example": "I love home-made food." },
+      { "word": "restaurant", "en": "A place where you pay to eat a meal", "az": "restoran", "tr": "restoran", "ru": "ресторан", "example": "Let's go to a restaurant tonight." },
+      { "word": "menu", "en": "A list of food and drinks you can order", "az": "menyu", "tr": "menü", "ru": "меню", "example": "Can I see the menu, please?" },
+      { "word": "breakfast", "en": "The first meal of the day", "az": "səhər yeməyi", "tr": "kahvaltı", "ru": "завтрак", "example": "I always have tea for breakfast." },
+      { "word": "dinner", "en": "The main evening meal", "az": "şam yeməyi", "tr": "akşam yemeği", "ru": "ужин", "example": "Dinner is ready at seven." },
+      { "word": "tea", "en": "A hot drink made from leaves", "az": "çay", "tr": "çay", "ru": "чай", "example": "Do you want a cup of tea?" },
+      { "word": "bread", "en": "Food made from flour and baked", "az": "çörək", "tr": "ekmek", "ru": "хлеб", "example": "Fresh bread smells amazing." },
+      { "word": "cook", "en": "Make food ready to eat", "az": "bişirmək", "tr": "pişirmek", "ru": "готовить", "example": "My mum cooks great plov." }
+    ],
+    "phrasal": [
+      { "word": "eat out", "en": "Eat at a restaurant instead of home", "az": "çöldə yemək", "tr": "dışarıda yemek", "ru": "есть вне дома, в ресторане", "example": "We eat out on Fridays." },
+      { "word": "sit down", "en": "Take a seat at a table", "az": "oturmaq", "tr": "oturmak", "ru": "садиться", "example": "Please sit down and order." },
+      { "word": "try on", "en": "Test something new (often clothes; for food use 'try')", "az": "yoxlamaq", "tr": "denemek", "ru": "пробовать", "example": "Let's check out this new café." }
+    ],
+    "idioms": [
+      { "word": "Can I have the bill?", "en": "Asking to pay at a restaurant", "az": "Hesabı gətirə bilərsiniz?", "tr": "Hesabı alabilir miyim?", "ru": "Можно счёт, пожалуйста?", "example": "Excuse me, can I have the bill?" },
+      { "word": "It's delicious!", "en": "Saying the food tastes very good", "az": "Çox dadlıdır!", "tr": "Çok lezzetli!", "ru": "Очень вкусно!", "example": "Mmm, this soup is delicious!" },
+      { "word": "I'm hungry.", "en": "Saying you want to eat", "az": "Acmışam.", "tr": "Acıktım.", "ru": "Я голоден / голодна.", "example": "Let's stop — I'm hungry." }
+    ],
+    "extended": [
+      { "word": "coffee", "az": "qəhvə", "tr": "kahve", "ru": "кофе" },
+      { "word": "water", "az": "su", "tr": "su", "ru": "вода" },
+      { "word": "cheese", "az": "pendir", "tr": "peynir", "ru": "сыр" },
+      { "word": "rice", "az": "düyü", "tr": "pirinç", "ru": "рис" },
+      { "word": "meat", "az": "ət", "tr": "et", "ru": "мясо" },
+      { "word": "soup", "az": "şorba", "tr": "çorba", "ru": "суп" },
+      { "word": "salad", "az": "salat", "tr": "salata", "ru": "салат" },
+      { "word": "sweet", "az": "şirin", "tr": "tatlı", "ru": "сладкий" },
+      { "word": "waiter", "az": "ofisiant", "tr": "garson", "ru": "официант" },
+      { "word": "table", "az": "masa", "tr": "masa", "ru": "стол" }
+    ]
+  },
+  "A2": {
+    "core": [
+      { "word": "recipe", "en": "Instructions for making a dish", "az": "resept", "tr": "tarif", "ru": "рецепт", "example": "Can I have your cake recipe?" },
+      { "word": "dish", "en": "A specific type of cooked food", "az": "yemək növü, təam", "tr": "yemek", "ru": "блюдо", "example": "Dolma is a traditional dish." },
+      { "word": "spicy", "en": "Having a strong, hot flavour", "az": "acılı, ədviyyatlı", "tr": "baharatlı, acı", "ru": "острый, пряный", "example": "I love spicy food." },
+      { "word": "fresh", "en": "New and not old or frozen", "az": "təzə", "tr": "taze", "ru": "свежий", "example": "We bought fresh fruit at the market." },
+      { "word": "order", "en": "Ask for food or drink in a restaurant", "az": "sifariş vermək", "tr": "sipariş vermek", "ru": "заказывать", "example": "Are you ready to order?" },
+      { "word": "taste", "en": "The flavour of food in your mouth", "az": "dad", "tr": "tat", "ru": "вкус", "example": "It has a sweet taste." },
+      { "word": "traditional", "en": "Part of a country's old culture", "az": "ənənəvi", "tr": "geleneksel", "ru": "традиционный", "example": "We cooked a traditional dinner." },
+      { "word": "meal", "en": "Food eaten at one time (breakfast, lunch, dinner)", "az": "yemək vaxtı, öyün", "tr": "öğün", "ru": "приём пищи, трапеза", "example": "We had a great meal together." }
+    ],
+    "phrasal": [
+      { "word": "cut down on", "en": "Eat or drink less of something", "az": "azaltmaq", "tr": "azaltmak", "ru": "сократить потребление", "example": "I'm cutting down on sugar." },
+      { "word": "fill up", "en": "Make someone or yourself completely full", "az": "doydurmaq", "tr": "doyurmak", "ru": "наесться досыта", "example": "Bread always fills me up fast." },
+      { "word": "pick up", "en": "Buy and take food home", "az": "alıb gətirmək", "tr": "alıp getirmek", "ru": "купить по дороге", "example": "Can you pick up some milk?" }
+    ],
+    "idioms": [
+      { "word": "Are you ready to order?", "en": "What a waiter asks when you choose food", "az": "Sifariş verməyə hazırsınız?", "tr": "Sipariş vermeye hazır mısınız?", "ru": "Вы готовы сделать заказ?", "example": "Good evening. Are you ready to order?" },
+      { "word": "Take your time.", "en": "There is no need to hurry", "az": "Tələsməyin.", "tr": "Acele etmeyin.", "ru": "Не торопитесь.", "example": "Look at the menu and take your time." },
+      { "word": "I'm full.", "en": "Saying you cannot eat any more", "az": "Doymuşam.", "tr": "Doydum.", "ru": "Я наелся / наелась.", "example": "No dessert for me, thanks — I'm full." }
+    ],
+    "extended": [
+      { "word": "dessert", "az": "desert", "tr": "tatlı", "ru": "десерт" },
+      { "word": "salty", "az": "duzlu", "tr": "tuzlu", "ru": "солёный" },
+      { "word": "sour", "az": "turş", "tr": "ekşi", "ru": "кислый" },
+      { "word": "boil", "az": "qaynatmaq", "tr": "haşlamak", "ru": "варить" },
+      { "word": "fry", "az": "qızartmaq", "tr": "kızartmak", "ru": "жарить" },
+      { "word": "bake", "az": "sobada bişirmək", "tr": "fırında pişirmek", "ru": "печь" },
+      { "word": "chef", "az": "aşpaz", "tr": "şef", "ru": "шеф-повар" },
+      { "word": "street food", "az": "küçə yeməyi", "tr": "sokak yemeği", "ru": "уличная еда" },
+      { "word": "delivery", "az": "çatdırılma", "tr": "teslimat", "ru": "доставка" },
+      { "word": "vegetarian", "az": "vegetarian", "tr": "vejetaryen", "ru": "вегетарианец" }
+    ]
+  },
+  "B1": {
+    "core": [
+      { "word": "cuisine", "en": "A style of cooking from a country or region", "az": "mətbəx", "tr": "mutfak", "ru": "кухня (национальная)", "example": "Azerbaijani cuisine is rich in herbs." },
+      { "word": "ingredient", "en": "One of the foods used to make a dish", "az": "tərkib hissəsi, ərzaq", "tr": "malzeme", "ru": "ингредиент", "example": "Fresh herbs are the key ingredient." },
+      { "word": "hospitality", "en": "Friendly welcome given to guests", "az": "qonaqpərvərlik", "tr": "misafirperverlik", "ru": "гостеприимство", "example": "We loved the warm local hospitality." },
+      { "word": "custom", "en": "A traditional way of behaving in a culture", "az": "adət-ənənə", "tr": "âdet, gelenek", "ru": "обычай", "example": "Offering tea is a lovely custom." },
+      { "word": "appetite", "en": "The natural desire to eat", "az": "iştaha", "tr": "iştah", "ru": "аппетит", "example": "A long walk gives you a good appetite." },
+      { "word": "flavour", "en": "The particular taste of food or drink", "az": "dad, ətir", "tr": "lezzet, aroma", "ru": "вкус, аромат", "example": "Saffron gives rice a rich flavour." },
+      { "word": "tip", "en": "Extra money left for good service", "az": "bəxşiş", "tr": "bahşiş", "ru": "чаевые", "example": "We left a ten percent tip." },
+      { "word": "portion", "en": "The amount of food served for one person", "az": "porsiya", "tr": "porsiyon", "ru": "порция", "example": "The portions here are huge." }
+    ],
+    "phrasal": [
+      { "word": "try out", "en": "Test a new restaurant or recipe", "az": "sınaqdan keçirmək", "tr": "denemek", "ru": "попробовать (новое место/рецепт)", "example": "Let's try out the new Georgian place." },
+      { "word": "live on", "en": "Eat mostly one type of food", "az": "əsasən bir şeylə qidalanmaq", "tr": "büyük ölçüde onunla beslenmek", "ru": "питаться в основном (чем-то)", "example": "As a student I lived on pasta." },
+      { "word": "cut out", "en": "Completely stop eating something", "az": "tamamilə çıxarmaq", "tr": "tamamen kesmek", "ru": "полностью исключить", "example": "She cut out fast food last year." }
+    ],
+    "idioms": [
+      { "word": "a piece of cake", "en": "Something very easy to do", "az": "çox asan bir şey", "tr": "çocuk oyuncağı", "ru": "проще простого", "example": "Making this salad is a piece of cake." },
+      { "word": "acquired taste", "en": "Something you learn to like over time", "az": "zamanla alışılan dad", "tr": "zamanla alışılan tat", "ru": "вкус, к которому нужно привыкнуть", "example": "Dark coffee is an acquired taste." },
+      { "word": "mouth-watering", "en": "Looking or smelling extremely delicious", "az": "ağız sulandıran", "tr": "ağız sulandıran", "ru": "аппетитный, слюнки текут", "example": "The bakery had mouth-watering pastries." }
+    ],
+    "extended": [
+      { "word": "fast food", "az": "fastfud", "tr": "fast food", "ru": "фастфуд" },
+      { "word": "organic", "az": "orqanik", "tr": "organik", "ru": "органический" },
+      { "word": "allergy", "az": "allergiya", "tr": "alerji", "ru": "аллергия" },
+      { "word": "etiquette", "az": "etiket qaydaları", "tr": "görgü kuralları", "ru": "этикет" },
+      { "word": "reservation", "az": "rezervasiya", "tr": "rezervasyon", "ru": "бронь столика" },
+      { "word": "starter", "az": "qəlyanaltı", "tr": "başlangıç", "ru": "закуска" },
+      { "word": "main course", "az": "əsas yemək", "tr": "ana yemek", "ru": "основное блюдо" },
+      { "word": "seasoning", "az": "ədviyyat", "tr": "baharatlama", "ru": "приправа" },
+      { "word": "homemade", "az": "ev üsulu", "tr": "ev yapımı", "ru": "домашний" },
+      { "word": "feast", "az": "ziyafət", "tr": "ziyafet", "ru": "пир, застолье" }
+    ]
+  }
+}

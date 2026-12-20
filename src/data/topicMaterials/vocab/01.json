@@ -1,0 +1,104 @@
+{
+  "A1": {
+    "core": [
+      { "word": "travel", "en": "Go from one place to another, often far away", "az": "səyahət etmək", "tr": "seyahat etmek", "ru": "путешествовать", "example": "I love to travel by train." },
+      { "word": "trip", "en": "A short journey to a place and back", "az": "gəzinti, səfər", "tr": "gezi, yolculuk", "ru": "поездка", "example": "We had a great trip to Gabala." },
+      { "word": "ticket", "en": "A paper or pass that lets you travel", "az": "bilet", "tr": "bilet", "ru": "билет", "example": "Do you have your train ticket?" },
+      { "word": "airport", "en": "The place where planes take off and land", "az": "hava limanı", "tr": "havalimanı", "ru": "аэропорт", "example": "The airport is thirty minutes away." },
+      { "word": "plane", "en": "A vehicle that flies in the sky", "az": "təyyarə", "tr": "uçak", "ru": "самолёт", "example": "Our plane leaves at eight." },
+      { "word": "hotel", "en": "A place where you pay to sleep on holiday", "az": "otel", "tr": "otel", "ru": "отель, гостиница", "example": "We stayed in a small hotel." },
+      { "word": "map", "en": "A drawing of streets, cities or countries", "az": "xəritə", "tr": "harita", "ru": "карта", "example": "Check the map before we walk." },
+      { "word": "holiday", "en": "Free days away from work or school", "az": "tətil", "tr": "tatil", "ru": "отпуск, каникулы", "example": "Summer is my favourite holiday." }
+    ],
+    "phrasal": [
+      { "word": "get on", "en": "Enter a bus, train or plane", "az": "minmək", "tr": "binmek", "ru": "садиться (в транспорт)", "example": "We get on the train at platform two." },
+      { "word": "get off", "en": "Leave a bus, train or plane", "az": "düşmək", "tr": "inmek", "ru": "выходить (из транспорта)", "example": "Get off at the next station." },
+      { "word": "come back", "en": "Return to a place", "az": "geri qayıtmaq", "tr": "geri dönmek", "ru": "возвращаться", "example": "They come back on Sunday." }
+    ],
+    "idioms": [
+      { "word": "Where is the station?", "en": "Asking how to find the train or bus station", "az": "Stansiya haradadır?", "tr": "İstasyon nerede?", "ru": "Где находится вокзал?", "example": "Excuse me, where is the station?" },
+      { "word": "I'm lost.", "en": "Saying you do not know where you are", "az": "Azmışam.", "tr": "Kayboldum.", "ru": "Я заблудился / заблудилась.", "example": "Sorry, I'm lost. Can you help me?" },
+      { "word": "Have a good trip!", "en": "Wishing someone a happy journey", "az": "Yolun açıq olsun!", "tr": "İyi yolculuklar!", "ru": "Счастливого пути!", "example": "Bye! Have a good trip!" }
+    ],
+    "extended": [
+      { "word": "passport", "az": "pasport", "tr": "pasaport", "ru": "паспорт" },
+      { "word": "suitcase", "az": "çemodan", "tr": "bavul", "ru": "чемодан" },
+      { "word": "train", "az": "qatar", "tr": "tren", "ru": "поезд" },
+      { "word": "taxi", "az": "taksi", "tr": "taksi", "ru": "такси" },
+      { "word": "beach", "az": "çimərlik", "tr": "plaj", "ru": "пляж" },
+      { "word": "sea", "az": "dəniz", "tr": "deniz", "ru": "море" },
+      { "word": "city", "az": "şəhər", "tr": "şehir", "ru": "город" },
+      { "word": "photo", "az": "şəkil", "tr": "fotoğraf", "ru": "фотография" },
+      { "word": "tourist", "az": "turist", "tr": "turist", "ru": "турист" },
+      { "word": "bag", "az": "çanta", "tr": "çanta", "ru": "сумка" }
+    ]
+  },
+  "A2": {
+    "core": [
+      { "word": "abroad", "en": "In or to another country", "az": "xaricdə", "tr": "yurt dışında", "ru": "за границей", "example": "She wants to study abroad." },
+      { "word": "journey", "en": "The act of travelling from one place to another", "az": "səyahət, yol", "tr": "yolculuk", "ru": "путешествие, дорога", "example": "The train journey took four hours." },
+      { "word": "passport", "en": "Official document for travelling between countries", "az": "pasport", "tr": "pasaport", "ru": "паспорт", "example": "Don't forget your passport." },
+      { "word": "gate", "en": "The door in an airport where you board a plane", "az": "qapı (hava limanı)", "tr": "kapı (havalimanı)", "ru": "выход на посадку", "example": "Our flight leaves from gate 12." },
+      { "word": "flight", "en": "A trip made by airplane", "az": "uçuş, reys", "tr": "uçuş", "ru": "рейс, перелёт", "example": "The flight to Istanbul is on time." },
+      { "word": "luggage", "en": "Bags and suitcases you take when travelling", "az": "baqaj", "tr": "bagaj", "ru": "багаж", "example": "My luggage is very heavy." },
+      { "word": "fly", "en": "Travel through the air by plane", "az": "uçmaq", "tr": "uçmak", "ru": "лететь", "example": "We fly to Tbilisi next Friday." },
+      { "word": "stay", "en": "Live in a place for a short time while travelling", "az": "qalmaq", "tr": "kalmak", "ru": "оставаться, останавливаться", "example": "We stayed near the old town." }
+    ],
+    "phrasal": [
+      { "word": "check in", "en": "Register at an airport or hotel", "az": "qeydiyyatdan keçmək", "tr": "giriş yapmak (check-in)", "ru": "регистрироваться (в отеле/аэропорту)", "example": "We checked in two hours before the flight." },
+      { "word": "set off", "en": "Start a journey", "az": "yola düşmək", "tr": "yola çıkmak", "ru": "отправляться в путь", "example": "We set off early in the morning." },
+      { "word": "pick up", "en": "Meet someone at the airport or station", "az": "qarşılamaq", "tr": "karşılamak, almak", "ru": "встречать, забирать", "example": "My brother will pick me up at the airport." }
+    ],
+    "idioms": [
+      { "word": "Is this the right gate?", "en": "Checking if you are at the correct boarding door", "az": "Bu düzgün qapıdır?", "tr": "Doğru kapı burası mı?", "ru": "Это правильный выход?", "example": "Excuse me, is this the right gate for London?" },
+      { "word": "How long does it take?", "en": "Asking about the time of a trip", "az": "Nə qədər vaxt aparır?", "tr": "Ne kadar sürüyor?", "ru": "Сколько это занимает времени?", "example": "How long does it take to get to the city centre?" },
+      { "word": "Enjoy your stay!", "en": "Wishing someone a pleasant time at a hotel or city", "az": "İstirahətiniz xoş keçsin!", "tr": "İyi konaklamalar!", "ru": "Приятного пребывания!", "example": "Here is your room key. Enjoy your stay!" }
+    ],
+    "extended": [
+      { "word": "queue", "az": "növbə", "tr": "sıra", "ru": "очередь" },
+      { "word": "security", "az": "təhlükəsizlik", "tr": "güvenlik", "ru": "контроль безопасности" },
+      { "word": "customs", "az": "gömrük", "tr": "gümrük", "ru": "таможня" },
+      { "word": "guide", "az": "bələdçi", "tr": "rehber", "ru": "гид" },
+      { "word": "souvenir", "az": "suvenir", "tr": "hediyelik eşya", "ru": "сувенир" },
+      { "word": "exchange money", "az": "pul dəyişmək", "tr": "para bozdurmak", "ru": "обменять деньги" },
+      { "word": "single room", "az": "birnəfərlik otaq", "tr": "tek kişilik oda", "ru": "одноместный номер" },
+      { "word": "timetable", "az": "cədvəl", "tr": "tarife, çizelge", "ru": "расписание" },
+      { "word": "boarding pass", "az": "minik talonu", "tr": "biniş kartı", "ru": "посадочный талон" },
+      { "word": "delay", "az": "gecikmə", "tr": "gecikme", "ru": "задержка" }
+    ]
+  },
+  "B1": {
+    "core": [
+      { "word": "itinerary", "en": "A detailed plan of a journey", "az": "səyahət planı, marşrut", "tr": "seyahat planı, rota", "ru": "маршрут, план поездки", "example": "We stuck to our itinerary and saw everything." },
+      { "word": "layover", "en": "A stop between two flights", "az": "uçuşlar arasında dayanacaq", "tr": "aktarma, bekleme", "ru": "пересадка между рейсами", "example": "I had a nine-hour layover in Doha." },
+      { "word": "backpacker", "en": "A budget traveller who carries a backpack", "az": "sırt çantalı səyahətçi", "tr": "sırt çantalı gezgin", "ru": "турист с рюкзаком", "example": "When I was twenty, I was a backpacker." },
+      { "word": "jet lag", "en": "Tiredness after flying across time zones", "az": "saat qurşağı yorğunluğu", "tr": "jet lag (zaman farkı yorgunluğu)", "ru": "джетлаг", "example": "I had terrible jet lag for three days." },
+      { "word": "sightseeing", "en": "Visiting the interesting places of a city", "az": "gəzinti, görməli yerlər", "tr": "şehir turu, gezme", "ru": "осмотр достопримечательностей", "example": "We spent the whole day sightseeing." },
+      { "word": "homesick", "en": "Sad because you are far from home", "az": "ev üçün darıxan", "tr": "ev özlemi çeken", "ru": "тоскующий по дому", "example": "By week two I felt homesick." },
+      { "word": "explore", "en": "Travel around a new place to learn about it", "az": "kəşf etmək", "tr": "keşfetmek", "ru": "исследовать", "example": "We explored the small village on foot." },
+      { "word": "customs", "en": "The border control where bags are checked", "az": "gömrük", "tr": "gümrük", "ru": "таможня", "example": "The queue at customs was very long." }
+    ],
+    "phrasal": [
+      { "word": "get around", "en": "Move from place to place in a city", "az": "şəhərdə hərəkət etmək", "tr": "etrafta dolaşmak, ulaşım sağlamak", "ru": "передвигаться по городу", "example": "The metro makes it easy to get around." },
+      { "word": "turn back", "en": "Return the way you came", "az": "geri dönmək", "tr": "geri dönmek", "ru": "повернуть назад", "example": "We forgot our tickets and had to turn back." },
+      { "word": "run out of", "en": "Use all of something so none is left", "az": "qurtarmaq, tükənmək", "tr": "tükenmek, bitmek", "ru": "закончиться (о деньгах/времени)", "example": "We ran out of cash on the last day." }
+    ],
+    "idioms": [
+      { "word": "hit the road", "en": "To begin a journey", "az": "yola çıxmaq", "tr": "yola çıkmak", "ru": "отправиться в путь", "example": "Let's hit the road before sunrise." },
+      { "word": "off the beaten track", "en": "In a quiet place far from tourists", "az": "turist izdihamından uzaq yer", "tr": "turist kalabalığından uzak yer", "ru": "вдали от туристических маршрутов", "example": "I love cafés off the beaten track." },
+      { "word": "travel light", "en": "To pack very little luggage", "az": "az baqajla səyahət etmək", "tr": "az eşyayla seyahat etmek", "ru": "путешествовать налегке", "example": "One small bag — I always travel light." }
+    ],
+    "extended": [
+      { "word": "budget flight", "az": "büdcəli uçuş", "tr": "ekonomik uçuş", "ru": "бюджетный рейс" },
+      { "word": "hostel", "az": "hostel", "tr": "hostel", "ru": "хостел" },
+      { "word": "guidebook", "az": "bələdçi kitabı", "tr": "gezi rehberi", "ru": "путеводитель" },
+      { "word": "currency", "az": "valyuta", "tr": "para birimi", "ru": "валюта" },
+      { "word": "visa", "az": "viza", "tr": "vize", "ru": "виза" },
+      { "word": "travel insurance", "az": "səyahət sığortası", "tr": "seyahat sigortası", "ru": "туристическая страховка" },
+      { "word": "time zone", "az": "saat qurşağı", "tr": "saat dilimi", "ru": "часовой пояс" },
+      { "word": "local cuisine", "az": "yerli mətbəx", "tr": "yerel mutfak", "ru": "местная кухня" },
+      { "word": "destination", "az": "təyinat yeri", "tr": "varış noktası", "ru": "место назначения" },
+      { "word": "book in advance", "az": "əvvəlcədən bron etmək", "tr": "önceden ayırtmak", "ru": "забронировать заранее" }
+    ]
+  }
+}

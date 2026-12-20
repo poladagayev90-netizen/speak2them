@@ -1,0 +1,104 @@
+{
+  "A1": {
+    "core": [
+      { "word": "health", "en": "How well your body and mind are", "az": "sağlamlıq", "tr": "sağlık", "ru": "здоровье", "example": "Good sleep is important for health." },
+      { "word": "doctor", "en": "A person who helps sick people", "az": "həkim", "tr": "doktor", "ru": "врач", "example": "See a doctor if you feel bad." },
+      { "word": "hospital", "en": "A big place where sick people get help", "az": "xəstəxana", "tr": "hastane", "ru": "больница", "example": "The hospital is near the park." },
+      { "word": "sleep", "en": "Rest with your eyes closed at night", "az": "yuxu, yatmaq", "tr": "uyku, uyumak", "ru": "сон, спать", "example": "I sleep eight hours every night." },
+      { "word": "water", "en": "The clear drink you need every day", "az": "su", "tr": "su", "ru": "вода", "example": "Drink more water today." },
+      { "word": "walk", "en": "Move slowly on your feet", "az": "gəzmək", "tr": "yürümek", "ru": "ходить, гулять", "example": "I walk in the park every morning." },
+      { "word": "tired", "en": "Needing rest or sleep", "az": "yorğun", "tr": "yorgun", "ru": "уставший", "example": "I am very tired today." },
+      { "word": "healthy", "en": "Strong and not sick", "az": "sağlam", "tr": "sağlıklı", "ru": "здоровый", "example": "Fruit is a healthy snack." }
+    ],
+    "phrasal": [
+      { "word": "wake up", "en": "Stop sleeping", "az": "oyanmaq", "tr": "uyanmak", "ru": "просыпаться", "example": "I wake up at seven." },
+      { "word": "lie down", "en": "Rest flat on a bed or sofa", "az": "uzanmaq", "tr": "uzanmak", "ru": "ложиться", "example": "Lie down and rest for a bit." },
+      { "word": "get up", "en": "Leave your bed in the morning", "az": "yataqdan qalxmaq", "tr": "yataktan kalkmak", "ru": "вставать (с постели)", "example": "She gets up early." }
+    ],
+    "idioms": [
+      { "word": "I feel good.", "en": "Saying you are happy and healthy", "az": "Özümü yaxşı hiss edirəm.", "tr": "İyi hissediyorum.", "ru": "Я хорошо себя чувствую.", "example": "After a walk, I feel good." },
+      { "word": "I have a headache.", "en": "Saying your head hurts", "az": "Başım ağrıyır.", "tr": "Başım ağrıyor.", "ru": "У меня болит голова.", "example": "It's noisy and I have a headache." },
+      { "word": "Take care!", "en": "A warm goodbye wishing someone stays well", "az": "Özünə yaxşı bax!", "tr": "Kendine iyi bak!", "ru": "Береги себя!", "example": "Bye! Take care!" }
+    ],
+    "extended": [
+      { "word": "medicine", "az": "dərman", "tr": "ilaç", "ru": "лекарство" },
+      { "word": "cold", "az": "soyuqdəymə", "tr": "soğuk algınlığı", "ru": "простуда" },
+      { "word": "fever", "az": "qızdırma", "tr": "ateş", "ru": "температура" },
+      { "word": "fruit", "az": "meyvə", "tr": "meyve", "ru": "фрукты" },
+      { "word": "sport", "az": "idman", "tr": "spor", "ru": "спорт" },
+      { "word": "run", "az": "qaçmaq", "tr": "koşmak", "ru": "бегать" },
+      { "word": "rest", "az": "dincəlmək", "tr": "dinlenmek", "ru": "отдыхать" },
+      { "word": "strong", "az": "güclü", "tr": "güçlü", "ru": "сильный" },
+      { "word": "pain", "az": "ağrı", "tr": "ağrı", "ru": "боль" },
+      { "word": "pharmacy", "az": "aptek", "tr": "eczane", "ru": "аптека" }
+    ]
+  },
+  "A2": {
+    "core": [
+      { "word": "exercise", "en": "Physical activity to stay strong and healthy", "az": "idman, məşq", "tr": "egzersiz", "ru": "упражнение, физкультура", "example": "I do thirty minutes of exercise daily." },
+      { "word": "stress", "en": "Feeling worried and under pressure", "az": "stress", "tr": "stres", "ru": "стресс", "example": "Too much work causes stress." },
+      { "word": "diet", "en": "The food you usually eat", "az": "pəhriz, qidalanma", "tr": "beslenme, diyet", "ru": "питание, диета", "example": "A balanced diet gives you energy." },
+      { "word": "energy", "en": "Power to move, work and stay active", "az": "enerji", "tr": "enerji", "ru": "энергия", "example": "Morning walks give me energy." },
+      { "word": "habit", "en": "Something you do regularly", "az": "vərdiş", "tr": "alışkanlık", "ru": "привычка", "example": "Drinking water is a good habit." },
+      { "word": "gym", "en": "A place where people go to exercise", "az": "idman zalı", "tr": "spor salonu", "ru": "спортзал", "example": "He goes to the gym three times a week." },
+      { "word": "appointment", "en": "A planned time to see a doctor", "az": "görüş, qəbul vaxtı", "tr": "randevu", "ru": "запись к врачу", "example": "I have a dentist appointment at four." },
+      { "word": "relax", "en": "Rest and stop feeling worried", "az": "dincəlmək, rahatlamaq", "tr": "rahatlamak", "ru": "расслабляться", "example": "Music helps me relax." }
+    ],
+    "phrasal": [
+      { "word": "work out", "en": "Exercise at home or in a gym", "az": "məşq etmək", "tr": "spor yapmak, çalışmak", "ru": "тренироваться", "example": "I work out before work." },
+      { "word": "calm down", "en": "Become quiet and less angry or stressed", "az": "sakitləşmək", "tr": "sakinleşmek", "ru": "успокаиваться", "example": "Take a deep breath and calm down." },
+      { "word": "sleep in", "en": "Stay in bed longer than usual", "az": "gec oyanmaq", "tr": "geç kalkmak, uyuyakalmak", "ru": "поспать подольше", "example": "On Sundays I love to sleep in." }
+    ],
+    "idioms": [
+      { "word": "Get well soon!", "en": "Wishing a sick friend a quick recovery", "az": "Tez sağal!", "tr": "Geçmiş olsun!", "ru": "Выздоравливай скорее!", "example": "Sorry you have a cold. Get well soon!" },
+      { "word": "keep fit", "en": "Stay healthy and strong", "az": "formada qalmaq", "tr": "formda kalmak", "ru": "поддерживать форму", "example": "Swimming is a great way to keep fit." },
+      { "word": "take a break", "en": "Stop working for a short rest", "az": "fasilə vermək", "tr": "mola vermek", "ru": "сделать перерыв", "example": "You've worked for hours — take a break." }
+    ],
+    "extended": [
+      { "word": "vitamin", "az": "vitamin", "tr": "vitamin", "ru": "витамин" },
+      { "word": "cough", "az": "öskürək", "tr": "öksürük", "ru": "кашель" },
+      { "word": "dentist", "az": "diş həkimi", "tr": "diş hekimi", "ru": "стоматолог" },
+      { "word": "fit", "az": "formada olan", "tr": "formda", "ru": "в хорошей форме" },
+      { "word": "stretch", "az": "dartınmaq, isinmək", "tr": "esnemek", "ru": "растягиваться" },
+      { "word": "breathing", "az": "nəfəsalma", "tr": "nefes alma", "ru": "дыхание" },
+      { "word": "jogging", "az": "yüngül qaçış", "tr": "koşu (jogging)", "ru": "пробежка" },
+      { "word": "sugar", "az": "şəkər", "tr": "şeker", "ru": "сахар" },
+      { "word": "balance", "az": "balans", "tr": "denge", "ru": "баланс" },
+      { "word": "clinic", "az": "klinika", "tr": "klinik", "ru": "клиника" }
+    ]
+  },
+  "B1": {
+    "core": [
+      { "word": "wellbeing", "en": "The state of being comfortable, healthy and happy", "az": "rifah, sağlam hal", "tr": "esenlik, iyi oluş", "ru": "благополучие, самочувствие", "example": "Exercise improves mental wellbeing." },
+      { "word": "mindfulness", "en": "Paying calm attention to the present moment", "az": "indiki ana diqqət", "tr": "farkındalık (mindfulness)", "ru": "осознанность", "example": "Mindfulness helps reduce daily stress." },
+      { "word": "routine", "en": "The regular order of things you do each day", "az": "gündəlik rejim", "tr": "rutin, düzen", "ru": "распорядок дня", "example": "A morning routine sets the tone for the day." },
+      { "word": "nutrition", "en": "How food keeps your body healthy", "az": "qidalanma", "tr": "beslenme", "ru": "питание, нутрициология", "example": "Good nutrition matters more than strict diets." },
+      { "word": "recovery", "en": "Returning to good health after illness or training", "az": "bərpa, sağalma", "tr": "iyileşme, toparlanma", "ru": "восстановление", "example": "Rest days are key to recovery." },
+      { "word": "burnout", "en": "Extreme tiredness from long-term stress", "az": "tükənmişlik", "tr": "tükenmişlik sendromu", "ru": "выгорание", "example": "Working without breaks leads to burnout." },
+      { "word": "immune system", "en": "The body's natural defence against illness", "az": "immun sistemi", "tr": "bağışıklık sistemi", "ru": "иммунная система", "example": "Sleep supports your immune system." },
+      { "word": "symptom", "en": "A sign of illness in your body", "az": "simptom, əlamət", "tr": "belirti", "ru": "симптом", "example": "Fever is a common symptom of the flu." }
+    ],
+    "phrasal": [
+      { "word": "get over", "en": "Recover from an illness", "az": "sağalmaq, keçib getmək", "tr": "atlatmak, iyileşmek", "ru": "поправиться, пережить", "example": "It took a week to get over the cold." },
+      { "word": "burn out", "en": "Become exhausted from overworking", "az": "tükənmək", "tr": "tükenmek", "ru": "выгореть", "example": "Slow down before you burn out." },
+      { "word": "wind down", "en": "Slowly relax after a busy day", "az": "rahatlamağa başlamaq", "tr": "gevşemek, günü kapatmak", "ru": "расслабиться после дня", "example": "I read for ten minutes to wind down." }
+    ],
+    "idioms": [
+      { "word": "under the weather", "en": "Feeling slightly sick or tired", "az": "özünü bir az nasaz hiss etmək", "tr": "halsiz, keyifsiz olmak", "ru": "нездоровиться", "example": "I'm feeling a bit under the weather today." },
+      { "word": "back on your feet", "en": "Healthy again after being sick", "az": "yenidən sağalmaq, ayağa qalxmaq", "tr": "yeniden sağlığına kavuşmak", "ru": "снова на ногах", "example": "You'll be back on your feet in no time." },
+      { "word": "recharge your batteries", "en": "Rest so you get your energy back", "az": "enerji toplamaq", "tr": "enerji toplamak", "ru": "перезагрузиться, набраться сил", "example": "I need a quiet weekend to recharge my batteries." }
+    ],
+    "extended": [
+      { "word": "hydration", "az": "su balansı", "tr": "sıvı alımı", "ru": "гидратация" },
+      { "word": "check-up", "az": "müayinə", "tr": "kontrol (check-up)", "ru": "медосмотр" },
+      { "word": "posture", "az": "qamət", "tr": "duruş", "ru": "осанка" },
+      { "word": "stamina", "az": "dözümlülük", "tr": "dayanıklılık", "ru": "выносливость" },
+      { "word": "meditation", "az": "meditasiya", "tr": "meditasyon", "ru": "медитация" },
+      { "word": "lifestyle", "az": "həyat tərzi", "tr": "yaşam tarzı", "ru": "образ жизни" },
+      { "word": "anxiety", "az": "narahatlıq, təşviş", "tr": "kaygı", "ru": "тревожность" },
+      { "word": "prevention", "az": "qarşısını alma", "tr": "önleme", "ru": "профилактика" },
+      { "word": "chronic", "az": "xroniki", "tr": "kronik", "ru": "хронический" },
+      { "word": "balanced", "az": "balanslı", "tr": "dengeli", "ru": "сбалансированный" }
+    ]
+  }
+}

@@ -88,6 +88,36 @@
 
 /* Reading */
 .mt-levels { display: flex; gap: var(--s-1); padding: 3px; align-self: flex-start; background: var(--bg-secondary); border-radius: var(--r-pill); }
+
+/* Levelled Words tab + Extended vocabulary (WordsPanel.jsx) */
+.mt-vocab-toolbar {
+  grid-column: 1 / -1;
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); flex-wrap: wrap;
+}
+.mt-vocab-group-head {
+  grid-column: 1 / -1;
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: var(--s-2); padding-top: var(--s-1);
+}
+.mt-vocab-count { font-size: var(--fs-xs); font-weight: 700; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.mt-ext-wrap { grid-column: 1 / -1; margin-top: var(--s-3); display: flex; flex-direction: column; gap: var(--s-2); }
+.mt-ext-toggle {
+  width: 100%; display: flex; align-items: center; justify-content: space-between;
+  padding: var(--s-3) var(--s-4); font: inherit; font-size: var(--fs-body); font-weight: 700;
+  color: var(--accent); background: var(--accent-soft); border: 1px solid var(--border);
+  border-radius: var(--r-md); cursor: pointer;
+}
+.mt-ext-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--s-2);
+}
+.mt-ext-item {
+  display: flex; flex-direction: column; gap: 4px;
+  padding: var(--s-2) var(--s-3); background: var(--bg-card);
+  border: 1px solid var(--border); border-radius: var(--r-md);
+}
+.mt-ext-word-row { display: flex; align-items: center; gap: var(--s-2); min-width: 0; }
+.mt-ext-word { font-size: var(--fs-body); font-weight: 700; color: var(--text-primary); }
+.mt-ext-meaning { font-size: var(--fs-sm); font-weight: 500; color: var(--text-secondary); padding-left: 34px; }
 .mt-level {
   min-width: 56px; height: 36px; padding: 0 var(--s-3); font: inherit; font-size: var(--fs-sm); font-weight: 800;
   color: var(--text-secondary); background: none; border: none; border-radius: var(--r-pill); cursor: pointer;

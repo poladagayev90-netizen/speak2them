@@ -1,0 +1,104 @@
+{
+  "A1": {
+    "core": [
+      { "word": "school", "en": "A place where children go to learn", "az": "məktəb", "tr": "okul", "ru": "школа", "example": "My school is near my house." },
+      { "word": "teacher", "en": "A person who helps you learn", "az": "müəllim", "tr": "öğretmen", "ru": "учитель", "example": "Our English teacher is very kind." },
+      { "word": "student", "en": "A person who studies at school or university", "az": "tələbə, şagird", "tr": "öğrenci", "ru": "студент, ученик", "example": "She is a university student." },
+      { "word": "book", "en": "Pages with words you read", "az": "kitab", "tr": "kitap", "ru": "книга", "example": "Open your book to page ten." },
+      { "word": "class", "en": "A lesson with a group of students", "az": "dərs, sinif", "tr": "ders, sınıf", "ru": "урок, класс", "example": "English class starts at nine." },
+      { "word": "test", "en": "Questions to check what you know", "az": "test, imtahan", "tr": "test, sınav", "ru": "тест, контрольная", "example": "We have a test on Friday." },
+      { "word": "learn", "en": "Get new knowledge or a skill", "az": "öyrənmək", "tr": "öğrenmek", "ru": "учить, узнавать", "example": "I want to learn English." },
+      { "word": "read", "en": "Look at words and understand them", "az": "oxumaq", "tr": "okumak", "ru": "читать", "example": "I read for twenty minutes every day." }
+    ],
+    "phrasal": [
+      { "word": "write down", "en": "Write something on paper so you remember it", "az": "yazıb qeyd etmək", "tr": "not almak, yazmak", "ru": "записывать", "example": "Write down the new words." },
+      { "word": "stand up", "en": "Rise to your feet", "az": "ayağa qalxmaq", "tr": "ayağa kalkmak", "ru": "вставать", "example": "Please stand up." },
+      { "word": "look at", "en": "Turn your eyes to something", "az": "baxmaq", "tr": "bakmak", "ru": "смотреть на", "example": "Look at the board." }
+    ],
+    "idioms": [
+      { "word": "I don't understand.", "en": "Saying something is not clear to you", "az": "Başa düşmürəm.", "tr": "Anlamıyorum.", "ru": "Я не понимаю.", "example": "Sorry, I don't understand this word." },
+      { "word": "Can you repeat that?", "en": "Asking someone to say something again", "az": "Təkrarlaya bilərsiniz?", "tr": "Tekrar edebilir misiniz?", "ru": "Можете повторить?", "example": "Can you repeat that slowly?" },
+      { "word": "Good job!", "en": "Telling someone they did well", "az": "Əla iş!", "tr": "Aferin!", "ru": "Отличная работа!", "example": "Good job! Your answer is right." }
+    ],
+    "extended": [
+      { "word": "pen", "az": "qələm", "tr": "kalem", "ru": "ручка" },
+      { "word": "notebook", "az": "dəftər", "tr": "defter", "ru": "тетрадь" },
+      { "word": "board", "az": "lövhə", "tr": "tahta", "ru": "доска" },
+      { "word": "classroom", "az": "sinif otağı", "tr": "sınıf", "ru": "классная комната" },
+      { "word": "homework", "az": "ev tapşırığı", "tr": "ev ödevi", "ru": "домашнее задание" },
+      { "word": "lesson", "az": "dərs", "tr": "ders", "ru": "урок" },
+      { "word": "university", "az": "universitet", "tr": "üniversite", "ru": "университет" },
+      { "word": "question", "az": "sual", "tr": "soru", "ru": "вопрос" },
+      { "word": "answer", "az": "cavab", "tr": "cevap", "ru": "ответ" },
+      { "word": "desk", "az": "parta, masa", "tr": "sıra, masa", "ru": "парта" }
+    ]
+  },
+  "A2": {
+    "core": [
+      { "word": "exam", "en": "An important test of knowledge", "az": "imtahan", "tr": "sınav", "ru": "экзамен", "example": "She passed her final exam." },
+      { "word": "subject", "en": "Something you study at school (maths, history)", "az": "fənn", "tr": "ders, konu", "ru": "предмет", "example": "History is my favourite subject." },
+      { "word": "course", "en": "A set of lessons on one topic", "az": "kurs", "tr": "kurs", "ru": "курс", "example": "I took an online English course." },
+      { "word": "practice", "en": "Doing something again and again to improve", "az": "təcrübə, məşq", "tr": "pratik", "ru": "практика", "example": "Speaking takes daily practice." },
+      { "word": "mistake", "en": "Something you do wrong", "az": "səhv", "tr": "hata", "ru": "ошибка", "example": "Don't worry about small mistakes." },
+      { "word": "grade", "en": "A score or letter for your work", "az": "qiymət", "tr": "not", "ru": "оценка", "example": "He got a high grade in maths." },
+      { "word": "library", "en": "A quiet place full of books", "az": "kitabxana", "tr": "kütüphane", "ru": "библиотека", "example": "I study at the library." },
+      { "word": "dictionary", "en": "A book or app that explains words", "az": "lüğət", "tr": "sözlük", "ru": "словарь", "example": "Look it up in the dictionary." }
+    ],
+    "phrasal": [
+      { "word": "look up", "en": "Find a word or fact in a dictionary or online", "az": "lüğətdə/internetdə axtarmaq", "tr": "bakmak, araştırmak", "ru": "искать (слово в словаре)", "example": "Look up new words after reading." },
+      { "word": "hand in", "en": "Give your homework to the teacher", "az": "təhvil vermək", "tr": "teslim etmek", "ru": "сдавать (работу)", "example": "Hand in your essay on Monday." },
+      { "word": "give up", "en": "Stop trying", "az": "təslim olmaq", "tr": "pes etmek", "ru": "сдаваться", "example": "Keep going — don't give up." }
+    ],
+    "idioms": [
+      { "word": "take notes", "en": "Write down the important points", "az": "qeydlər aparmaq", "tr": "not almak", "ru": "делать заметки", "example": "Take notes during the lesson." },
+      { "word": "learn by heart", "en": "Remember something word for word", "az": "əzbərləmək", "tr": "ezberlemek", "ru": "выучить наизусть", "example": "I learned the poem by heart." },
+      { "word": "That makes sense.", "en": "Saying you understand the idea now", "az": "Başa düşüldü, məntiqlidir.", "tr": "Mantıklı, anlaşıldı.", "ru": "Это логично, понятно.", "example": "Oh, now that makes sense!" }
+    ],
+    "extended": [
+      { "word": "maths", "az": "riyaziyyat", "tr": "matematik", "ru": "математика" },
+      { "word": "history", "az": "tarix", "tr": "tarih", "ru": "история" },
+      { "word": "science", "az": "elm", "tr": "fen, bilim", "ru": "наука" },
+      { "word": "degree", "az": "diplom dərəcəsi", "tr": "üniversite derecesi", "ru": "степень, диплом" },
+      { "word": "lecture", "az": "mühazirə", "tr": "ders (üniversite)", "ru": "лекция" },
+      { "word": "campus", "az": "kampus", "tr": "kampüs", "ru": "кампус" },
+      { "word": "classmate", "az": "sinif yoldaşı", "tr": "sınıf arkadaşı", "ru": "одноклассник" },
+      { "word": "revision", "az": "təkrar", "tr": "tekrar", "ru": "повторение" },
+      { "word": "pass", "az": "keçmək (imtahan)", "tr": "geçmek (sınav)", "ru": "сдать (экзамен)" },
+      { "word": "fail", "az": "kəsilmək (imtahan)", "tr": "kalmak (sınav)", "ru": "провалить (экзамен)" }
+    ]
+  },
+  "B1": {
+    "core": [
+      { "word": "curriculum", "en": "All the subjects taught in a school or course", "az": "tədris proqramı", "tr": "müfredat", "ru": "учебная программа", "example": "The school updated its curriculum." },
+      { "word": "scholarship", "en": "Money given to help a good student pay for study", "az": "təqaüd", "tr": "burs", "ru": "стипендия, грант", "example": "She won a scholarship to study in Berlin." },
+      { "word": "mentor", "en": "An experienced person who guides you", "az": "mentor, bələdçi", "tr": "mentor, akıl hocası", "ru": "наставник", "example": "My mentor helped me prepare for the interview." },
+      { "word": "fluent", "en": "Able to speak a language easily and smoothly", "az": "səlis danışan", "tr": "akıcı konuşan", "ru": "свободно владеющий языком", "example": "He wants to become fluent in English." },
+      { "word": "deadline", "en": "The final date to finish a task", "az": "son tarix", "tr": "son teslim tarihi", "ru": "дедлайн, крайний срок", "example": "The essay deadline is tomorrow." },
+      { "word": "feedback", "en": "Helpful comments about how you did", "az": "rəy, geri dönüş", "tr": "geri bildirim", "ru": "обратная связь", "example": "Clear feedback helps you improve faster." },
+      { "word": "graduate", "en": "Finish university and receive a degree", "az": "məzun olmaq", "tr": "mezun olmak", "ru": "окончить университет", "example": "He graduated in 2024." },
+      { "word": "skill", "en": "Something you can do well after practice", "az": "bacarıq", "tr": "beceri", "ru": "навык", "example": "Speaking is a practical skill." }
+    ],
+    "phrasal": [
+      { "word": "catch up on", "en": "Do work you missed earlier", "az": "geri qalanı tamamlamaq", "tr": "eksiği kapatmak", "ru": "наверстать", "example": "I need to catch up on last week's notes." },
+      { "word": "figure out", "en": "Understand or solve something", "az": "başa düşmək, həll etmək", "tr": "çözmek, anlamak", "ru": "разобраться, понять", "example": "She figured out the grammar rule herself." },
+      { "word": "drop out", "en": "Leave school or a course before finishing", "az": "yarımçıq tərk etmək", "tr": "okulu bırakmak", "ru": "бросить учёбу", "example": "He dropped out after one semester." }
+    ],
+    "idioms": [
+      { "word": "hit the books", "en": "Start studying seriously", "az": "ciddi oxumağa başlamaq", "tr": "sıkı çalışmaya başlamak", "ru": "засесть за учебники", "example": "Exams are next week — time to hit the books." },
+      { "word": "pick up a language", "en": "Learn a language naturally by using it", "az": "dili təbii şəkildə mənimsəmək", "tr": "dili doğal yoldan kapmak", "ru": "подхватить язык на практике", "example": "She picked up Italian while living in Rome." },
+      { "word": "learn the hard way", "en": "Learn from your own mistakes", "az": "səhvlərindən öyrənmək", "tr": "zor yoldan öğrenmek", "ru": "учиться на собственных ошибках", "example": "I forgot to save my thesis and learned the hard way." }
+    ],
+    "extended": [
+      { "word": "assignment", "az": "tapşırıq", "tr": "ödev, görev", "ru": "задание" },
+      { "word": "semester", "az": "semestr", "tr": "dönem", "ru": "семестр" },
+      { "word": "certificate", "az": "sertifikat", "tr": "sertifika", "ru": "сертификат" },
+      { "word": "presentation", "az": "təqdimat", "tr": "sunum", "ru": "презентация" },
+      { "word": "research", "az": "araşdırma", "tr": "araştırma", "ru": "исследование" },
+      { "word": "self-study", "az": "müstəqil təhsil", "tr": "kendi kendine çalışma", "ru": "самообучение" },
+      { "word": "tutor", "az": "repetitor", "tr": "özel öğretmen", "ru": "репетитор" },
+      { "word": "motivation", "az": "motivasiya", "tr": "motivasyon", "ru": "мотивация" },
+      { "word": "diploma", "az": "diplom", "tr": "diploma", "ru": "диплом" },
+      { "word": "workshop", "az": "seminar, atelye", "tr": "atölye çalışması", "ru": "мастер-класс" }
+    ]
+  }
+}

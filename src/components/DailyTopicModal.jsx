@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { X, Maximize2, Minimize2, Expand, Shrink, BookOpen, MessageCircle, Lightbulb, Brain, ChevronDown, ChevronUp, ChevronRight, ImageIcon, Images, Video as VideoIcon, Headphones, BookOpenText, CalendarDays } from 'lucide-react';
+import { X, Maximize2, Minimize2, Expand, Shrink, BookOpen, MessageCircle, Lightbulb, Brain, ChevronRight, ImageIcon, Images, Video as VideoIcon, Headphones, BookOpenText, CalendarDays } from 'lucide-react';
 import { getContentByIndex, getTodayContent, weeklyContent } from '../data/weeklyContent';
 import { localMeaning } from '../utils/feedbackLanguage';
 import { plainTopic } from '../utils/topicLabel';
@@ -12,11 +12,11 @@ import { VIDEOS_ENABLED, canBrowseAllVideos } from '../utils/fetchTopicVideos';
 import SpeakingCards from './SpeakingCards';
 import PodcastLevels from './materials/PodcastLevels';
 import ReadingView from './materials/ReadingView';
+import WordsPanel from './materials/WordsPanel';
 import { readingLevelFor } from '../utils/topicMaterials';
 import { hasMaterials, loadMaterials } from '../utils/topicMaterialsLoader';
 import './materials/materials.css';
 import useMeaningLang from './materials/useMeaningLang';
-import { LangSwitch } from './materials/TermText';
 import SayButton from './ui/SayButton';
 import useFirstRunCopy from '../hooks/useFirstRunCopy';
 import { practiceText } from '../data/practiceCopy';
@@ -176,7 +176,6 @@ export default function DailyTopicModal({ open, onClose, user, topicIndex = null
   const [activeSection, setActiveSection] = useState('vocabulary');
   const [lastDescribeMode, setLastDescribeMode] = useState('pictures');
   const [difficulty, setDifficulty] = useState('easy');
-  const [expandedVocab, setExpandedVocab] = useState(null);
   const [materials, setMaterials] = useState(null);
   const contentRef = useRef(null);
   const tabsRef = useRef(null);
@@ -263,7 +262,6 @@ export default function DailyTopicModal({ open, onClose, user, topicIndex = null
     if (open) {
       setSelectedTopicIndex(topicIndex);
       setActiveSection('vocabulary');
-      setExpandedVocab(null);
     }
   }, [open, topicIndex]);
 
@@ -297,7 +295,6 @@ export default function DailyTopicModal({ open, onClose, user, topicIndex = null
     setSelectedTopicIndex(idx);
     if (typeof onSelectTopic === 'function') onSelectTopic(idx);
     setActiveSection('vocabulary');
-    setExpandedVocab(null);
     if (contentRef.current) contentRef.current.scrollTop = 0;
   };
 
@@ -429,30 +426,7 @@ export default function DailyTopicModal({ open, onClose, user, topicIndex = null
         <div className="dt-content" ref={contentRef} onScroll={onContentScroll}>
 
           {activeSection === 'vocabulary' && (
-            <div className="dt-section dt-section--list">
-              {/* Spans the whole row: on wide screens the list is a 2-column grid and the switch would take a card's cell. */}
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gridColumn: '1 / -1' }}><LangSwitch compact /></div>
-              {content.vocabulary.map((v, i) => (
-                <div
-                  key={i}
-                  className={`dt-vocab-card ${expandedVocab === i ? 'expanded' : ''}`}
-                  onClick={() => setExpandedVocab(expandedVocab === i ? null : i)}
-                >
-                  <div className="dt-vocab-row">
-                    <span className="say-row">
-                      <SayButton text={v.word} />
-                      <span className="dt-vocab-word">{v.word}</span>
-                    </span>
-                    {expandedVocab === i ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-                  </div>
-                  <p className="dt-vocab-meaning">{v.meaning}</p>
-                  {l1(v) && <p className="dt-vocab-meaning dt-meaning-l1">{l1(v)}</p>}
-                  {expandedVocab === i && (
-                    <p className="dt-vocab-example">"{v.example}"</p>
-                  )}
-                </div>
-              ))}
-            </div>
+            <WordsPanel content={content} userLevel={user?.level} />
           )}
 
           {activeSection === 'listen' && materials?.podcast && (

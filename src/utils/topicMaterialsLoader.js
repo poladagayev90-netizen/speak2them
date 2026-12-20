@@ -29,3 +29,19 @@ export async function loadPodcastLevels(day) {
   const mod = await levelsCtx(fileOf(day));
   return mod.default || mod;
 }
+
+// Levelled vocabulary (A1|A2|B1) including core words, phrasal verbs,
+// idioms/chunks and the collapsible extended list:
+// src/data/topicMaterials/vocab/NN.json.
+const vocabCtx = require.context('../data/topicMaterials/vocab', false, /^\.\/\d\d\.json$/, 'lazy');
+const vocabKeys = new Set(vocabCtx.keys());
+
+export function hasLevelVocab(day) {
+  return vocabKeys.has(fileOf(day));
+}
+
+export async function loadLevelVocab(day) {
+  if (!hasLevelVocab(day)) return null;
+  const mod = await vocabCtx(fileOf(day));
+  return mod.default || mod;
+}
