@@ -10,7 +10,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--s-2);
-  border: 1.5px solid transparent;
+  border: 1px solid transparent;
   border-radius: var(--r-lg);
   font-family: inherit;
   font-weight: 700;
@@ -95,7 +95,7 @@
 /* ------------------------------------------------------------------ Card -- */
 .ui-card {
   background: var(--glass-fill);
-  border: 1.5px solid var(--glass-border);
+  border: 1px solid var(--glass-border);
   border-radius: var(--r-xl);
   box-shadow: var(--glass-edge), var(--glass-lift);
   backdrop-filter: blur(18px);
@@ -113,12 +113,12 @@
    telling; the tint just keeps the card from being grey. */
 .ui-card--ai {
   background: var(--tint-ai);
-  border-color: rgb(var(--ai-rgb) / 0.40);
+  border-color: rgb(var(--ai-rgb) / 0.34);
   box-shadow: var(--glass-edge), var(--glass-lift);
 }
 .ui-card--peer {
   background: var(--tint-accent);
-  border-color: rgb(var(--accent-rgb) / 0.38);
+  border-color: rgb(var(--accent-rgb) / 0.32);
   box-shadow: var(--glass-edge), var(--glass-lift);
 }
 
@@ -261,7 +261,7 @@
   font-weight: 800;
   letter-spacing: .09em;
   text-transform: uppercase;
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 /* --------------------------------------------------------------- Section -- */
@@ -270,7 +270,7 @@
   font-weight: 800;
   letter-spacing: .10em;
   text-transform: uppercase;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   margin: 0 0 var(--s-2);
 }
 

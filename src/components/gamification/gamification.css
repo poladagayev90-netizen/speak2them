@@ -49,7 +49,7 @@
 /* Cards */
 .g5-card {
   background: var(--bg-card);
-  border: 1.5px solid var(--border);
+  border: 1px solid var(--border);
   border-radius: var(--r-xl, 20px);
   padding: var(--s-4);
   box-shadow: var(--glass-lift);
