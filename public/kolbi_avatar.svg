@@ -1,37 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 128" width="120" height="128" role="img" aria-label="Kolbi">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
   <defs>
-    <clipPath id="kolbi-static-body">
-      <circle cx="60" cy="66" r="27" />
+    <clipPath id="bulb">
+      <circle cx="50" cy="61" r="24" />
     </clipPath>
   </defs>
-  <!-- Rising bubbles -->
-  <circle cx="53" cy="14" r="4" fill="#A78BFA" />
-  <circle cx="67" cy="9" r="2.8" fill="#7C3AED" opacity="0.85" />
-  <circle cx="60" cy="21" r="2.5" fill="#6D28D9" opacity="0.7" />
-  <!-- Legs & feet -->
-  <path d="M51 92 L51 112 L44 112" fill="none" stroke="#5B21B6" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" />
-  <path d="M69 92 L69 112 L76 112" fill="none" stroke="#5B21B6" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" />
-  <!-- Arms (right arm waving up) -->
-  <path d="M35 69 Q22 77 19 88" fill="none" stroke="#5B21B6" stroke-width="5.2" stroke-linecap="round" />
-  <path d="M85 67 Q99 58 104 45" fill="none" stroke="#5B21B6" stroke-width="5.2" stroke-linecap="round" />
-  <!-- Speech-bubble tail -->
-  <path d="M43 85 L31 99 L52 91 Z" fill="#5B21B6" />
-  <!-- White flask interior + purple wavy liquid -->
-  <circle cx="60" cy="66" r="27" fill="#FFFFFF" />
-  <g clip-path="url(#kolbi-static-body)">
-    <path d="M30 71 Q45 65 60 71 T90 71 L90 96 L30 96 Z" fill="#8B5CF6" />
-    <path d="M30 75 Q45 70 60 75 T90 75 L90 96 L30 96 Z" fill="#7C3AED" opacity="0.55" />
+  <circle cx="50" cy="52" r="45" fill="#e3d9ff" stroke="#5b38c9" stroke-width="2.5" stroke-opacity="0.45" />
+  <circle cx="44" cy="18" r="3.6" fill="#5b38c9" />
+  <circle cx="57" cy="15" r="2.7" fill="#312573" />
+  <circle cx="50.5" cy="20" r="2.1" fill="#4728a8" />
+  <rect x="42.5" y="26" width="15" height="16" rx="2" fill="#ffffff" />
+  <circle cx="50" cy="61" r="24" fill="#ffffff" />
+  <g clip-path="url(#bulb)">
+    <path d="M22 65 Q36 60 50 65 T78 65 L78 90 L22 90 Z" fill="#5b38c9" opacity="0.82" />
+    <path d="M22 71 Q36 67 50 71 T78 71 L78 90 L22 90 Z" fill="#312573" opacity="0.65" />
   </g>
-  <!-- Flask body outline -->
-  <circle cx="60" cy="66" r="27" fill="none" stroke="#5B21B6" stroke-width="5.5" />
-  <!-- Straight neck & wide flat lip -->
-  <rect x="52" y="27" width="16" height="14" fill="#FFFFFF" />
-  <path d="M51 27 L51 41 M69 27 L69 41" fill="none" stroke="#5B21B6" stroke-width="5.5" stroke-linecap="round" />
-  <line x1="43" y1="27" x2="77" y2="27" stroke="#5B21B6" stroke-width="5.5" stroke-linecap="round" />
-  <!-- Clean friendly eyes + warm smile -->
-  <circle cx="51" cy="59" r="3.4" fill="#3B0764" />
-  <circle cx="69" cy="59" r="3.4" fill="#3B0764" />
-  <circle cx="52.2" cy="57.8" r="1.1" fill="#FFFFFF" />
-  <circle cx="70.2" cy="57.8" r="1.1" fill="#FFFFFF" />
-  <path d="M53 68 Q60 74.5 67 68" fill="none" stroke="#3B0764" stroke-width="3.2" stroke-linecap="round" />
+  <path d="M32 54 A19 19 0 0 1 40 43" fill="none" stroke="#e3d9ff" stroke-width="3.2" stroke-linecap="round" />
+  <path d="M42 26 V39.2 A24 24 0 1 0 58 39.2 V26" fill="none" stroke="#312573" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" />
+  <line x1="36" y1="26" x2="64" y2="26" stroke="#312573" stroke-width="5" stroke-linecap="round" />
+  <circle cx="42" cy="53" r="3.6" fill="#312573" />
+  <circle cx="58" cy="53" r="3.6" fill="#312573" />
+  <circle cx="43.2" cy="51.8" r="1.2" fill="#ffffff" />
+  <circle cx="59.2" cy="51.8" r="1.2" fill="#ffffff" />
+  <path d="M44 62 Q50 67.5 56 62" fill="none" stroke="#ffffff" stroke-width="3.1" stroke-linecap="round" />
 </svg>

@@ -606,7 +606,6 @@ export default function AiActivity({ user }) {
             icon={<ChevronLeft size={22} strokeWidth={1.75} />}
           />
         )}
-        <KolbiAvatar size={30} mood={status === 'listening' ? 'listening' : 'happy'} />
         <h1 className="ai-activity-title">
           {isFree ? at('act.title.free')
             : isGateway && !isVideo ? at('act.title.warmup')

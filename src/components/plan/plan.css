@@ -231,8 +231,8 @@
 .pl-row-icon--ai { background: var(--ai-soft); color: var(--ai); }
 .pl-row-icon--plain { background: var(--bg-secondary); color: var(--text-secondary); }
 .pl-row-main { flex: 1; min-width: 0; }
-.pl-row-title { margin: 0; font-size: var(--fs-body); font-weight: 700; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pl-row-sub { margin: 2px 0 0; font-size: var(--fs-sm); font-weight: 600; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl-row-title { margin: 0; font-size: 16px; font-weight: 800; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl-row-sub { margin: 2px 0 0; font-size: 13px; font-weight: 700; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pl-row-end { flex-shrink: 0; color: var(--text-muted); }
 
 .pl-dots { display: flex; gap: var(--s-1); margin-top: var(--s-2); }
@@ -589,7 +589,7 @@
   margin: 0;
   padding: var(--s-3) var(--s-4);
   background: var(--bg-card);
-  border: 1px solid var(--border);
+  border: 1.5px solid var(--border);
   border-radius: var(--r-xl);
   box-shadow: var(--glass-lift);
   text-align: left;
@@ -606,8 +606,8 @@
   gap: var(--s-2);
 }
 .pl-quick-main { width: 100%; min-width: 0; }
-.pl-quick-tile .pl-row-title { font-size: var(--fs-body); }
-.pl-quick-tile .pl-row-sub { font-size: var(--fs-xs); white-space: normal; }
+.pl-quick-tile .pl-row-title { font-size: 16px; font-weight: 800; }
+.pl-quick-tile .pl-row-sub { font-size: 13px; font-weight: 700; white-space: normal; }
 
 /* Swipeable Today topic card deck (today + upcoming topics). */
 .pl-topic-deck-wrap {

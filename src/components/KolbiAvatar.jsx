@@ -1,11 +1,10 @@
 import React, { useId } from 'react';
 
 /**
- * Kolbi — SpeakLab's canonical living Kolba mascot (matching @speaklab.az):
- * crisp white flask body, straight neck + flat lip, Plum liquid fill,
- * speech-bubble tail, playful arms & legs, rising bubbles, periodic gentle
- * breathe/grow & friendly wave. Strictly single Plum family, adapts cleanly
- * to Light & Dark themes, respects prefers-reduced-motion.
+ * Kolbi — SpeakLab's clean, iconic geometric flask mascot.
+ * Crisp Plum medallion + plump lab flask + rich dual-tone Plum liquid wave +
+ * expressive eyes & smile + subtle rising bubbles. Zero stick limbs so it
+ * stays unmistakable and sharp from 24px up to 96px in Light & Dark themes.
  */
 export default function KolbiAvatar({
   size = 44,
@@ -43,131 +42,104 @@ export default function KolbiAvatar({
       <svg
         width={size}
         height={size}
-        viewBox="0 0 120 128"
+        viewBox="0 0 100 100"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
         style={{ display: 'block', overflow: 'visible' }}
       >
         <defs>
           <clipPath id={clipId}>
-            <circle cx="60" cy="66" r="26.5" />
+            <circle cx="50" cy="61" r="24" />
           </clipPath>
         </defs>
 
+        {/* Soft high-contrast Plum badge backing */}
+        <circle
+          cx="50"
+          cy="52"
+          r="45"
+          fill="var(--ai-soft)"
+          stroke="var(--ai-ring)"
+          strokeWidth="2.5"
+        />
+
         {/* Rising bubbles floating out of the flask neck */}
         <g className={isLive ? 'kolbi-bubbles' : undefined}>
-          <circle cx="53" cy="24" r="4.2" fill="var(--ai)" className="kolbi-b1" />
-          <circle cx="67" cy="22" r="3" fill="var(--accent)" className="kolbi-b2" />
-          <circle cx="60" cy="25" r="2.5" fill="var(--ai-strong, var(--ai))" className="kolbi-b3" />
+          <circle cx="44" cy="18" r="3.6" fill="var(--ai)" className="kolbi-b1" />
+          <circle cx="57" cy="15" r="2.7" fill="var(--accent)" className="kolbi-b2" />
+          <circle cx="50.5" cy="20" r="2.1" fill="var(--ai-strong, var(--ai))" className="kolbi-b3" />
         </g>
 
-        {/* Living body group: occasional gentle breathe/grow */}
+        {/* Clean flask body group (gentle breathe animation when animated) */}
         <g className={isLive ? 'kolbi-body' : undefined}>
-          {/* Legs & feet */}
-          <path
-            d="M51 91 L51 112 L44 112"
-            fill="none"
-            stroke="var(--accent)"
-            strokeWidth="5.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M69 91 L69 112 L76 112"
-            fill="none"
-            stroke="var(--accent)"
-            strokeWidth="5.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
+          {/* Crisp white flask bulb & neck interior */}
+          <rect x="42.5" y="26" width="15" height="16" rx="2" fill="var(--bg-card, #FFFFFF)" />
+          <circle cx="50" cy="61" r="24" fill="var(--bg-card, #FFFFFF)" />
 
-          {/* Left resting arm */}
-          <path
-            d="M35 69 Q22 77 19 88"
-            fill="none"
-            stroke="var(--accent)"
-            strokeWidth="5.4"
-            strokeLinecap="round"
-          />
-
-          {/* Right arm — periodically raises and waves */}
-          <g className={isLive ? 'kolbi-arm-wave' : undefined}>
-            <path
-              d="M85 67 Q99 58 104 45"
-              fill="none"
-              stroke="var(--accent)"
-              strokeWidth="5.4"
-              strokeLinecap="round"
-            />
-          </g>
-
-          {/* Speech-bubble tail */}
-          <path d="M43 85 L31 99 L52 91 Z" fill="var(--accent)" />
-
-          {/* Clean bright flask interior */}
-          <circle cx="60" cy="66" r="26.5" fill="var(--bg-card, #FFFFFF)" />
-
-          {/* Rich Plum liquid filling the lower half */}
+          {/* Rich two-layer Plum liquid in the lower bulb */}
           <g clipPath={`url(#${clipId})`}>
             <path
-              d="M28 71 Q44 65 60 71 T92 71 L92 98 L28 98 Z"
+              d="M22 65 Q36 60 50 65 T78 65 L78 90 L22 90 Z"
               fill="var(--ai)"
-              opacity="0.72"
+              opacity="0.82"
             />
             <path
-              d="M28 76 Q44 71 60 76 T92 76 L92 98 L28 98 Z"
+              d="M22 71 Q36 67 50 71 T78 71 L78 90 L22 90 Z"
               fill="var(--accent)"
-              opacity="0.45"
+              opacity="0.65"
             />
           </g>
 
-          {/* Flask neck mask & crisp outline */}
-          <rect x="52" y="27" width="16" height="14" fill="var(--bg-card, #FFFFFF)" />
-          <circle
-            cx="60"
-            cy="66"
-            r="26.5"
-            fill="none"
-            stroke="var(--accent)"
-            strokeWidth="5.5"
-          />
+          {/* Subtle glass highlight on upper-left curve */}
           <path
-            d="M51 27 L51 42 M69 27 L69 42"
+            d="M32 54 A19 19 0 0 1 40 43"
             fill="none"
-            stroke="var(--accent)"
-            strokeWidth="5.5"
-            strokeLinecap="round"
-          />
-          <line
-            x1="43"
-            y1="27"
-            x2="77"
-            y2="27"
-            stroke="var(--accent)"
-            strokeWidth="5.5"
+            stroke="var(--ai-soft)"
+            strokeWidth="3.2"
             strokeLinecap="round"
           />
 
-          {/* Expressive friendly Kolbi face */}
+          {/* Bold unified flask outline & rounded lip */}
+          <path
+            d="M42 26 V39.2 A24 24 0 1 0 58 39.2 V26"
+            fill="none"
+            stroke="var(--accent)"
+            strokeWidth="4.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <line
+            x1="36"
+            y1="26"
+            x2="64"
+            y2="26"
+            stroke="var(--accent)"
+            strokeWidth="5"
+            strokeLinecap="round"
+          />
+
+          {/* Expressive centered face */}
           {mood === 'proud' ? (
             <>
-              <path d="M46 59 Q51 54 56 59" fill="none" stroke="var(--accent)" strokeWidth="3.6" strokeLinecap="round" />
-              <path d="M64 59 Q69 54 74 59" fill="none" stroke="var(--accent)" strokeWidth="3.6" strokeLinecap="round" />
-              <path d="M51 67 Q60 76 69 67" fill="none" stroke="var(--accent)" strokeWidth="3.6" strokeLinecap="round" />
+              <path d="M38 54 Q42.5 49 47 54" fill="none" stroke="var(--accent)" strokeWidth="3.4" strokeLinecap="round" />
+              <path d="M53 54 Q57.5 49 62 54" fill="none" stroke="var(--accent)" strokeWidth="3.4" strokeLinecap="round" />
+              <path d="M43 62 Q50 70 57 62" fill="none" stroke="var(--text-on-accent, #FFFFFF)" strokeWidth="3.2" strokeLinecap="round" />
             </>
           ) : mood === 'listening' ? (
             <>
-              <circle cx="51" cy="59" r="3.6" fill="var(--accent)" />
-              <circle cx="69" cy="59" r="3.6" fill="var(--accent)" />
-              <circle cx="60" cy="70" r="3.5" fill="var(--accent)" />
+              <circle cx="42" cy="53" r="3.6" fill="var(--accent)" />
+              <circle cx="58" cy="53" r="3.6" fill="var(--accent)" />
+              <circle cx="43.2" cy="51.8" r="1.2" fill="var(--bg-card, #FFFFFF)" />
+              <circle cx="59.2" cy="51.8" r="1.2" fill="var(--bg-card, #FFFFFF)" />
+              <circle cx="50" cy="64" r="3.2" fill="var(--text-on-accent, #FFFFFF)" />
             </>
           ) : (
             <>
-              <circle cx="51" cy="59" r="3.6" fill="var(--accent)" />
-              <circle cx="69" cy="59" r="3.6" fill="var(--accent)" />
-              <circle cx="52.3" cy="57.7" r="1.2" fill="var(--bg-card, #FFFFFF)" />
-              <circle cx="70.3" cy="57.7" r="1.2" fill="var(--bg-card, #FFFFFF)" />
-              <path d="M53 68 Q60 74.5 67 68" fill="none" stroke="var(--accent)" strokeWidth="3.3" strokeLinecap="round" />
+              <circle cx="42" cy="53" r="3.6" fill="var(--accent)" />
+              <circle cx="58" cy="53" r="3.6" fill="var(--accent)" />
+              <circle cx="43.2" cy="51.8" r="1.2" fill="var(--bg-card, #FFFFFF)" />
+              <circle cx="59.2" cy="51.8" r="1.2" fill="var(--bg-card, #FFFFFF)" />
+              <path d="M44 62 Q50 67.5 56 62" fill="none" stroke="var(--bg-card, #FFFFFF)" strokeWidth="3.1" strokeLinecap="round" />
             </>
           )}
         </g>
@@ -178,9 +150,9 @@ export default function KolbiAvatar({
 
 /**
  * Clean 22px BottomNav Kolbi mascot icon — iconic round flask with flat lip,
- * liquid wave, speech tail, and mini smile. Crisp at 22px and distinct from Lab.
+ * liquid wave, and two friendly eyes. Crisp at 22px and distinct from Lab.
  */
-export function KolbiNavIcon({ size = 22, color = 'currentColor', strokeWidth = 2 }) {
+export function KolbiNavIcon({ size = 22, color = 'currentColor', strokeWidth = 2.1 }) {
   return (
     <svg
       width={size}
@@ -194,13 +166,10 @@ export function KolbiNavIcon({ size = 22, color = 'currentColor', strokeWidth = 
       aria-hidden="true"
     >
       <path d="M8.5 3.5h7" />
-      <path d="M10 3.5v3.6" />
-      <path d="M14 3.5v3.6" />
-      <circle cx="12" cy="13.8" r="6.5" />
-      <path d="M7.8 18.6l-2 2.4 3.6-1.2" fill={color} stroke="none" />
-      <path d="M6.2 15.2c2-.9 3.8-.9 5.8 0s3.8.9 5.8 0" strokeWidth={Math.max(1.4, strokeWidth - 0.5)} />
-      <circle cx="9.8" cy="12.6" r="0.9" fill={color} stroke="none" />
-      <circle cx="14.2" cy="12.6" r="0.9" fill={color} stroke="none" />
+      <path d="M10 3.5v4.1a6.4 6.4 0 1 0 4 0V3.5" />
+      <path d="M6.4 15.6c2-.9 3.7-.9 5.6 0s3.6.9 5.6 0" strokeWidth={Math.max(1.5, strokeWidth - 0.5)} />
+      <circle cx="9.8" cy="12.5" r="1" fill={color} stroke="none" />
+      <circle cx="14.2" cy="12.5" r="1" fill={color} stroke="none" />
     </svg>
   );
 }

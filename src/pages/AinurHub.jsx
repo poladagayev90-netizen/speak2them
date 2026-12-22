@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Image as ImageIcon, Video as VideoIcon, ChevronRight, Lock, Mic,
+  Image as ImageIcon, Video as VideoIcon, ChevronRight, Mic,
   Sparkles, Repeat, Radio,
 } from 'lucide-react';
 import { getTodayContent } from '../data/weeklyContent';
@@ -9,7 +9,6 @@ import { plainTopic } from '../utils/topicLabel';
 import Card from '../components/ui/Card';
 import Button from '../components/ui/Button';
 import KolbiAvatar from '../components/KolbiAvatar';
-import LessonHint from '../components/LessonHint';
 import XpProgressCard from '../components/gamification/XpProgressCard';
 import useWarmupOffer from '../hooks/useWarmupOffer';
 import useFirstRunCopy from '../hooks/useFirstRunCopy';
@@ -67,11 +66,6 @@ const WAVE5_ACTIVITIES = [
   },
 ];
 
-const SOON = [
-  { id: 'debate', titleKey: 'hub.debate.title', blurbKey: 'hub.debate.blurb' },
-  { id: 'roleplay', titleKey: 'hub.roleplay.title', blurbKey: 'hub.roleplay.blurb' },
-];
-
 export default function AinurHub({ user }) {
   const navigate = useNavigate();
   const isGuest = isGuestUser(user);
@@ -101,17 +95,17 @@ export default function AinurHub({ user }) {
   return (
     <div style={{ padding: 'var(--s-4)', paddingBottom: '120px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--s-3)', marginBottom: 'var(--s-5)' }}>
-        <KolbiAvatar size={62} animated />
+        <KolbiAvatar size={64} animated />
         <div style={{ flex: 1, minWidth: 0 }}>
           <h1 style={{
-            margin: 0, fontSize: 'var(--fs-h1)', fontWeight: 800,
-            color: 'var(--text-primary)', lineHeight: 'var(--lh-tight)',
+            margin: 0, fontSize: 26, fontWeight: 900, letterSpacing: '-0.02em',
+            color: 'var(--text-primary)', lineHeight: 1.1,
           }}>
             Kolbi
           </h1>
           <p style={{
-            margin: '3px 0 0', fontSize: 14, fontWeight: 600, color: 'var(--text-secondary)',
-            lineHeight: 1.4,
+            margin: '4px 0 0', fontSize: 15, fontWeight: 700, color: 'var(--text-secondary)',
+            lineHeight: 1.3,
           }}>
             {at('hub.sub')}
           </p>
@@ -164,33 +158,31 @@ export default function AinurHub({ user }) {
             style={{ marginBottom: 'var(--s-3)', display: 'flex', alignItems: 'stretch', overflow: 'hidden' }}
           >
             <div style={{
-              width: 72, flexShrink: 0, display: 'grid', placeItems: 'center',
+              width: 68, flexShrink: 0, display: 'grid', placeItems: 'center',
               background: 'var(--ai-soft)', color: 'var(--ai)',
             }}>
-              <Icon size={26} strokeWidth={1.85} aria-hidden="true" />
+              <Icon size={26} strokeWidth={2.2} aria-hidden="true" />
             </div>
-            <div style={{ flex: 1, minWidth: 0, padding: '14px var(--s-4)' }}>
+            <div style={{ flex: 1, minWidth: 0, padding: '16px var(--s-4)' }}>
               <p style={{
-                margin: 0, fontSize: 17, fontWeight: 700,
-                color: 'var(--text-primary)', lineHeight: 1.25,
+                margin: 0, fontSize: 18, fontWeight: 800,
+                color: 'var(--text-primary)', lineHeight: 1.2,
               }}>
                 {at(a.titleKey)}
               </p>
               <p style={{
-                margin: '4px 0 0', fontSize: 14, fontWeight: 500, color: 'var(--text-secondary)',
-                lineHeight: 1.4,
+                margin: '4px 0 0', fontSize: 14, fontWeight: 700, color: 'var(--text-secondary)',
+                lineHeight: 1.3,
               }}>
                 {at(a.blurbKey)}
               </p>
             </div>
             <div style={{ display: 'grid', placeItems: 'center', paddingRight: 'var(--s-3)' }}>
-              <ChevronRight size={20} strokeWidth={1.75} style={{ color: 'var(--text-muted)' }} />
+              <ChevronRight size={20} strokeWidth={2.2} style={{ color: 'var(--text-secondary)' }} />
             </div>
           </Card>
         );
       })}
-
-      <LessonHint user={user} moduleId="describe" text={at('hub.hint')} />
 
       {wave5On && (
         <>
@@ -206,50 +198,33 @@ export default function AinurHub({ user }) {
                 style={{ marginBottom: 'var(--s-3)', display: 'flex', alignItems: 'stretch', overflow: 'hidden' }}
               >
                 <div style={{
-                  width: 72, flexShrink: 0, display: 'grid', placeItems: 'center',
+                  width: 68, flexShrink: 0, display: 'grid', placeItems: 'center',
                   background: 'var(--accent-soft)', color: 'var(--accent)',
                 }}>
-                  <Icon size={24} strokeWidth={1.85} aria-hidden="true" />
+                  <Icon size={24} strokeWidth={2.2} aria-hidden="true" />
                 </div>
-                <div style={{ flex: 1, minWidth: 0, padding: '14px var(--s-4)' }}>
+                <div style={{ flex: 1, minWidth: 0, padding: '16px var(--s-4)' }}>
                   <p style={{
-                    margin: 0, fontSize: 17, fontWeight: 700,
-                    color: 'var(--text-primary)', lineHeight: 1.25,
+                    margin: 0, fontSize: 18, fontWeight: 800,
+                    color: 'var(--text-primary)', lineHeight: 1.2,
                   }}>
                     {gt(a.titleKey)}
                   </p>
                   <p style={{
-                    margin: '4px 0 0', fontSize: 14, fontWeight: 500, color: 'var(--text-secondary)',
-                    lineHeight: 1.4,
+                    margin: '4px 0 0', fontSize: 14, fontWeight: 700, color: 'var(--text-secondary)',
+                    lineHeight: 1.3,
                   }}>
                     {gt(a.blurbKey)}
                   </p>
                 </div>
                 <div style={{ display: 'grid', placeItems: 'center', paddingRight: 'var(--s-3)' }}>
-                  <ChevronRight size={20} strokeWidth={1.75} style={{ color: 'var(--text-muted)' }} />
+                  <ChevronRight size={20} strokeWidth={2.2} style={{ color: 'var(--text-secondary)' }} />
                 </div>
               </Card>
             );
           })}
         </>
       )}
-
-      <p className="ui-section-label" style={{ marginTop: 'var(--s-6)' }}>{at('hub.soon')}</p>
-      {SOON.map((a) => (
-        <Card key={a.id} padding="md" style={{ marginBottom: 'var(--s-3)', opacity: 0.65 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--s-3)' }}>
-            <Lock size={16} strokeWidth={1.75} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <p style={{ margin: 0, fontSize: 15, fontWeight: 700, color: 'var(--text-primary)' }}>
-                {at(a.titleKey)}
-              </p>
-              <p style={{ margin: '2px 0 0', fontSize: 14, fontWeight: 500, color: 'var(--text-secondary)' }}>
-                {at(a.blurbKey)}
-              </p>
-            </div>
-          </div>
-        </Card>
-      ))}
 
       {user?.teacherId && (
         <p style={{

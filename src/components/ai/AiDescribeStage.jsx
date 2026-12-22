@@ -165,10 +165,6 @@ export default function AiDescribeStage({
         )}
       </div>
 
-      {canAdvance && onSwipeNext && (
-        <p className="ai-swipe-hint">{at('act.swipeHint')} →</p>
-      )}
-
       {/* Live subtitle bar (#7.2): real-time reassurance while speaking */}
       {(listening || liveCaption) && (
         <div className="ai-live-bar" aria-live="polite">

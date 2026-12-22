@@ -32,8 +32,8 @@
 .ai-activity-title {
   margin: 0;
   flex: 1;
-  font-size: var(--fs-h2);
-  font-weight: 700;
+  font-size: 20px;
+  font-weight: 800;
   color: var(--text-primary);
   line-height: var(--lh-tight);
 }
@@ -158,8 +158,8 @@
 }
 .ai-bubble-body { flex: 1; min-width: 0; }
 .ai-bubble-name {
-  font-size: var(--fs-xs);
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 800;
   letter-spacing: .04em;
   text-transform: uppercase;
   color: var(--ai);
@@ -167,8 +167,9 @@
 }
 .ai-bubble-text {
   margin: 0;
-  font-size: var(--fs-body);
-  line-height: var(--lh-body);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
   color: var(--text-primary);
 }
 
