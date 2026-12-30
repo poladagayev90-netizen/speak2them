@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Capacitor } from '@capacitor/core';
 import {
   CalendarCheck, CalendarClock, CalendarDays, Mic, MessageCircle, PauseCircle, Sparkles, Trophy, UsersRound,
 } from 'lucide-react';
@@ -64,19 +65,21 @@ const tipLabel = (lang, tip) => `${practiceText(lang, `day.${tip.day}`)} ${Strin
 
 export default function NextPracticeCard({ uid, headline, now, limit, noPractices = false, onboarding = null, hasPartners = true, lang = 'en', isAdmin = false }) {
   const navigate = useNavigate();
+  const isNative = Capacitor.isNativePlatform();
   const [busy, setBusy] = useState(false);
   // Phase from the clock, fixed for this mount (see HeroFx).
   const clock = useMemo(heroClockStyle, []);
   const h = headline || { kind: 'waiting' };
   const t = (key, vars) => practiceText(lang, key, vars);
+  const isPaywallHero = noPractices && (h.kind === 'looking' || h.kind === 'waiting');
   // A reliability limit rides along in every state: why, and the way back.
   const lim = limitLines(lang, limit);
   const limitLine = (
     <>
       {lim && <p className="pl-hint"><b>{lim.title}.</b> {lim.text}</p>}
-      {/* Packages (utils/packages.js): one quiet line, only while the admin's
-          switch is on and nothing is left — never a popup. */}
-      {noPractices && (
+      {/* Packages (utils/packages.js): one quiet line on non-paywall states;
+          when the hero itself IS the plan CTA, never duplicate it below. */}
+      {noPractices && !isPaywallHero && (
         <p className="pl-hint">
           <b>{t('packages.none')}</b>{' '}
           <button type="button" className="pl-hint-link" onClick={() => navigate('/packages')}>{t('packages.see')}</button>
@@ -217,11 +220,12 @@ export default function NextPracticeCard({ uid, headline, now, limit, noPractice
   // planner leaves them out (autoRoster `no_practices_left`), so «looking for
   // partners» / «your plan arrives on Sunday» was a promise nobody keeps. The
   // quiet line below still carries «See packages» — no bigger sell than that.
-  if (noPractices && (h.kind === 'looking' || h.kind === 'waiting')) {
+  if (isPaywallHero) {
     Object.assign(simple, {
+      icon: UsersRound,
       title: t('free.title'),
-      text: t('free.text'),
-      action: null,
+      text: isNative ? t('free.textNative') : t('free.text'),
+      action: isNative ? null : { label: t('packages.see'), onClick: () => navigate('/packages') },
     });
   }
   if (!simple) return null;
