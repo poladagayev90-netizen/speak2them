@@ -189,7 +189,7 @@ function OutreachTray({ uid, person, activePair = null, personById }) {
           {copied ? 'Copied' : 'Copy'}
         </button>
         {waUrl && (
-          <a className="mt-wa-link" href={waUrl} target="_blank" rel="noopener noreferrer">
+          <a className="mt-wa-link" href={waUrl} target={waUrl.startsWith('intent:') ? undefined : '_blank'} rel="noopener noreferrer">
             <MessageCircle size={14} aria-hidden="true" /> Open WA
           </a>
         )}
@@ -709,7 +709,7 @@ function PersonRow({ p, week, pairs, autoMode, on, expanded, onToggle, onExpand,
           <a
             className="aa-icon-btn"
             href={contact.href}
-            target="_blank"
+            target={contact.href.startsWith('intent:') ? undefined : '_blank'}
             rel="noopener noreferrer"
             title={`${contact.label}: ${contact.display}`}
             aria-label={`${contact.label} ${p.name}`}
@@ -873,7 +873,7 @@ function PairRow({ pair, personById, busy, canEdit, onChange, onRemove, onResend
         {pair.kind === 'pending' && !pair.accepted[uid] && <span className="aa-meta">not answered yet</span>}
         <span className="mt-side-tools">
           {waUrl && (
-            <a className="mt-wa-link" href={waUrl} target="_blank" rel="noopener noreferrer"
+            <a className="mt-wa-link" href={waUrl} target={waUrl.startsWith('intent:') ? undefined : '_blank'} rel="noopener noreferrer"
               aria-label={`WhatsApp ${firstName(p?.name || name)}`}>
               <MessageCircle size={14} aria-hidden="true" /> WA
             </a>
@@ -1098,7 +1098,7 @@ function BestMatchesSheet({ target, people, pairs, blocks, onClose, onPick }) {
               <span className="mt-cand-actions">
                 <Button size="sm" variant="secondary" onClick={() => onPick(p.id)}>Select pair</Button>
                 {wa && (
-                  <Button as="a" size="sm" variant="ghost" href={wa} target="_blank" rel="noopener noreferrer"
+                  <Button as="a" size="sm" variant="ghost" href={wa} target={wa.startsWith('intent:') ? undefined : '_blank'} rel="noopener noreferrer"
                     icon={<MessageCircle size={14} aria-hidden="true" />}>
                     WA invite
                   </Button>

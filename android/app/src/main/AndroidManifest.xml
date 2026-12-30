@@ -90,5 +90,6 @@
         <package android:name="com.vivo.permissionmanager" />
         <package android:name="com.huawei.systemmanager" />
         <package android:name="com.samsung.android.lool" />
+        <package android:name="com.whatsapp.w4b" />
     </queries>
 </manifest>
