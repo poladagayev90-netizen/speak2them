@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Check, Users, Video, Smartphone, MessageCircle } from 'lucide-react';
+import { ArrowLeft, Check, Users, Video, Smartphone, MessageCircle, PhoneCall, CalendarClock, Layers } from 'lucide-react';
 import { auth } from '../firebase';
 import { whatsappLink } from '../constants';
 import { Button } from '../components/ui';
@@ -60,6 +60,12 @@ export default function IntroBooking({ user }) {
     markWhatsAppOpened(uid);
   };
 
+  const skipToApp = () => {
+    setWrote(true);
+    markWhatsAppOpened(uid);
+    navigate('/');
+  };
+
   return (
     <div className="ob-page" lang={lang}>
       <header className="ob-top">
@@ -98,29 +104,32 @@ export default function IntroBooking({ user }) {
             {!done && !booked && (
               <>
                 <h1 className="ob-title">{t('intro.title')}</h1>
-                <p className="ob-sub">{mustWrite ? t('intro.subMust') : t('intro.sub')}</p>
+                <p className="ob-sub">{t('intro.sub')}</p>
+
+                <div className="in-offer">
+                  <div className="in-offer-head">
+                    <span className="in-offer-pill">{t('intro.offerPill')}</span>
+                    <span className="in-offer-price">4 AZN</span>
+                  </div>
+                  <ul className="in-offer-list">
+                    <li><PhoneCall size={18} aria-hidden="true" /><span>{t('intro.p1')}</span></li>
+                    <li><CalendarClock size={18} aria-hidden="true" /><span>{t('intro.p2')}</span></li>
+                    <li><Layers size={18} aria-hidden="true" /><span>{t('intro.p3')}</span></li>
+                  </ul>
+                </div>
               </>
             )}
-
-            <button type="button" className="in-wa" onClick={openWhatsApp}>
-              <MessageCircle size={20} aria-hidden="true" />
-              <span>
-                <b>{t('intro.wa')}</b>
-                <small>{t('intro.waSub')}</small>
-              </span>
-            </button>
           </section>
         )}
       </main>
 
-      <footer className="ob-foot">
-        {mustWrite ? (
-          <Button size="lg" full onClick={openWhatsApp} icon={<MessageCircle size={20} />}>
-            {t('intro.wa')}
-          </Button>
-        ) : (
-          <Button size="lg" full onClick={() => navigate('/')}>{t('intro.continue')}</Button>
-        )}
+      <footer className="ob-foot in-foot">
+        <Button size="lg" full onClick={openWhatsApp} icon={<MessageCircle size={20} />}>
+          {t('intro.wa')}
+        </Button>
+        <Button variant="ghost" size="md" full onClick={skipToApp}>
+          {t('intro.skipColby')}
+        </Button>
       </footer>
     </div>
   );

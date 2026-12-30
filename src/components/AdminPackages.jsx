@@ -35,14 +35,13 @@ export function usePackageSummaries() {
 export function packageLabel(a) {
   if (!a) return null;
   if (a.kind === 'package') return `${a.remaining}/${a.total} left · ${new Date(a.periodEndMs).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`;
-  if (a.kind === 'trial') return `free · ${a.remaining} of ${a.freeTotal || 3} left`;
+  if (a.kind === 'trial') return `${a.remaining} left`;
   if (a.kind === 'none') return 'no package';
   return null;
 }
 
 // The switch that makes the limits real. Off: everything is counted and shown,
-// nobody is refused. Turning it on counts everyone's 3 free practices from
-// today (packages.trialWindow), so nobody is cut off at once.
+// nobody is refused. Turning it on enforces paid human calls (0 free human calls).
 export function BillingSwitch() {
   const { config, loaded } = useBillingConfig();
   const [busy, setBusy] = useState(false);
@@ -50,7 +49,7 @@ export function BillingSwitch() {
   const flip = async () => {
     const on = !config.enforce;
     const msg = on
-      ? 'Turn packages ON? Planned practice will need a free practice or a package. Everyone gets 3 free planned practices counted from today.'
+      ? 'Turn packages ON? All real human practices require a paid trial (4 AZN) or a monthly package (0 free human calls). Kolbi AI stays free.'
       : 'Turn packages OFF? Nobody will be refused; balances keep being counted.';
     if (!window.confirm(msg)) return;
     setBusy(true);
@@ -69,7 +68,7 @@ export function BillingSwitch() {
         <p className="adm-billing-title">Packages {config.enforce ? 'ON' : 'OFF'}</p>
         <p className="adm-billing-sub">
           {config.enforce
-            ? 'Planned practice needs a free practice (3) or a package.'
+            ? 'Real human practice requires a paid trial (4 AZN) or monthly package.'
             : 'Counted and shown only — nobody is refused.'}
           {' '}{config.packages.map((p) => (p.locked ? `${p.size}=locked` : `${p.size}=${p.price}`)).join(' · ')} {config.currency}
         </p>
@@ -104,7 +103,11 @@ export function PackageMenu({ uid, summary }) {
   return (
     <select className="adm-btn adm-select" defaultValue="" disabled={busy} onChange={onChange} aria-label="Package">
       <option value="">{busy ? '…' : 'Package'}</option>
-      {config.packages.filter((p) => !p.locked).map((p) => <option key={p.size} value={p.size}>Give {p.size}</option>)}
+      {config.packages.filter((p) => !p.locked).map((p) => (
+        <option key={p.size} value={p.size}>
+          {p.size === 1 ? `Give 1 (Trial · ${p.price} ${config.currency})` : `Give ${p.size} (${p.price} ${config.currency})`}
+        </option>
+      ))}
       {summary && summary.kind === 'package' && <option value="revoke">Remove package</option>}
     </select>
   );

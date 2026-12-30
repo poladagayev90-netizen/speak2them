@@ -3,7 +3,6 @@ const assert = require('node:assert');
 const P = require('./packages');
 
 const DAY = 24 * 60 * 60 * 1000;
-// Wednesday 2026-10-21 12:00 Baku.
 const NOW = Date.parse('2026-10-21T12:00:00+04:00');
 const MONDAY = Date.parse('2026-10-19T00:00:00+04:00');
 const cfg = P.billingConfig({});
@@ -39,38 +38,42 @@ test('unlimited: admin, Pro, course, teacher free access, paid plan', () => {
   assert.ok(!P.isUnlimited({ subscriptionPlan: 'trial', freeAccessUntil: NOW - DAY }, 'me', 'adm', NOW));
 });
 
-test('trial: three free practices in total, refunds do not count', () => {
+test('default has 0 free practices; explicit trialPractices still works when configured', () => {
   const user = { trialStartedAt: NOW - 30 * DAY };
+  const sDefault = P.accessState({ uid: 'me', user, config: cfg, bookings: [], nowMs: NOW });
+  assert.strictEqual(sDefault.kind, 'none');
+  assert.strictEqual(sDefault.remaining, 0);
+  assert.ok(!P.canBookAt(sDefault, NOW + DAY, [], 'me'));
+
+  const cfg3 = P.billingConfig({ trialPractices: 3 });
   const bookings = [
     b(NOW - 20 * DAY, 'done', { outcome: { me: 'attended' } }),
     b(MONDAY + DAY, 'done', { outcome: { me: 'partner_no_show' } }),
     b(NOW + DAY, 'confirmed'),
   ];
-  const s = P.accessState({ uid: 'me', user, config: cfg, bookings, nowMs: NOW });
+  const s = P.accessState({ uid: 'me', user, config: cfg3, bookings, nowMs: NOW });
   assert.strictEqual(s.kind, 'trial');
   assert.deepStrictEqual([s.used, s.reserved, s.returned, s.remaining], [1, 1, 1, 1]);
   assert.ok(P.canBookAt(s, NOW + 2 * DAY, bookings, 'me'));
-  // No weekly reset and no end date: the third one is the last.
   const full = [...bookings, b(NOW + 2 * DAY, 'confirmed')];
-  const s2 = P.accessState({ uid: 'me', user, config: cfg, bookings: full, nowMs: NOW });
+  const s2 = P.accessState({ uid: 'me', user, config: cfg3, bookings: full, nowMs: NOW });
   assert.strictEqual(s2.kind, 'trial');
   assert.ok(!P.canBookAt(s2, MONDAY + 30 * DAY, full, 'me'));
-  // Once those two have happened, it is over.
   const done = full.map((x) => (x.status === 'confirmed' ? { ...x, status: 'done', outcome: { me: 'attended' } } : x));
-  const s3 = P.accessState({ uid: 'me', user, config: cfg, bookings: done, nowMs: NOW + 5 * DAY });
+  const s3 = P.accessState({ uid: 'me', user, config: cfg3, bookings: done, nowMs: NOW + 5 * DAY });
   assert.strictEqual(s3.kind, 'none');
   assert.strictEqual(P.allowanceForWeek(s3, MONDAY + 7 * DAY), 0);
 });
 
-test('free practices count from the switch-on when that is later', () => {
+test('configured free practices count from the switch-on when that is later', () => {
   const old = { trialStartedAt: NOW - 200 * DAY };
   const before = [b(NOW - 100 * DAY, 'done', { outcome: { me: 'attended' } }),
     b(NOW - 90 * DAY, 'done', { outcome: { me: 'attended' } }), b(NOW - 80 * DAY, 'done', { outcome: { me: 'attended' } })];
-  assert.strictEqual(P.accessState({ uid: 'me', user: old, config: cfg, bookings: before, nowMs: NOW }).kind, 'none');
-  const on = P.billingConfig({ enforce: true, enabledAt: NOW - 2 * DAY });
+  const on = P.billingConfig({ enforce: true, enabledAt: NOW - 2 * DAY, trialPractices: 3 });
   const s = P.accessState({ uid: 'me', user: old, config: on, bookings: before, nowMs: NOW });
   assert.strictEqual(s.kind, 'trial');
   assert.strictEqual(s.remaining, 3);
+  assert.strictEqual(P.billingConfig({ trialPractices: 0 }).trialPractices, 0);
   assert.strictEqual(P.billingConfig({ trialPractices: 5 }).trialPractices, 5);
 });
 
@@ -82,7 +85,7 @@ test('package: size + carried − used − reserved', () => {
     b(NOW - 7 * DAY, 'done', { outcome: { me: 'partner_no_show' } }),
     b(NOW - 6 * DAY, 'cancelled', { cancelledBy: 'you', late: true }),
     b(NOW + DAY, 'confirmed'),
-    b(NOW - 30 * DAY, 'done', { outcome: { me: 'attended' } }), // before the period
+    b(NOW - 30 * DAY, 'done', { outcome: { me: 'attended' } }),
   ];
   const s = P.accessState({ uid: 'me', user: { trialStartedAt: NOW - 100 * DAY }, accessDoc, config: cfg, bookings, nowMs: NOW });
   assert.strictEqual(s.kind, 'package');
@@ -102,25 +105,28 @@ test('an expired package is none; a Pro learner is never counted', () => {
 
 test('renewing: everything left moves over early, only refunds after the end', () => {
   const running = { kind: 'package', remaining: 5, returned: 3, periodEndMs: NOW + DAY };
-  assert.strictEqual(P.grantPackage({ size: 8, nowMs: NOW, config: cfg, previous: running }).carriedIn, 5);
+  assert.strictEqual(P.grantPackage({ size: 4, nowMs: NOW, config: cfg, previous: running }).carriedIn, 5);
   const ended = { kind: 'package', remaining: 5, returned: 3, periodEndMs: NOW - DAY };
-  assert.strictEqual(P.grantPackage({ size: 8, nowMs: NOW, config: cfg, previous: ended }).carriedIn, 3);
+  assert.strictEqual(P.grantPackage({ size: 4, nowMs: NOW, config: cfg, previous: ended }).carriedIn, 3);
   const many = { kind: 'package', remaining: 9, returned: 7, periodEndMs: NOW - DAY };
-  assert.strictEqual(P.grantPackage({ size: 4, nowMs: NOW, config: cfg, previous: many }).carriedIn, 4);
+  assert.strictEqual(P.grantPackage({ size: 8, nowMs: NOW, config: cfg, previous: many }).carriedIn, 4);
   const long = { kind: 'package', remaining: 5, returned: 3, periodEndMs: NOW - 60 * DAY };
-  assert.strictEqual(P.grantPackage({ size: 4, nowMs: NOW, config: cfg, previous: long }).carriedIn, 0);
-  const g = P.grantPackage({ size: 8, nowMs: NOW, config: cfg });
+  assert.strictEqual(P.grantPackage({ size: 8, nowMs: NOW, config: cfg, previous: long }).carriedIn, 0);
+  const g = P.grantPackage({ size: 1, nowMs: NOW, config: cfg });
   assert.strictEqual(g.endsMs - g.startsMs, 30 * DAY);
-  assert.throws(() => P.grantPackage({ size: 12, nowMs: NOW, config: cfg }), /unknown-package/); // locked
+  assert.throws(() => P.grantPackage({ size: 12, nowMs: NOW, config: cfg }), /unknown-package|locked/);
   assert.throws(() => P.grantPackage({ size: 7, nowMs: NOW, config: cfg }), /unknown-package/);
 });
 
-test('config defaults: switched off, 4=6 AZN, 8=10 AZN, 12 locked (price hidden)', () => {
+test('config defaults: switched off, 0 free, 1/4/8 for 4/13/20 AZN + 12 locked', () => {
   assert.strictEqual(cfg.enforce, false);
-  assert.deepStrictEqual(
-    cfg.packages.map((p) => [p.size, p.price, !!p.locked]),
-    [[4, 6, false], [8, 10, false], [12, null, true]],
-  );
+  assert.strictEqual(cfg.trialPractices, 0);
+  assert.deepStrictEqual(cfg.packages.map((p) => [p.size, p.price, !!p.locked]), [
+    [1, 4, false],
+    [4, 13, false],
+    [8, 20, false],
+    [12, null, true],
+  ]);
   assert.strictEqual(P.billingConfig({ carryMax: 0 }).carryMax, 0);
 });
 

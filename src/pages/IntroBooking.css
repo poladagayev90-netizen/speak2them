@@ -128,3 +128,62 @@ a.in-booked-how { color: var(--accent); }
   color: var(--text-muted);
   text-align: center;
 }
+
+/* Native Plum offer card on /intro (4 AZN first real practice). Uses only
+   SpeakLab's existing design tokens so it matches Onboarding and Packages. */
+.in-offer {
+  margin-top: var(--s-5);
+  border-radius: var(--r-xl);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  box-shadow: var(--glass-lift);
+  overflow: hidden;
+}
+.in-offer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-4) var(--s-5);
+  background: var(--accent);
+  color: var(--text-on-accent);
+}
+.in-offer-pill {
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--text-on-accent) 18%, transparent);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.in-offer-price {
+  font-family: var(--font-display);
+  font-size: var(--fs-display);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.in-offer-list {
+  list-style: none;
+  margin: 0;
+  padding: var(--s-4) var(--s-5);
+  display: grid;
+  gap: var(--s-3);
+}
+.in-offer-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.in-offer-list svg {
+  flex-shrink: 0;
+  color: var(--accent);
+}
+.in-foot {
+  display: grid;
+  gap: var(--s-2);
+}

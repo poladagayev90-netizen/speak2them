@@ -12,6 +12,8 @@ import {
   fitsWeek, formatPrice, packageMessage, perPractice, perWeekOf,
 } from '../utils/packages';
 import { whatsappLink } from '../constants';
+import useFirstRunCopy from '../hooks/useFirstRunCopy';
+import { packagesText } from '../data/packagesCopy';
 import '../components/plan/plan.css';
 import './Packages.css';
 
@@ -35,10 +37,10 @@ const dateLabel = (ms) => new Date(ms).toLocaleDateString('en-GB', { day: 'numer
 
 // The admin sees every state of the page with ?preview=trial|none|package.
 const PREVIEWS = {
-  trial: { kind: 'trial', freeTotal: 3, remaining: 1, used: 1, reserved: 1, returned: 0 },
+  trial: { kind: 'package', size: 1, carriedIn: 0, total: 1, used: 0, reserved: 0, returned: 0, remaining: 1, periodStartMs: Date.now(), periodEndMs: Date.now() + 30 * 864e5 },
   none: { kind: 'none', remaining: 0 },
   package: {
-    kind: 'package', size: 12, carriedIn: 2, total: 14, used: 5, reserved: 2, returned: 1, remaining: 7,
+    kind: 'package', size: 8, carriedIn: 0, total: 8, used: 3, reserved: 1, returned: 0, remaining: 4,
     periodStartMs: Date.now() - 12 * 864e5, periodEndMs: Date.now() + 18 * 864e5,
   },
 };
@@ -60,31 +62,32 @@ function UseRing({ used, reserved, total }) {
   );
 }
 
-function Hero({ view, isNative }) {
+function Hero({ view, isNative, lang }) {
+  const p = (k, v) => packagesText(lang, k, v);
   const clock = useMemo(heroClockStyle, []);
   let kicker; let big; let unit; let line;
   if (view.kind === 'package') {
-    kicker = `Your package · ${view.size} practices${view.carriedIn ? ` + ${view.carriedIn} carried over` : ''}`;
+    kicker = view.size === 1
+      ? p('heroKickerTrial')
+      : p('heroKickerPkg', { size: view.size, carriedIn: view.carriedIn });
     big = view.remaining;
-    unit = view.remaining === 1 ? 'practice left' : 'practices left';
-    line = `Until ${dateLabel(view.periodEndMs)}. Every practice is with a real partner, planned into your week.`;
+    unit = view.remaining === 1 ? p('heroUnitOne') : p('heroUnitMany');
+    line = p('heroLinePkg', { date: dateLabel(view.periodEndMs) });
   } else if (view.kind === 'trial') {
-    kicker = 'Your free practices';
+    kicker = p('heroKickerActive');
     big = view.remaining;
-    unit = view.remaining === 1 ? 'free practice left' : 'free practices left';
-    line = `${view.freeTotal || 3} planned practices with a real partner, on us.`;
+    unit = view.remaining === 1 ? p('heroUnitOne') : p('heroUnitMany');
+    line = p('heroLineActive');
   } else if (view.kind === 'unlimited') {
-    kicker = 'Your plan';
+    kicker = p('heroKickerUnlimited');
     big = '∞';
-    unit = 'unlimited practice';
-    line = 'Planned practices are not counted for you.';
+    unit = p('heroUnitUnlimited');
+    line = p('heroLineUnlimited');
   } else {
-    kicker = 'Your free practices are used';
+    kicker = p('heroKickerNone');
     big = null;
     unit = null;
-    line = isNative
-      ? 'Your free planned practices are used. Calls with friends and Kolbi stay free.'
-      : 'Pick a package and your planned practices carry on, with a partner at your level every week.';
+    line = isNative ? p('heroLineNoneNative') : p('heroLineNone');
   }
   const share = view.kind === 'package' && view.total
     ? Math.min(100, Math.round(((view.used + view.reserved) / view.total) * 100)) : null;
@@ -95,11 +98,11 @@ function Hero({ view, isNative }) {
       {big !== null ? (
         <p className="pk-hero-big"><span className="pk-hero-num">{big}</span> <span className="pk-hero-unit">{unit}</span></p>
       ) : (
-        <h1 className="pk-hero-title">Keep your week going</h1>
+        <h1 className="pk-hero-title">{p('heroTitleNone')}</h1>
       )}
       <p className="pk-hero-line">{line}</p>
       {share !== null && (
-        <div className="pk-hero-bar" role="img" aria-label={`${share}% of this package used or booked`}>
+        <div className="pk-hero-bar" role="img" aria-label={`${share}%`}>
           <span style={{ width: `${share}%` }} />
         </div>
       )}
@@ -107,21 +110,22 @@ function Hero({ view, isNative }) {
   );
 }
 
-function ThisPeriod({ view }) {
+function ThisPeriod({ view, lang }) {
+  const p = (k, v) => packagesText(lang, k, v);
   return (
     <section className="pk-card pk-period">
       <UseRing used={view.used} reserved={view.reserved} total={view.total} />
       <dl className="pk-period-stats">
-        <div><dt>Held</dt><dd>{view.used}</dd></div>
-        <div><dt>Booked</dt><dd>{view.reserved}</dd></div>
+        <div><dt>{p('statHeld')}</dt><dd>{view.used}</dd></div>
+        <div><dt>{p('statBooked')}</dt><dd>{view.reserved}</dd></div>
         <div className="pk-period-back">
-          <dt>Came back</dt><dd>{view.returned}</dd>
+          <dt>{p('statReturned')}</dt><dd>{view.returned}</dd>
         </div>
       </dl>
       {view.returned > 0 && (
         <p className="pk-period-note">
           <RotateCcw size={14} aria-hidden="true" />
-          {view.returned === 1 ? 'One practice' : `${view.returned} practices`} came back: your partner didn’t come or nobody was found.
+          {p('returnedNote', { n: view.returned })}
         </p>
       )}
     </section>
@@ -131,6 +135,8 @@ function ThisPeriod({ view }) {
 export default function Packages({ user }) {
   const navigate = useNavigate();
   const [params] = useSearchParams();
+  const { lang } = useFirstRunCopy(user?.guideLanguage);
+  const pt = (k, v) => packagesText(lang, k, v);
   const { config, view: liveView, loading } = usePackages(user);
   const isAdmin = isAdminUser(user);
   const isNative = Capacitor.isNativePlatform();
@@ -147,36 +153,39 @@ export default function Packages({ user }) {
 
   const packages = config.packages;
   const openPackages = packages.filter((p) => !p.locked);
-  const fits = fitsWeek(packages, weeklyTarget || 2);
-  const chosen = openPackages.find((p) => p.size === (picked || fits)) || openPackages[0] || null;
   const isRenewal = view.kind === 'package';
+  const fits = fitsWeek(packages, weeklyTarget || 2);
+  const defaultSize = isRenewal ? fits : (openPackages.some((p) => p.size === 1) ? 1 : fits);
+  const chosen = openPackages.find((p) => p.size === (picked || defaultSize)) || openPackages[0] || null;
 
   return (
-    <div className="pk-page">
+    <div className="pk-page" lang={lang}>
       <header className="pk-top">
-        <button type="button" className="pk-back" onClick={() => navigate(-1)} aria-label="Back">
+        <button type="button" className="pk-back" onClick={() => navigate(-1)} aria-label={pt('back')}>
           <ArrowLeft size={22} />
         </button>
-        <h2 className="pk-top-title">Your plan</h2>
+        <h2 className="pk-top-title">{pt('topTitle')}</h2>
       </header>
 
-      {loading && !params.get('preview') ? <div className="pk-skeleton" aria-hidden="true" /> : <Hero view={view} isNative={isNative} />}
+      {loading && !params.get('preview') ? <div className="pk-skeleton" aria-hidden="true" /> : <Hero view={view} isNative={isNative} lang={lang} />}
 
-      {view.kind === 'package' && <ThisPeriod view={view} />}
+      {view.kind === 'package' && <ThisPeriod view={view} lang={lang} />}
 
       {!isNative && view.kind !== 'unlimited' && (
         <>
           <div className="pk-section-head">
-            <h3>{isRenewal ? 'Add a package' : 'Packages'}</h3>
-            <p>30 days of planned practice with real partners.{isRenewal ? ' What you have left moves over.' : ''}</p>
+            <h3>{isRenewal ? pt('secTitleRenew') : pt('secTitleNew')}</h3>
+            <p>{pt('secSub', { isRenewal })}</p>
           </div>
 
-          <div className="pk-grid" role="radiogroup" aria-label="Packages">
+          <div className="pk-grid" role="radiogroup" aria-label={pt('topTitle')}>
             {packages.map((p, i) => {
               const { Svg, width, name } = CREATURES[Math.min(i, CREATURES.length - 1)];
               const locked = p.locked === true;
               const on = !locked && chosen && p.size === chosen.size;
+              const isTrial = !locked && p.size === 1;
               const unitCost = perPractice(p);
+              const badge = locked ? null : (isTrial ? pt('badgeFirst') : (p.size === 8 ? pt('badgeBest') : (p.size === fits ? pt('badgeFits') : null)));
               return (
                 <button
                   key={p.size}
@@ -188,28 +197,32 @@ export default function Packages({ user }) {
                   className={`pk-pack${on ? ' is-on' : ''}${locked ? ' is-locked' : ''}`}
                   onClick={() => { if (!locked) setPicked(p.size); }}
                 >
-                  {!locked && p.size === fits && <span className="pk-fits">Fits your week</span>}
+                  {badge && <span className="pk-fits">{badge}</span>}
                   {locked && (
                     <span className="pk-locked-tag">
-                      <Lock size={11} strokeWidth={2.5} aria-hidden="true" /> Coming soon
+                      <Lock size={11} strokeWidth={2.5} aria-hidden="true" /> {pt('badgeSoon')}
                     </span>
                   )}
                   <span className={`pk-creature pk-creature--${name.toLowerCase()}`} aria-hidden="true">
                     <span className="pk-creature-bob"><Svg width={width} eye="var(--pk-sea)" /></span>
                   </span>
                   <span className="pk-pack-size">{p.size}</span>
-                  <span className="pk-pack-unit">practices · ≈ {perWeekOf(p.size)} a week</span>
+                  <span className="pk-pack-unit">
+                    {isTrial ? pt('unitTrial') : pt('unitPkg', { perWeek: perWeekOf(p.size) })}
+                  </span>
                   {locked ? (
                     <>
-                      <span className="pk-pack-price pk-pack-price--locked">Locked</span>
-                      <span className="pk-pack-per">Opening soon</span>
+                      <span className="pk-pack-price pk-pack-price--locked">{pt('lockedPrice')}</span>
+                      <span className="pk-pack-per">{pt('soonSub')}</span>
                     </>
                   ) : (
                     <>
                       <span className="pk-pack-price">
                         {formatPrice(p.price)} <small>{config.currency}</small>
                       </span>
-                      <span className="pk-pack-per">{formatPrice(unitCost)} {config.currency} a practice</span>
+                      <span className="pk-pack-per">
+                        {isTrial ? pt('perTrial') : pt('perPkg', { price: formatPrice(unitCost), currency: config.currency })}
+                      </span>
                       <span className="pk-pack-check" aria-hidden="true"><Check size={14} strokeWidth={3} /></span>
                     </>
                   )}
@@ -227,28 +240,30 @@ export default function Packages({ user }) {
                 rel="noopener noreferrer"
               >
                 <MessageCircle size={18} aria-hidden="true" />
-                Get {chosen.size} practices · {formatPrice(chosen.price)} {config.currency}
+                {chosen.size === 1
+                  ? pt('ctaTrial', { price: formatPrice(chosen.price), currency: config.currency })
+                  : pt('ctaPkg', { size: chosen.size, price: formatPrice(chosen.price), currency: config.currency })}
               </a>
-              <p className="pk-cta-note">Packages are arranged on speaklab.me and set up by the team.</p>
+              <p className="pk-cta-note">{pt('ctaNote')}</p>
             </>
           )}
         </>
       )}
 
       <section className="pk-card pk-rules">
-        <h3>How it counts</h3>
+        <h3>{pt('rulesTitle')}</h3>
         <ul>
           <li>
             <span className="pk-rule-icon"><CalendarCheck size={18} aria-hidden="true" /></span>
-            <span><b>One booked practice, one from your package.</b> Cancel up to 2 hours before and it comes straight back.</span>
+            <span><b>{pt('rule1Bold')}</b> {pt('rule1Text')}</span>
           </li>
           <li>
             <span className="pk-rule-icon"><RotateCcw size={18} aria-hidden="true" /></span>
-            <span><b>If we let you down, it’s yours again.</b> Your partner didn’t come, or nobody was found — the practice comes back, and up to {config.carryMax ?? 4} move into your next month.</span>
+            <span><b>{pt('rule2Bold')}</b> {pt('rule2Text', { carryMax: config.carryMax ?? 4 })}</span>
           </li>
           <li>
             <span className="pk-rule-icon"><PhoneCall size={18} aria-hidden="true" /></span>
-            <span><b>Calls with friends and Kolbi are always free.</b> A package is only for the practices we plan for you.</span>
+            <span><b>{pt('rule3Bold')}</b> {isNative ? pt('rule3TextNative') : pt('rule3Text')}</span>
           </li>
         </ul>
       </section>

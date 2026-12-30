@@ -17,8 +17,9 @@ const WEEK_MS = 7 * DAY_MS;
 const BAKU_OFFSET_MS = 4 * 60 * 60 * 1000;
 
 const DEFAULT_PACKAGES = [
-  { size: 4, price: 6, productId: 'practice_4' },
-  { size: 8, price: 10, productId: 'practice_8' },
+  { size: 1, price: 4, productId: 'practice_1' },
+  { size: 4, price: 13, productId: 'practice_4' },
+  { size: 8, price: 20, productId: 'practice_8' },
   { size: 12, price: null, locked: true, productId: 'practice_12' },
 ];
 
@@ -46,9 +47,11 @@ function billingConfig(raw = {}) {
   return {
     enforce: r.enforce === true,
     enabledAtMs: msOf(r.enabledAt) || null,
-    // Free trial = this many planned practices in total (Polad 2026-10-06:
-    // "3 practices free"), no end date. Replaced "2 a week for 4 weeks".
-    trialPractices: Number(r.trialPractices) > 0 ? Number(r.trialPractices) : 3,
+    // Generational change (2026-12-30): 0 free human practices by default.
+    // All real human calls require a paid trial (4 AZN) or monthly package.
+    trialPractices: r.trialPractices != null && Number.isFinite(Number(r.trialPractices))
+      ? Math.max(0, Number(r.trialPractices))
+      : 0,
     periodDays: Number(r.periodDays) > 0 ? Number(r.periodDays) : 30,
     carryMax: r.carryMax != null && Number.isFinite(Number(r.carryMax)) ? Math.max(0, Number(r.carryMax)) : 4,
     currency: r.currency || 'AZN',

@@ -7,8 +7,9 @@ import { ADMIN_UIDS } from '../constants';
 
 
 export const DEFAULT_PACKAGES = [
-  { size: 4, price: 6, productId: 'practice_4' },
-  { size: 8, price: 10, productId: 'practice_8' },
+  { size: 1, price: 4, productId: 'practice_1' },
+  { size: 4, price: 13, productId: 'practice_4' },
+  { size: 8, price: 20, productId: 'practice_8' },
   { size: 12, price: null, locked: true, productId: 'practice_12' },
 ];
 
@@ -33,7 +34,9 @@ export function billingConfig(raw = {}) {
   return {
     enforce: r.enforce === true,
     enabledAtMs: msOf(r.enabledAt) || null,
-    trialPractices: Number(r.trialPractices) > 0 ? Number(r.trialPractices) : 3,
+    trialPractices: r.trialPractices != null && Number.isFinite(Number(r.trialPractices))
+      ? Math.max(0, Number(r.trialPractices))
+      : 0,
     carryMax: r.carryMax != null && Number.isFinite(Number(r.carryMax)) ? Math.max(0, Number(r.carryMax)) : 4,
     currency: r.currency || 'AZN',
     packages,
@@ -63,6 +66,9 @@ export function packageView({ user, summary, config, nowMs = Date.now() }) {
   // before one exists the learner has all of them.
   if (s && s.kind === 'none') return { kind: 'none', remaining: 0, freeTotal: cfg.trialPractices };
   if (s && s.kind === 'package') return { kind: 'none', remaining: 0, freeTotal: cfg.trialPractices }; // expired
+  if (cfg.trialPractices <= 0 && !(s && s.kind === 'trial' && (s.remaining > 0 || s.reserved > 0))) {
+    return { kind: 'none', remaining: 0, freeTotal: 0 };
+  }
   const fresh = s && s.kind === 'trial';
   return {
     kind: 'trial', freeTotal: cfg.trialPractices,
@@ -73,13 +79,14 @@ export function packageView({ user, summary, config, nowMs = Date.now() }) {
   };
 }
 
-// Profile shows "Your plan" once there is something to show: a package, or
-// the free weeks are over and the rules are on. Never during the free weeks.
+// Profile shows "Your plan" whenever the learner holds a package or needs one
+// to book real human practice (always visible when trialPractices === 0).
 export function showPlanEntry(view, config, isAdmin = false) {
   if (isAdmin) return true;
   if (!view) return false;
   if (view.kind === 'package') return true;
-  return view.kind === 'none' && !!(config && config.enforce);
+  if (view.kind === 'none') return true;
+  return !!(config && config.enforce && view.kind === 'none');
 }
 
 // Only when the limits are real and nothing is left: one quiet line.
@@ -103,6 +110,9 @@ export function fitsWeek(packages, weeklyTarget) {
 }
 
 export function packageMessage({ name, size, price, currency = 'AZN' }) {
-  const who = name ? `Hi! I'm ${name}. ` : 'Hi! ';
-  return `${who}I'd like the ${size}-practice package (${formatPrice(price)} ${currency}) on SpeakLab.`;
+  const who = name ? `Mən ${name}. ` : '';
+  if (Number(size) === 1) {
+    return `Salam! ${who}SpeakLab-da ilk real praktika (${formatPrice(price)} ${currency}) sifariş etmək və vaxt təyin etmək istəyirəm.`;
+  }
+  return `Salam! ${who}SpeakLab-da aylıq ${size} praktika paketi (${formatPrice(price)} ${currency}) almaq və vaxt təyin etmək istəyirəm.`;
 }
